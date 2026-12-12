@@ -197,7 +197,7 @@ input[aria-invalid="true"]{border-color:var(--alert);border-width:2px}
 .plot{flex:1 1 130px;min-width:0;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);position:relative}
 .plot:focus-visible{outline-offset:-4px;border-radius:0}
 .plot-sky{position:relative;height:176px;background:linear-gradient(to bottom,var(--sky-top),var(--sky-bot));z-index:1;overflow:visible}
-.plot-sky .bg{position:absolute;left:0;right:0;bottom:0;width:100%;height:66%}
+.plot-sky .bg{position:absolute;left:-1px;bottom:0;width:calc(100% + 2px);height:66%}
 .plot-sky .deco{position:absolute;left:0;top:0;width:100%;height:96px}
 .plot-sky .plant{position:absolute;left:50%;bottom:-18px;width:120px;height:170px;margin-left:-60px;transition:transform .25s ease}
 .plot:hover .plant{transform:translateY(-3px)}
@@ -462,6 +462,7 @@ body.public .topbar .brand{display:flex}
  .draft tr{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;background:var(--card)}
  .draft td{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0}
  .draft td[data-label]::before{content:attr(data-label);font-weight:600;color:var(--ink-soft);font-size:14px}
+ .draft td.chk:empty{display:none}
  .draft td:last-child{display:block}
  .draft td:last-child .btn{width:100%}
 }
@@ -850,7 +851,7 @@ const DICT = {
   "su.name": "Your name",
   "su.email": "Email",
   "su.password": "Password",
-  "su.pwHint": "At least 8 characters.",
+  "su.pwHint": "At least 8 characters. This is a preview: nothing you type is sent or saved.",
   "su.utr": "UPI transaction reference (UTR), optional",
   "su.utrHint": "Recommended. It helps the admin match your payment.",
   "su.shot": "Payment screenshot, optional",
@@ -918,11 +919,11 @@ const DICT = {
   "sum.missed.one": "{n} छूटा हुआ सत्र प्लानर में आपका इंतज़ार कर रहा है।",
   "sum.missed.other": "{n} छूटे हुए सत्र प्लानर में आपका इंतज़ार कर रहे हैं।",
   "garden.title": "आपका बगीचा",
-  "garden.sub": "{b} में से {a} विषय पूरे",
+  "garden.sub": "{b} में से {a} टॉपिक पूरे",
   "garden.legend": "पौधे के चरण",
   "garden.aria": "{name}, {pct} पूरा, {stage}। विषय खोलें।",
-  "garden.aria_seed": "{name}, अभी कोई विषय नहीं। विषय खोलें।",
-  "garden.noTopics": "अभी कोई विषय नहीं",
+  "garden.aria_seed": "{name}, अभी कोई टॉपिक नहीं। विषय खोलें।",
+  "garden.noTopics": "अभी कोई टॉपिक नहीं",
   "stage.seed": "बीज",
   "stage.sprout": "अंकुर",
   "stage.stem": "तना",
@@ -930,7 +931,7 @@ const DICT = {
   "stage.bloom": "फूल",
   "today.title": "आज के सत्र",
   "today.start": "शुरू करें",
-  "today.markDone": "विषय पूरा करें",
+  "today.markDone": "टॉपिक पूरा करें",
   "today.marked": "पूरा हुआ: {title}",
   "status.done": "पूरा",
   "tasks.title": "काम",
@@ -953,16 +954,16 @@ const DICT = {
   "week.studied": "पढ़ाई की",
   "week.missed": "छूटा",
   "tot.title": "कुल",
-  "tot.topics": "पूरे विषय ({p})",
+  "tot.topics": "पूरे टॉपिक ({p})",
   "tot.time": "पढ़ाई का समय",
   "tot.questions": "पूरे किए प्रश्न",
   "tot.test": "पिछले टेस्ट का स्कोर ({p})",
   "subj.nextUp": "अगला",
   "subj.emptyHelp": "एडमिन इस विषय में टॉपिक जोड़ेगा। तब तक यह बीज ही रहेगा।",
   "subj.back": "बगीचे पर वापस",
-  "subj.sum": "{b} में से {a} विषय पूरे ({p})। चरण: {stage}।",
+  "subj.sum": "{b} में से {a} टॉपिक पूरे ({p})। चरण: {stage}।",
   "subj.progress": "प्रगति",
-  "subj.next": "अगले विषय",
+  "subj.next": "अगले टॉपिक",
   "subj.planner": "प्लानर खोलें",
   "subj.bank": "इसके प्रश्न देखें",
   "plan.title": "प्लानर",
@@ -986,9 +987,9 @@ const DICT = {
   "plan.next": "आगे: विषय",
   "plan.nextMsg": "चरण 2 से 4 इस प्रीव्यू में शामिल नहीं हैं।",
   "plan.fit.title": "क्या यह पूरा होगा?",
-  "plan.fit.need": "बचे हुए विषय",
-  "plan.topics.one": "{n} विषय, {dur}",
-  "plan.topics.other": "{n} विषय, {dur}",
+  "plan.fit.need": "बचे हुए टॉपिक",
+  "plan.topics.one": "{n} टॉपिक, {dur}",
+  "plan.topics.other": "{n} टॉपिक, {dur}",
   "plan.fit.avail": "पढ़ाई के दिन × घंटे",
   "plan.fit.availVal": "{d} दिन × {h} घं",
   "plan.fit.availTotal": "उपलब्ध समय",
@@ -1159,11 +1160,11 @@ const DICT = {
   "chat.you": "आपने कहा",
   "chat.bot": "स्टडी बडी (AI) ने कहा",
   "chat.q1": "DBMS में क्या बचा है?",
-  "chat.a1": "{name}: {b} में से {a} विषय पूरे हैं, {left} बचे हैं। अगला “{title}” है, जो आज {time} पर तय है।",
-  "chat.a1b": "{name}: {b} में से {a} विषय पूरे हैं, {left} बचे हैं।",
+  "chat.a1": "{name}: {b} में से {a} टॉपिक पूरे हैं, {left} बचे हैं। अगला “{title}” है, जो आज {time} पर तय है।",
+  "chat.a1b": "{name}: {b} में से {a} टॉपिक पूरे हैं, {left} बचे हैं।",
   "chat.used": "उपयोग किया:",
   "chat.used.plan": "आपकी DBMS योजना",
-  "chat.used.progress": "आपकी विषय प्रगति",
+  "chat.used.progress": "आपकी टॉपिक प्रगति",
   "chat.used.none": "आपके डेटा से कुछ नहीं (प्रीव्यू उत्तर)",
   "chat.sugg1": "काम जोड़ें: 3NF के उदाहरण दोहराएँ",
   "chat.sugg.done": "आपके कामों में जोड़ा गया",
@@ -1240,7 +1241,7 @@ const DICT = {
   "su.name": "आपका नाम",
   "su.email": "ईमेल",
   "su.password": "पासवर्ड",
-  "su.pwHint": "कम से कम 8 अक्षर।",
+  "su.pwHint": "कम से कम 8 अक्षर। यह प्रीव्यू है: आपका लिखा कुछ भी भेजा या सहेजा नहीं जाता।",
   "su.utr": "UPI लेन-देन संदर्भ (UTR), वैकल्पिक",
   "su.utrHint": "सुझाया जाता है। इससे एडमिन आपका भुगतान जल्दी ढूँढ पाता है।",
   "su.shot": "भुगतान का स्क्रीनशॉट, वैकल्पिक",
@@ -1405,7 +1406,7 @@ function markNav() {
   document.body.classList.toggle('public', n === 'signup');
 }
 function parseRoute() {
-  const [name, arg] = location.hash.replace(/^#/, '').split('/');
+  const [name, arg] = location.hash.replace(/^#/, '').split('-');
   return { name: screens[name] ? name : 'dashboard', arg: arg || '' };
 }
 function render(navigated) {
@@ -1634,7 +1635,7 @@ function plantSvg(stage) {
 function decoSvg(i) {
   const k = i % 4;
   let b = '';
-  if (k === 0) b = '<g class="sun"><circle cx="88" cy="32" r="26" fill="#FFE9A8" opacity=".5"/><circle cx="88" cy="32" r="15" fill="#FFD76A"/></g><g class="moon"><path d="M96 16a15 15 0 1 0 10 25 12 12 0 0 1-10-25z" fill="#F1ECE2"/></g>';
+  if (i === 0) b = '<g class="sun"><circle cx="88" cy="32" r="26" fill="#FFE9A8" opacity=".5"/><circle cx="88" cy="32" r="15" fill="#FFD76A"/></g><g class="moon"><path d="M96 16a15 15 0 1 0 10 25 12 12 0 0 1-10-25z" fill="#F1ECE2"/></g>';
   else if (k === 1) b = '<g class="cloud-l"><ellipse cx="44" cy="36" rx="22" ry="9"/><ellipse cx="58" cy="30" rx="14" ry="10"/><ellipse cx="32" cy="32" rx="11" ry="8"/></g>';
   else if (k === 2) b = '<g class="cloud-l"><ellipse cx="70" cy="26" rx="18" ry="7"/><ellipse cx="80" cy="21" rx="11" ry="8"/></g>';
   else b = '<g class="cloud-l"><ellipse cx="30" cy="44" rx="20" ry="8"/><ellipse cx="42" cy="39" rx="12" ry="9"/></g>';
@@ -1647,7 +1648,7 @@ function gardenHtml() {
   return '<ul class="garden" aria-label="' + t('garden.title') + '">' + SUBJ.map((s, i) => {
     const st = stageOf(s), p = pct(frac(s));
     const lab = s.total ? t('garden.aria', { name: s.name, pct: p, stage: t('stage.' + st) }) : t('garden.aria_seed', { name: s.name });
-    return '<li><a class="plot s-' + s.color + '" href="#subject/' + s.id + '" data-plant="' + s.id + '" aria-label="' + esc(lab) + '"><span class="plot-sky">' + decoSvg(i) + hills + plantSvg(st) + '</span><span class="plot-ground"><span class="tag" aria-hidden="true"><b>' + esc(s.short) + '</b><span>' + esc(s.name) + '</span>' +
+    return '<li><a class="plot s-' + s.color + '" href="#subject-' + s.id + '" data-plant="' + s.id + '" aria-label="' + esc(lab) + '"><span class="plot-sky">' + decoSvg(i) + hills + plantSvg(st) + '</span><span class="plot-ground"><span class="tag" aria-hidden="true"><b>' + esc(s.short) + '</b><span>' + esc(s.name) + '</span>' +
       (s.total ? '<span><span class="pct">' + p + '</span> · ' + t('stage.' + st) + '</span>' : '<span>' + t('garden.noTopics') + '</span>') + '</span></span></a></li>';
   }).join('') + '</ul>';
 }
@@ -1660,7 +1661,7 @@ function todayHtml() {
     const s = subj(x.subj), done = x.status === 'done';
     return '<li class="session s-' + s.color + '"><div class="time">' + fmtTime(x.time) + '</div><div class="body"><div class="title">' + esc(x.title) + '</div><div class="row">' + subTag(s) + '<span class="small">' + fmtDur(TOPIC_MIN) + '</span>' +
       (done ? '<span class="chip done">' + icon('check', 'sm') + t('status.done') + '</span>' : '') + '</div></div>' +
-      (done ? '' : '<div class="acts"><a class="btn primary sm" href="#' + (x.subj === 'os' ? 'classroom' : 'subject/' + x.subj) + '">' + icon('play', 'sm') + t('today.start') + '</a><button type="button" class="btn sm" data-act="markdone" data-id="' + x.id + '">' + icon('check', 'sm') + t('today.markDone') + '</button></div>') + '</li>';
+      (done ? '' : '<div class="acts"><a class="btn primary sm" href="#' + (x.subj === 'os' ? 'classroom' : 'subject-' + x.subj) + '">' + icon('play', 'sm') + t('today.start') + '</a><button type="button" class="btn sm" data-act="markdone" data-id="' + x.id + '">' + icon('check', 'sm') + t('today.markDone') + '</button></div>') + '</li>';
   }).join('');
 }
 function tasksHtml() {
@@ -1705,7 +1706,7 @@ screens.dashboard = {
       '</div><div class="stack">' +
       '<section class="card" aria-labelledby="ct"><div class="card-head"><h2 id="ct">' + t('cont.title') + '</h2></div>' +
       '<a class="cont s-marigold" href="#classroom"><span class="grow"><b>' + esc(LECTURE.title) + '</b><span class="small">' + subTag(subj('os')) + ' · ' + t('cont.resume', { at: clock(LEC.pos), of: clock(LECTURE.dur) }) + '</span><span class="bar" aria-hidden="true"><i style="width:' + Math.round(LEC.pos / LECTURE.dur * 100) + '%"></i></span></span>' + icon('right', 'go') + '</a>' +
-      '<a class="cont" href="#tests/results"><span class="grow"><b>' + t('cont.test', { n: fmtN(BANK.filter((r) => r.src === 'paper' && r.status === 'review').length) }) + '</b><span class="small">' + t('cont.testSub', { a: fmtN(tst), b: fmtN(PAPER.total) }) + '</span></span>' + icon('right', 'go') + '</a>' +
+      '<a class="cont" href="#tests-results"><span class="grow"><b>' + t('cont.test', { n: fmtN(BANK.filter((r) => r.src === 'paper' && r.status === 'review').length) }) + '</b><span class="small">' + t('cont.testSub', { a: fmtN(tst), b: fmtN(PAPER.total) }) + '</span></span>' + icon('right', 'go') + '</a>' +
       '<a class="cont" href="#bank"><span class="grow"><b>' + t('cont.bank') + '</b><span class="small">' + t('cont.bankSub', { n: fmtN(BANK.filter((r) => r.status === 'review').length) }) + '</span></span>' + icon('right', 'go') + '</a></section>' +
       '<section class="card" aria-labelledby="wt"><div class="card-head"><h2 id="wt">' + t('week.title') + '</h2></div><p style="margin-bottom:8px">' + t('week.days', { a: fmtN(W.doneDays), b: fmtN(W.planDays) }) + '</p><p class="small" style="margin-bottom:10px">' + t('week.hours', { a: fmtDur(W.studied), b: fmtDur(W.planned) }) + '</p><div class="bar done" role="img" aria-label="' + t('week.hours', { a: fmtDur(W.studied), b: fmtDur(W.planned) }) + '"><i style="width:' + Math.round(W.studied / W.planned * 100) + '%"></i></div><ul class="week" style="margin-top:12px">' + weekHtml() + '</ul></section>' +
       '</div></div>' +
@@ -1928,7 +1929,7 @@ actions.rcagain = () => { RC.shown = false; RC.result = ''; $('#recall').innerHT
 /* ---------- PYQ test: timed screen + results ---------- */
 const chatLocked = () => route.name === 'tests' && route.arg !== 'results';
 const qLabel = (q) => fmtN(q);
-const tabsHtml = (v) => '<nav class="tabs" aria-label="' + t('tst.views') + '"><a href="#tests"' + (v === 'timed' ? ' aria-current="page"' : '') + '>' + icon('timer', 'sm') + '&nbsp;' + t('tst.timed') + '</a><a href="#tests/results"' + (v === 'results' ? ' aria-current="page"' : '') + '>' + icon('check', 'sm') + '&nbsp;' + t('tst.results') + '</a></nav>';
+const tabsHtml = (v) => '<nav class="tabs" aria-label="' + t('tst.views') + '"><a href="#tests"' + (v === 'timed' ? ' aria-current="page"' : '') + '>' + icon('timer', 'sm') + '&nbsp;' + t('tst.timed') + '</a><a href="#tests-results"' + (v === 'results' ? ' aria-current="page"' : '') + '>' + icon('check', 'sm') + '&nbsp;' + t('tst.results') + '</a></nav>';
 const secCount = (s) => s.qs.filter(answered).length;
 function qCard(q) {
   const d = QS[q], a = ANS[q];
@@ -1954,7 +1955,7 @@ screens.tests = {
     const secs = PAPER.secs.map((s) => '<section aria-labelledby="sec' + s.id + '"><div class="sec-head"><h2 id="sec' + s.id + '">' + t('tst.sec', { id: s.id }) + '</h2><span class="chip">' + t('tst.rule', { take: fmtN(s.take), of: fmtN(s.of), marks: fmtN(s.marks) }) + '</span><span id="cnt' + s.id + '" aria-live="polite">' + chosenHtml(s) + '</span></div><div class="stack">' + s.qs.map(qCard).join('') + '</div></section>').join('');
     return '<section class="card" aria-labelledby="pt"><div class="card-head"><h2 id="pt">' + esc(PAPER.title) + '</h2><div class="timer' + (TEST.remaining < 300 ? ' low' : '') + '" role="timer" aria-live="off" aria-label="' + t('tst.timeLeft') + '">' + icon('timer') + '<span id="timer">' + timerText() + '</span></div></div>' +
       '<p class="small">' + t('tst.meta', { m: fmtN(PAPER.minutes), t: fmtN(PAPER.total), s: fmtN(PAPER.secs.length) }) + '</p><div class="msg info" style="margin-top:12px">' + icon('info', 'sm') + '<span>' + t('tst.consent') + '</span></div></section>' + secs +
-      '<section class="card"><div class="row" style="justify-content:space-between"><p class="small grow">' + t('tst.submitHint') + '</p><a class="btn primary" href="#tests/results" data-act="submit">' + icon('check', 'sm') + t('tst.submit') + '</a></div></section>';
+      '<section class="card"><div class="row" style="justify-content:space-between"><p class="small grow">' + t('tst.submitHint') + '</p><a class="btn primary" href="#tests-results" data-act="submit">' + icon('check', 'sm') + t('tst.submit') + '</a></div></section>';
   },
   results() {
     const total = testScore(), c = countedSet(), hasSelf = Object.keys(SELF).length > 0, p = total / PAPER.total;
