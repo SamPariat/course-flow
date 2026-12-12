@@ -150,7 +150,7 @@ html[lang="hi"] h1{font-weight:600}
 .chip.alert{background:var(--alert-tint);border-color:transparent}
 .chip.alert .ico{color:var(--alert)}
 .chip.info{background:var(--action-tint);border-color:transparent}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--fl,var(--ink-soft));flex:none;border:2px solid var(--fl2,var(--fl,var(--ink-soft)))}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--fl,var(--ink-soft));flex:none;border:2px solid var(--fl-t,var(--ink-soft))}
 .sub{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--fl-t,var(--ink))}
 .s-rose{--fl:var(--rose);--fl2:var(--rose-2);--fl-t:var(--rose-t)}
 .s-coral{--fl:var(--coral);--fl2:var(--coral-2);--fl-t:var(--coral-t)}
@@ -161,7 +161,7 @@ html[lang="hi"] h1{font-weight:600}
 .s-iris{--fl:var(--iris);--fl2:var(--iris-2);--fl-t:var(--iris-t)}
 .s-plum{--fl:var(--plum);--fl2:var(--plum-2);--fl-t:var(--plum-t)}
 .bar{height:10px;border-radius:99px;background:var(--card-sunk);border:1px solid var(--line);overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--fl2,var(--action));border-radius:99px}
+.bar>i{display:block;height:100%;background:var(--fl-t,var(--action));border-radius:99px}
 .bar.done>i{background:var(--done)}
 .empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 12px;color:var(--ink-soft)}
 .msg{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;background:var(--card-sunk);font-size:15px}
@@ -434,11 +434,6 @@ body.public .topbar .brand{display:flex}
  .paycard .phone-only{display:inline-flex}
  .clock{font-size:24px}
  .chat{width:100vw}
- .draft thead{display:none}
- .draft,.draft tbody,.draft tr,.draft td{display:block;width:100%}
- .draft tr{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;background:var(--card)}
- .draft td{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0}
- .draft td::before{content:attr(data-label);font-weight:600;color:var(--ink-soft);font-size:14px}
  .rtable.stack-m thead{display:none}
  .rtable.stack-m,.rtable.stack-m tbody,.rtable.stack-m tr,.rtable.stack-m td{display:block;width:100%}
  .rtable.stack-m td{border:0;padding:3px 0}
@@ -458,6 +453,21 @@ body.public .topbar .brand{display:flex}
 .card>h2{display:flex;align-items:center;gap:8px}
 .small .ico{display:inline;vertical-align:-3px}
 .iconlist li{display:flex;gap:10px;align-items:flex-start}.iconlist .ico{margin-top:3px}.iconlist li .ico[viewBox]{color:var(--done)}
+
+.draft td select{min-width:112px}
+
+@media (max-width:1100px){
+ .draft thead{display:none}
+ .draft,.draft tbody,.draft tr,.draft td{display:block;width:100%}
+ .draft tr{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;background:var(--card)}
+ .draft td{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0}
+ .draft td[data-label]::before{content:attr(data-label);font-weight:600;color:var(--ink-soft);font-size:14px}
+ .draft td:last-child{display:block}
+ .draft td:last-child .btn{width:100%}
+}
+@media (max-width:1023px){.brand{min-width:44px;justify-content:center}}
+.topbar .brand{min-width:44px;flex:none;justify-content:center}
+.add-row{flex-wrap:wrap}.add-row input{flex:1 1 220px}
 
 </style>
 </head>
@@ -565,7 +575,6 @@ const DICT = {
   "subj.next": "Next topics",
   "subj.planner": "Open planner",
   "subj.bank": "See its questions",
-  "stub": "This screen is added in a later step.",
   "plan.title": "Planner",
   "plan.sub": "Your plan: {a} to {b}",
   "plan.wizard": "Plan setup",
@@ -778,7 +787,96 @@ const DICT = {
   "chat.reset": "Resets at midnight (IST).",
   "chat.locked.title": "Study buddy is off during a test",
   "chat.locked.text": "While a test is running, chat is switched off so every answer is your own. It comes back as soon as you submit.",
-  "chat.locked.back": "Back to my test"
+  "chat.locked.back": "Back to my test",
+  "imp.lede": "Check the references Gemini read from the screenshots before they reach the question bank.",
+  "imp.note": "The screenshots are sent to Google Gemini to be read. Only references are kept: number, page, type and marks. No question text is saved, and the images are deleted after you confirm or discard.",
+  "imp.where": "Chapter {ch} · {n} screenshots",
+  "imp.summary.one": "{n} reference found in {shots} screenshots. {m} need a check.",
+  "imp.summary.other": "{n} references found in {shots} screenshots. {m} need a check.",
+  "imp.col.ex": "Exercise",
+  "imp.col.n": "Question no.",
+  "imp.col.page": "Page",
+  "imp.col.parts": "Parts",
+  "imp.col.kind": "Type",
+  "imp.col.marks": "Marks",
+  "imp.col.fig": "Figure",
+  "imp.col.check": "Check",
+  "imp.rowN": "row {n}",
+  "imp.check": "Check this row",
+  "imp.actions": "Row actions",
+  "imp.remove": "Remove row {n}",
+  "imp.removeShort": "Remove",
+  "imp.removed": "Row removed",
+  "imp.addRow": "Add row",
+  "imp.more": "Upload more pages",
+  "imp.moreMsg": "Uploading is not part of this preview.",
+  "imp.discard": "Discard draft",
+  "imp.confirm": "Confirm import",
+  "imp.done.one": "{n} reference added to the question bank. The screenshots were deleted.",
+  "imp.done.other": "{n} references added to the question bank. The screenshots were deleted.",
+  "imp.openBank": "Open the question bank",
+  "imp.discarded": "Draft discarded. The screenshots were deleted.",
+  "imp.reset": "Bring the sample draft back",
+  "set.lede": "The amount and UPI details shown on the public sign-up page. Changes show in the preview straight away.",
+  "set.form": "Payment details",
+  "set.upi": "UPI ID",
+  "set.upiHint": "For example name@bank.",
+  "set.upiErr": "Enter a valid UPI ID such as name@bank. The preview keeps the last valid one.",
+  "set.payee": "Payee name",
+  "set.amount": "Amount (₹)",
+  "set.amountHint": "Leave blank to let people type the amount in their UPI app.",
+  "set.amountErr": "Enter a whole number from 1 to 100000, or leave it blank.",
+  "set.note": "Payment note",
+  "set.mode": "Sign-up mode",
+  "mode.invite_only": "Invite code only",
+  "mode.request_only": "Requests only",
+  "mode.both": "Invite code or request",
+  "set.save": "Save settings",
+  "set.saved": "Saved. The pay card now shows these details. (Preview only, nothing is stored.)",
+  "set.fix": "Fix the highlighted fields first.",
+  "set.live": "Live preview of the pay card",
+  "pay.title": "Pay to join",
+  "pay.any": "Any amount. Type it in your UPI app.",
+  "pay.payee": "Pay to: {name}",
+  "pay.upiId": "UPI ID",
+  "pay.sampleQr": "Sample QR",
+  "pay.qrAria": "Sample QR. A drawn placeholder that cannot be scanned.",
+  "pay.qrNote": "A drawn placeholder. It cannot be scanned.",
+  "pay.app": "Pay with UPI app",
+  "pay.appMsg": "On a phone this opens your UPI app. It does nothing in this preview.",
+  "su.title": "Join Semester Garden",
+  "su.lede": "Pay the joining fee, then send a request. An admin checks your payment and turns on your account.",
+  "su.form": "Send a request",
+  "su.name": "Your name",
+  "su.email": "Email",
+  "su.password": "Password",
+  "su.pwHint": "At least 8 characters.",
+  "su.utr": "UPI transaction reference (UTR), optional",
+  "su.utrHint": "Recommended. It helps the admin match your payment.",
+  "su.shot": "Payment screenshot, optional",
+  "su.shotHint": "JPEG or PNG, up to 5 MB.",
+  "su.msg": "Message, optional",
+  "su.send": "Send request",
+  "su.errName": "Enter your name.",
+  "su.errEmail": "Enter a valid email address.",
+  "su.errPw": "Use at least 8 characters for the password.",
+  "su.sentChip": "Request sent",
+  "su.sentTitle": "Request sent",
+  "su.hello": "Thank you, {name}.",
+  "su.sentText": "An admin will check your payment and turn on your account. You cannot sign in until then.",
+  "su.again": "Send another request",
+  "su.invite": "Have an invite code?",
+  "su.code": "Invite code",
+  "su.join": "Join with code",
+  "su.inviteMsg": "Invite codes are not checked in this preview.",
+  "su.inviteOnly": "Sign-up is by invite code only right now.",
+  "signup.back": "Back to the app",
+  "more.bank": "References and status for every question",
+  "more.import": "Check references read from screenshots",
+  "more.payment": "Amount, UPI ID and sign-up mode",
+  "more.signup": "What new students see when they join",
+  "more.settings": "Settings",
+  "more.theme": "Theme"
 },
 "hi": {
   "skip": "मुख्य सामग्री पर जाएँ",
@@ -867,7 +965,6 @@ const DICT = {
   "subj.next": "अगले विषय",
   "subj.planner": "प्लानर खोलें",
   "subj.bank": "इसके प्रश्न देखें",
-  "stub": "यह स्क्रीन अगले चरण में जुड़ेगी।",
   "plan.title": "प्लानर",
   "plan.sub": "आपकी योजना: {a} से {b}",
   "plan.wizard": "योजना बनाएँ",
@@ -1080,7 +1177,96 @@ const DICT = {
   "chat.reset": "आधी रात (IST) को नए सिरे से शुरू होगा।",
   "chat.locked.title": "टेस्ट के दौरान स्टडी बडी बंद है",
   "chat.locked.text": "टेस्ट चलने के दौरान चैट बंद रहती है ताकि हर उत्तर आपका अपना हो। जमा करते ही यह वापस आ जाएगी।",
-  "chat.locked.back": "टेस्ट पर वापस"
+  "chat.locked.back": "टेस्ट पर वापस",
+  "imp.lede": "स्क्रीनशॉट से Gemini द्वारा पढ़े गए संदर्भ प्रश्न बैंक में जाने से पहले जाँचें।",
+  "imp.note": "स्क्रीनशॉट पढ़ने के लिए Google Gemini को भेजे जाते हैं। केवल संदर्भ रखे जाते हैं: संख्या, पृष्ठ, प्रकार और अंक। प्रश्न का पाठ सहेजा नहीं जाता, और पुष्टि या रद्द करने के बाद चित्र मिटा दिए जाते हैं।",
+  "imp.where": "अध्याय {ch} · {n} स्क्रीनशॉट",
+  "imp.summary.one": "{shots} स्क्रीनशॉट में {n} संदर्भ मिला। {m} को जाँचना है।",
+  "imp.summary.other": "{shots} स्क्रीनशॉट में {n} संदर्भ मिले। {m} को जाँचना है।",
+  "imp.col.ex": "अभ्यास",
+  "imp.col.n": "प्रश्न सं.",
+  "imp.col.page": "पृष्ठ",
+  "imp.col.parts": "भाग",
+  "imp.col.kind": "प्रकार",
+  "imp.col.marks": "अंक",
+  "imp.col.fig": "आकृति",
+  "imp.col.check": "जाँच",
+  "imp.rowN": "पंक्ति {n}",
+  "imp.check": "यह पंक्ति जाँचें",
+  "imp.actions": "पंक्ति की क्रियाएँ",
+  "imp.remove": "पंक्ति {n} हटाएँ",
+  "imp.removeShort": "हटाएँ",
+  "imp.removed": "पंक्ति हटाई गई",
+  "imp.addRow": "पंक्ति जोड़ें",
+  "imp.more": "और पन्ने अपलोड करें",
+  "imp.moreMsg": "अपलोड इस प्रीव्यू में शामिल नहीं है।",
+  "imp.discard": "ड्राफ़्ट रद्द करें",
+  "imp.confirm": "इम्पोर्ट की पुष्टि करें",
+  "imp.done.one": "{n} संदर्भ प्रश्न बैंक में जोड़ा गया। स्क्रीनशॉट मिटा दिए गए।",
+  "imp.done.other": "{n} संदर्भ प्रश्न बैंक में जोड़े गए। स्क्रीनशॉट मिटा दिए गए।",
+  "imp.openBank": "प्रश्न बैंक खोलें",
+  "imp.discarded": "ड्राफ़्ट रद्द किया गया। स्क्रीनशॉट मिटा दिए गए।",
+  "imp.reset": "नमूना ड्राफ़्ट वापस लाएँ",
+  "set.lede": "सार्वजनिक साइन-अप पेज पर दिखने वाली राशि और UPI विवरण। बदलाव प्रीव्यू में तुरंत दिखते हैं।",
+  "set.form": "भुगतान विवरण",
+  "set.upi": "UPI आईडी",
+  "set.upiHint": "जैसे name@bank।",
+  "set.upiErr": "name@bank जैसी सही UPI आईडी लिखें। प्रीव्यू में पिछली सही आईडी दिखती रहेगी।",
+  "set.payee": "प्राप्तकर्ता का नाम",
+  "set.amount": "राशि (₹)",
+  "set.amountHint": "खाली छोड़ें तो लोग राशि अपने UPI ऐप में खुद लिखेंगे।",
+  "set.amountErr": "1 से 100000 के बीच पूर्ण संख्या लिखें, या खाली छोड़ें।",
+  "set.note": "भुगतान का नोट",
+  "set.mode": "साइन-अप का तरीका",
+  "mode.invite_only": "केवल इन्वाइट कोड",
+  "mode.request_only": "केवल अनुरोध",
+  "mode.both": "इन्वाइट कोड या अनुरोध",
+  "set.save": "सेटिंग सहेजें",
+  "set.saved": "सहेजा गया। पे कार्ड अब ये विवरण दिखाता है। (केवल प्रीव्यू, कुछ संग्रहीत नहीं होता।)",
+  "set.fix": "पहले चिह्नित फ़ील्ड ठीक करें।",
+  "set.live": "पे कार्ड का लाइव प्रीव्यू",
+  "pay.title": "जुड़ने के लिए भुगतान करें",
+  "pay.any": "कोई भी राशि। अपने UPI ऐप में लिखें।",
+  "pay.payee": "भुगतान किसे: {name}",
+  "pay.upiId": "UPI आईडी",
+  "pay.sampleQr": "नमूना QR",
+  "pay.qrAria": "नमूना QR। एक बनाई हुई जगह-पूर्ति, जिसे स्कैन नहीं किया जा सकता।",
+  "pay.qrNote": "यह बनाई हुई जगह-पूर्ति है। इसे स्कैन नहीं किया जा सकता।",
+  "pay.app": "UPI ऐप से भुगतान करें",
+  "pay.appMsg": "फ़ोन पर यह आपका UPI ऐप खोलता है। इस प्रीव्यू में यह कुछ नहीं करता।",
+  "su.title": "सेमेस्टर गार्डन से जुड़ें",
+  "su.lede": "जुड़ने का शुल्क दें, फिर अनुरोध भेजें। एडमिन आपका भुगतान जाँचकर आपका खाता चालू करेगा।",
+  "su.form": "अनुरोध भेजें",
+  "su.name": "आपका नाम",
+  "su.email": "ईमेल",
+  "su.password": "पासवर्ड",
+  "su.pwHint": "कम से कम 8 अक्षर।",
+  "su.utr": "UPI लेन-देन संदर्भ (UTR), वैकल्पिक",
+  "su.utrHint": "सुझाया जाता है। इससे एडमिन आपका भुगतान जल्दी ढूँढ पाता है।",
+  "su.shot": "भुगतान का स्क्रीनशॉट, वैकल्पिक",
+  "su.shotHint": "JPEG या PNG, अधिकतम 5 MB।",
+  "su.msg": "संदेश, वैकल्पिक",
+  "su.send": "अनुरोध भेजें",
+  "su.errName": "अपना नाम लिखें।",
+  "su.errEmail": "सही ईमेल पता लिखें।",
+  "su.errPw": "पासवर्ड में कम से कम 8 अक्षर रखें।",
+  "su.sentChip": "अनुरोध भेजा गया",
+  "su.sentTitle": "अनुरोध भेजा गया",
+  "su.hello": "धन्यवाद, {name}।",
+  "su.sentText": "एडमिन आपका भुगतान जाँचकर आपका खाता चालू करेगा। तब तक आप साइन इन नहीं कर सकते।",
+  "su.again": "दूसरा अनुरोध भेजें",
+  "su.invite": "इन्वाइट कोड है?",
+  "su.code": "इन्वाइट कोड",
+  "su.join": "कोड से जुड़ें",
+  "su.inviteMsg": "इस प्रीव्यू में इन्वाइट कोड की जाँच नहीं होती।",
+  "su.inviteOnly": "अभी साइन-अप केवल इन्वाइट कोड से होता है।",
+  "signup.back": "ऐप पर वापस",
+  "more.bank": "हर प्रश्न के संदर्भ और स्थिति",
+  "more.import": "स्क्रीनशॉट से पढ़े संदर्भ जाँचें",
+  "more.payment": "राशि, UPI आईडी और साइन-अप का तरीका",
+  "more.signup": "नए छात्र जुड़ते समय क्या देखते हैं",
+  "more.settings": "सेटिंग",
+  "more.theme": "थीम"
 }
 };
 const $ = (s, r = document) => r.querySelector(s);
@@ -1196,7 +1382,6 @@ const SIDEOF = { subject: 'dashboard' };
 const effTheme = () => document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 function renderChrome() {
-  const ae = document.activeElement; const keep = ae && ae.closest && ae.closest('#topbar') ? ae.dataset.act + '|' + (ae.dataset.v || '') : '';
   const side = NAV.map((g) => '<div class="nav-group"><div class="nav-title">' + t(g.g) + '</div>' + g.items.map((i) =>
     '<a class="nav-link" href="#' + i[0] + '" data-nav="' + i[0] + '" title="' + t(i[1]) + '">' + icon(i[2]) + '<span class="lbl">' + t(i[1]) + '</span></a>').join('') + '</div>').join('');
   $('#sidebar').innerHTML = '<a class="brand" href="#dashboard" aria-label="' + t('app.name') + '"><span class="logo">' + icon('leaf') + '</span><span>' + t('app.name') + '</span></a>' +
@@ -1205,14 +1390,13 @@ function renderChrome() {
   $('#tabbar').setAttribute('aria-label', t('nav.tabs'));
   $('#tabbar').innerHTML = TABS.map((i) => '<a href="#' + i[0] + '" data-tab="' + i[0] + '">' + icon(i[2]) + '<span>' + t(i[1]) + '</span></a>').join('');
   const dark = effTheme() === 'dark';
-  $('#topbar').innerHTML = '<a class="brand" href="#dashboard" aria-label="' + t('app.name') + '"><span class="logo">' + icon('leaf') + '</span><span>' + t('app.name') + '</span></a><span class="spacer"></span>' + chatBtn() +
+  $('#topbar').innerHTML = '<a class="brand" href="#dashboard" aria-label="' + t('app.name') + '"><span class="logo">' + icon('leaf') + '</span><span>' + t('app.name') + '</span></a><span class="spacer"></span>' + (route.name === 'signup' ? '<a class="btn" href="#dashboard">' + t('signup.back') + '</a>' : '') + chatBtn() +
     '<div class="seg" role="group" aria-label="' + t('lang.label') + '"><button type="button" data-act="lang" data-v="en" lang="en" aria-pressed="' + (LANG === 'en') + '">English</button><button type="button" data-act="lang" data-v="hi" lang="hi" aria-pressed="' + (LANG === 'hi') + '">हिन्दी</button></div>' +
     '<button type="button" class="iconbtn" data-act="theme" aria-label="' + t(dark ? 'theme.to_light' : 'theme.to_dark') + '" title="' + t(dark ? 'theme.to_light' : 'theme.to_dark') + '">' + icon(dark ? 'sun' : 'moon') + '</button>';
   $('#footnote').textContent = t('foot.sample');
   $('.skip').textContent = t('skip');
   afterChrome();
   markNav();
-  if (keep) { const [a, v] = keep.split('|'); const b = $('#topbar [data-act="' + a + '"]' + (v ? '[data-v="' + v + '"]' : '')); if (b) b.focus(); }
 }
 function markNav() {
   const n = route.name;
@@ -1225,6 +1409,7 @@ function parseRoute() {
   return { name: screens[name] ? name : 'dashboard', arg: arg || '' };
 }
 function render(navigated) {
+  const ae = document.activeElement; const keep = !navigated && ae && ae.dataset && ae.dataset.act && ae.dataset.act !== 'chat' ? { a: ae.dataset.act, v: ae.dataset.v || '', s: ae.closest('#topbar') ? '#topbar' : '#main' } : null;
   const s = screens[route.name];
   document.documentElement.lang = LANG;
   renderChrome();
@@ -1234,6 +1419,7 @@ function render(navigated) {
   if (s.after) s.after(route.arg);
   document.body.classList.toggle('focus', state.focus && route.name === 'classroom');
   if (navigated) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  else if (keep) { const b = $(keep.s + ' [data-act="' + keep.a + '"]' + (keep.v ? '[data-v="' + keep.v + '"]' : '')); if (b) b.focus({ preventScroll: true }); }
 }
 function navigate() {
   while (cleanups.length) cleanups.pop()();
@@ -1271,8 +1457,8 @@ document.addEventListener('keydown', (e) => {
     if (state.focus) actions.focus && actions.focus();
   }
 });
-new MutationObserver(() => { renderChrome(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderChrome());
+new MutationObserver(() => { render(false); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render(false));
 
 /* ---------- sample data (all invented; catalog text stays as entered) ---------- */
 const STUDENT = 'Asha';
@@ -1555,10 +1741,6 @@ screens.subject = {
 };
 actions.bankfor = (el) => { state.bankSubj = el.dataset.id; };
 
-/* ---------- placeholder for screens built in later steps ---------- */
-['planner', 'classroom', 'tests', 'bank', 'import', 'payment', 'signup', 'more'].forEach((n) => {
-  screens[n] = screens[n] || { render: () => '<div class="card"><div class="empty">' + icon('sprout', 'lg') + '<p>' + t('stub') + '</p></div></div>' };
-});
 
 /* ---------- planner ---------- */
 const PLAN = { start: '2026-12-07', end: '2027-01-09', hours: 2, days: [1, 2, 3, 4, 5, 6] };
@@ -1793,6 +1975,7 @@ screens.tests = {
   after(arg) {
     if (arg === 'results') return;
     fillAnswers();
+    clearInterval(testTimer);
     testTimer = setInterval(() => { if (TEST.remaining > 0) TEST.remaining--; const el = $('#timer'); if (el) { el.textContent = timerText(); el.closest('.timer').classList.toggle('low', TEST.remaining < 300); } }, 1000);
     cleanups.push(() => clearInterval(testTimer));
   },
@@ -1805,7 +1988,7 @@ function resQ(q, counted) {
   const rows = d.rubric.map((r) => '<tr><td>' + esc(r[0]) + '</td><td class="n"><b>' + fmtN(r[2]) + '</b> / ' + fmtN(r[1]) + '</td><td>' + t('rr.' + r[3]) + '</td></tr>').join('');
   return '<details class="qres" data-q="' + q + '"' + (open ? ' open' : '') + '><summary>' + icon('right', 'sm chev') + head + '</summary><div class="detail"><p>' + esc(d.prompt) + '</p><p class="small">' + icon('spark', 'sm') + ' ' + t('res.ai') + '</p>' +
     '<table class="rtable stack-m"><thead><tr><th>' + t('res.point') + '</th><th class="n">' + t('res.awarded') + '</th><th>' + t('res.reason') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-    '<form data-form="rescore" data-q="' + q + '" class="stack" style="gap:10px"><div class="rescore"><div class="field"><label for="my' + q + '">' + t('res.mineLabel', { q: fmtN(q), max: fmtN(d.marks) }) + '</label><input type="number" id="my' + q + '" min="0" max="' + d.marks + '" step="1" inputmode="numeric" value="' + (mine ? SELF[q] : '') + '"></div><button type="submit" class="btn primary">' + t('res.save') + '</button>' + (mine ? '<button type="button" class="btn" data-act="clearmine" data-q="' + q + '">' + t('res.clear') + '</button>' : '') + '</div><p class="err-text" id="myerr' + q + '" hidden></p></form></div></details>';
+    '<form data-form="rescore" novalidate data-q="' + q + '" class="stack" style="gap:10px"><div class="rescore"><div class="field"><label for="my' + q + '">' + t('res.mineLabel', { q: fmtN(q), max: fmtN(d.marks) }) + '</label><input type="number" id="my' + q + '" min="0" max="' + d.marks + '" step="1" inputmode="numeric" value="' + (mine ? SELF[q] : '') + '"></div><button type="submit" class="btn primary">' + t('res.save') + '</button>' + (mine ? '<button type="button" class="btn" data-act="clearmine" data-q="' + q + '">' + t('res.clear') + '</button>' : '') + '</div><p class="err-text" id="myerr' + q + '" hidden></p></form></div></details>';
 }
 const keepOpen = () => { state.openQ = new Set($$('#qres details[open]').map((d) => +d.dataset.q)); };
 actions.submit = () => { TEST.remaining = TEST.remaining; };
@@ -1829,6 +2012,7 @@ actions.clearmine = (el) => { const q = +el.dataset.q; keepOpen(); state.openQ.a
 /* ---------- study buddy chat panel ---------- */
 const CHAT = { quota: 42, limit: 60, seq: 0, msgs: [{ who: 'me', key: 'chat.q1' }, { who: 'bot', key: 'chat.a1', used: ['chat.used.plan', 'chat.used.progress'], suggest: { done: false } }] };
 chatBtn = () => {
+  if (route.name === 'signup') return '';
   const lk = chatLocked();
   return '<button type="button" class="iconbtn" data-act="chat" id="chatbtn" aria-haspopup="dialog" aria-expanded="' + state.chatOpen + '"' + (lk ? ' aria-disabled="true"' : '') + ' aria-label="' + t(lk ? 'chat.openLocked' : 'chat.open') + '">' + icon(lk ? 'lock' : 'chat') + '<span class="lbl">' + t('chat.open') + '</span></button>';
 };
@@ -1873,6 +2057,7 @@ actions.suggest = () => {
   const m = CHAT.msgs.find((x) => x.suggest); if (!m || m.suggest.done) return;
   m.suggest.done = true; TASKS.push({ id: ++taskSeq, text: t('chat.taskText'), subj: 'dbms', done: false });
   const old = $('#chatlog .bubble .btn'); if (old) { const nb = bubbleEl(m).querySelector('.btn'); old.replaceWith(nb); }
+  if (typeof fillTasks === 'function') fillTasks();
   say(t('chat.added'));
 };
 submits.chat = () => {
@@ -1885,6 +2070,9 @@ submits.chat = () => {
     const lg = $('#chatlog'); if (lg) { lg.appendChild(bubbleEl(r)); lg.scrollTop = lg.scrollHeight; }
   }, 500);
 };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'chatin') { e.preventDefault(); const f = e.target.closest('form'); if (f) f.requestSubmit(); }
+});
 
 /* ---------- question bank (references only) ---------- */
 const BF = { subj: 'all', src: 'all', kind: 'all', status: 'all' };
@@ -1926,6 +2114,156 @@ function fillBank() { const l = $('#banklist'); if (!l) return; l.innerHTML = ba
 inputs.bfilter = (el) => { BF[el.dataset.k] = el.value; fillBank(); };
 actions.bankclear = () => { BF.subj = BF.src = BF.kind = BF.status = 'all'; render(false); const b = $('#f-subj'); if (b) b.focus(); };
 inputs.bstatus = (el) => { const r = BANK.find((x) => String(x.id) === el.dataset.id); r.status = el.value; const f = el.id; fillBank(); const e = $('#' + f); if (e) e.focus(); };
+
+/* ---------- admin: import review, payment settings; public sign-up; more ---------- */
+const DRAFT0 = JSON.parse(JSON.stringify(DRAFT.rows));
+const UPI_RE = /^[A-Za-z0-9._-]{2,256}@[A-Za-z]{2,64}$/;
+const PAYV = { upi: PAY.upi, payee: PAY.payee, amount: PAY.amount, note: PAY.note };
+const adminTabs = (cur) => '<nav class="tabs" aria-label="' + t('nav.admin') + '"><a href="#import"' + (cur === 'import' ? ' aria-current="page"' : '') + '>' + icon('image', 'sm') + '&nbsp;' + t('nav.import') + '</a><a href="#payment"' + (cur === 'payment' ? ' aria-current="page"' : '') + '>' + icon('wallet', 'sm') + '&nbsp;' + t('nav.payment') + '</a></nav>';
+
+/* drawn placeholder: no finder squares, dotted hatching, labelled. Never a working code. */
+function qrPlaceholder() {
+  let dots = '';
+  for (let r = 0; r < 11; r++) for (let c = 0; c < 11; c++) {
+    const v = (r * 7 + c * 13 + r * c) % 5; if (v < 2) continue;
+    dots += '<circle cx="' + (20 + c * 16) + '" cy="' + (20 + r * 16) + '" r="' + (2 + v) + '" fill="var(--ink-soft)" opacity=".35"/>';
+  }
+  return '<svg class="qr" viewBox="0 0 200 200" role="img" aria-label="' + t('pay.qrAria') + '"><rect x="3" y="3" width="194" height="194" rx="14" fill="var(--card-sunk)" stroke="var(--ink-soft)" stroke-width="3" stroke-dasharray="9 7"/>' + dots + '<path d="M3 150 197 50" stroke="var(--ink-soft)" stroke-width="2" opacity=".5"/><rect x="28" y="74" width="144" height="52" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="100" y="108" text-anchor="middle" font-family="Atkinson Hyperlegible Next,system-ui,sans-serif" font-size="22" font-weight="700" fill="var(--ink)">' + t('pay.sampleQr') + '</text></svg>';
+}
+function payCard() {
+  const amt = PAYV.amount === '' ? t('pay.any') : money(Number(PAYV.amount));
+  return '<div class="paycard" role="group" aria-labelledby="pc-h"><h2 id="pc-h">' + t('pay.title') + '</h2><div class="amt" data-pay="amount">' + amt + '</div><p class="small" data-pay="payee"></p>' + qrPlaceholder() + '<p class="small">' + t('pay.qrNote') + '</p><div><div class="small">' + t('pay.upiId') + '</div><div class="upi" data-pay="upi"></div></div><p class="small" data-pay="note"></p>' +
+    '<button type="button" class="btn primary phone-only" data-act="upiapp">' + icon('phone', 'sm') + t('pay.app') + '</button><p class="small" id="upimsg" role="status"></p></div>';
+}
+function fillPay() {
+  $$('[data-pay]').forEach((e) => {
+    const k = e.dataset.pay;
+    if (k === 'amount') e.textContent = PAYV.amount === '' ? t('pay.any') : money(Number(PAYV.amount));
+    else if (k === 'payee') e.textContent = t('pay.payee', { name: PAYV.payee });
+    else e.textContent = PAYV[k];
+  });
+}
+actions.upiapp = () => { $('#upimsg').textContent = t('pay.appMsg'); };
+
+/* import review */
+const flagged = (r) => r.page === '' || r.marks === '';
+function draftRows() {
+  return DRAFT.rows.map((r, i) => {
+    const f = (k, type, w) => '<input type="' + type + '" data-in="dr" data-id="' + r.id + '" data-k="' + k + '" value="' + esc(r[k]) + '" aria-label="' + t('imp.col.' + k) + ', ' + t('imp.rowN', { n: fmtN(i + 1) }) + '"' + (type === 'number' ? ' min="0" inputmode="numeric"' : '') + '>';
+    return '<tr data-row="' + r.id + '"' + (flagged(r) ? ' class="flag"' : '') + '><td data-label="' + t('imp.col.ex') + '">' + f('ex', 'text') + '</td><td data-label="' + t('imp.col.n') + '">' + f('n', 'number') + '</td><td data-label="' + t('imp.col.page') + '">' + f('page', 'number') + '</td><td data-label="' + t('imp.col.parts') + '">' + f('parts', 'number') + '</td>' +
+      '<td data-label="' + t('imp.col.kind') + '"><select data-in="dr" data-id="' + r.id + '" data-k="kind" aria-label="' + t('imp.col.kind') + ', ' + t('imp.rowN', { n: fmtN(i + 1) }) + '">' + ['long', 'short', 'mcq', 'numeric'].map((k) => '<option value="' + k + '"' + (r.kind === k ? ' selected' : '') + '>' + t('qk.' + k) + '</option>').join('') + '</select></td><td data-label="' + t('imp.col.marks') + '">' + f('marks', 'number') + '</td>' +
+      '<td data-label="' + t('imp.col.fig') + '"><input type="checkbox" data-in="dr" data-id="' + r.id + '" data-k="fig"' + (r.fig ? ' checked' : '') + ' aria-label="' + t('imp.col.fig') + ', ' + t('imp.rowN', { n: fmtN(i + 1) }) + '"></td><td data-label="' + t('imp.col.check') + '" class="chk">' + (flagged(r) ? '<span class="chip warn">' + icon('alert', 'sm') + t('imp.check') + '</span>' : '') + '</td>' +
+      '<td><button type="button" class="btn sm" data-act="delrow" data-id="' + r.id + '" aria-label="' + t('imp.remove', { n: fmtN(i + 1) }) + '">' + icon('trash', 'sm') + '<span class="rm-lbl">' + t('imp.removeShort') + '</span></button></td></tr>';
+  }).join('');
+}
+function sumLine() { const n = DRAFT.rows.length, m = DRAFT.rows.filter(flagged).length; return tp('imp.summary', n, { shots: fmtN(DRAFT.shots), m: fmtN(m) }); }
+screens.import = {
+  render() {
+    const b = BOOKS[DRAFT.book], st = DRAFT.state;
+    let body;
+    if (st === 'confirmed') body = '<div class="msg ok" role="status">' + icon('check', 'sm') + '<span>' + tp('imp.done', state.imported || 0) + '</span></div><a class="btn" href="#bank">' + icon('list', 'sm') + t('imp.openBank') + '</a>';
+    else if (st === 'discarded') body = '<div class="msg" role="status">' + icon('info', 'sm') + '<span>' + t('imp.discarded') + '</span></div><button type="button" class="btn" data-act="draftreset">' + icon('undo', 'sm') + t('imp.reset') + '</button>';
+    else body = '<p id="impsum" role="status"></p><table class="draft"><thead><tr><th scope="col">' + ['ex', 'n', 'page', 'parts', 'kind', 'marks', 'fig', 'check'].map((k) => t('imp.col.' + k)).join('</th><th scope="col">') + '</th><th scope="col"><span class="sr-only">' + t('imp.actions') + '</span></th></tr></thead><tbody id="drows">' + draftRows() + '</tbody></table>' +
+      '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-act="addrow">' + icon('plus', 'sm') + t('imp.addRow') + '</button><button type="button" class="btn" data-act="morepages">' + icon('upload', 'sm') + t('imp.more') + '</button><span class="grow"></span><button type="button" class="btn" data-act="discard">' + t('imp.discard') + '</button><button type="button" class="btn primary" data-act="confirmimp">' + icon('check', 'sm') + t('imp.confirm') + '</button></div><p class="small" id="impmsg" role="status" style="margin-top:8px"></p>';
+    return '<div class="stack lg"><div class="page-head"><div class="row"><h1>' + t('nav.import') + '</h1>' + adminTabs('import') + '</div><p class="lede">' + t('imp.lede') + '</p></div>' +
+      '<div class="msg info">' + icon('lock', 'sm') + '<span>' + t('imp.note') + '</span></div>' +
+      '<section class="card" aria-labelledby="ih"><div class="card-head"><h2 id="ih">' + esc(b.title) + '</h2><span class="small">' + t('imp.where', { ch: fmtN(DRAFT.chapter), n: fmtN(DRAFT.shots) }) + '</span></div>' + body + '</section></div>';
+  },
+  after() { const s = $('#impsum'); if (s) s.textContent = sumLine(); },
+};
+inputs.dr = (el) => {
+  const r = DRAFT.rows.find((x) => String(x.id) === el.dataset.id), k = el.dataset.k;
+  r[k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value);
+  const tr = el.closest('tr'); tr.classList.toggle('flag', flagged(r));
+  tr.querySelector('.chk').innerHTML = flagged(r) ? '<span class="chip warn">' + icon('alert', 'sm') + t('imp.check') + '</span>' : '';
+  $('#impsum').textContent = sumLine();
+};
+actions.delrow = (el) => { DRAFT.rows = DRAFT.rows.filter((x) => String(x.id) !== el.dataset.id); render(false); const b = $('[data-act=addrow]'); if (b) b.focus(); say(t('imp.removed')); };
+actions.addrow = () => { DRAFT.rows.push({ id: ++rowSeq, ex: '4.4', n: 1, parts: 1, page: '', kind: 'short', marks: '', fig: false }); render(false); const i = $$('#drows tr:last-child input')[0]; if (i) i.focus(); };
+actions.morepages = () => { $('#impmsg').textContent = t('imp.moreMsg'); };
+actions.discard = () => { DRAFT.state = 'discarded'; render(false); say(t('imp.discarded')); };
+actions.draftreset = () => { DRAFT.rows = JSON.parse(JSON.stringify(DRAFT0)); DRAFT.state = 'open'; render(false); };
+actions.confirmimp = () => {
+  DRAFT.rows.forEach((r) => BANK.push({ id: ++rowSeq + 100, src: DRAFT.book, ex: r.ex, n: r.n || 0, parts: r.parts || 1, page: r.page || 0, kind: r.kind, marks: r.marks || 0, fig: r.fig, status: 'notstarted' }));
+  state.imported = DRAFT.rows.length; DRAFT.state = 'confirmed'; render(false); say(tp('imp.done', state.imported));
+};
+
+/* payment settings */
+screens.payment = {
+  render() {
+    const modes = ['invite_only', 'request_only', 'both'];
+    return '<div class="stack lg"><div class="page-head"><div class="row"><h1>' + t('nav.payment') + '</h1>' + adminTabs('payment') + '</div><p class="lede">' + t('set.lede') + '</p></div>' +
+      '<div class="pay-layout"><section class="card" aria-labelledby="sh"><h2 id="sh" style="margin-bottom:12px">' + t('set.form') + '</h2><form data-form="paysave" class="stack" novalidate>' +
+      '<div class="field"><label for="s-upi">' + t('set.upi') + '</label><input type="text" id="s-upi" data-in="pay" data-k="upi" autocomplete="off" spellcheck="false" aria-describedby="s-upi-h" value="' + esc(PAY.upi) + '"><span class="hint" id="s-upi-h">' + t('set.upiHint') + '</span><span class="err-text" id="s-upi-e" hidden></span></div>' +
+      '<div class="field"><label for="s-payee">' + t('set.payee') + '</label><input type="text" id="s-payee" data-in="pay" data-k="payee" maxlength="60" value="' + esc(PAY.payee) + '"></div>' +
+      '<div class="field"><label for="s-amt">' + t('set.amount') + '</label><input type="number" id="s-amt" data-in="pay" data-k="amount" min="1" max="100000" step="1" inputmode="numeric" aria-describedby="s-amt-h" value="' + esc(PAY.amount) + '"><span class="hint" id="s-amt-h">' + t('set.amountHint') + '</span><span class="err-text" id="s-amt-e" hidden></span></div>' +
+      '<div class="field"><label for="s-note">' + t('set.note') + '</label><input type="text" id="s-note" data-in="pay" data-k="note" maxlength="80" value="' + esc(PAY.note) + '"></div>' +
+      '<div class="field"><label for="s-mode">' + t('set.mode') + '</label><select id="s-mode" data-in="pay" data-k="mode">' + modes.map((m) => '<option value="' + m + '"' + (PAY.mode === m ? ' selected' : '') + '>' + t('mode.' + m) + '</option>').join('') + '</select></div>' +
+      '<div class="row"><button type="submit" class="btn primary">' + icon('check', 'sm') + t('set.save') + '</button></div><p class="small" id="savemsg" role="status"></p></form></section>' +
+      '<section aria-labelledby="lp" class="stack"><h2 id="lp">' + t('set.live') + '</h2>' + payCard() + '</section></div></div>';
+  },
+  after() { fillPay(); },
+};
+inputs.pay = (el) => {
+  const k = el.dataset.k, v = el.value;
+  if (k === 'mode') { PAY.mode = v; return; }
+  PAY[k] = v;
+  if (k === 'upi') {
+    const ok = UPI_RE.test(v.trim()), e = $('#s-upi-e');
+    el.setAttribute('aria-invalid', String(!ok)); e.hidden = ok; e.textContent = ok ? '' : t('set.upiErr');
+    if (ok) PAYV.upi = v.trim();
+  } else if (k === 'amount') {
+    const n = Number(v), ok = v === '' || (Number.isInteger(n) && n >= 1 && n <= 100000), e = $('#s-amt-e');
+    el.setAttribute('aria-invalid', String(!ok)); e.hidden = ok; e.textContent = ok ? '' : t('set.amountErr');
+    if (ok) PAYV.amount = v;
+  } else PAYV[k] = v;
+  fillPay();
+};
+submits.paysave = () => {
+  const bad = $('#s-upi').getAttribute('aria-invalid') === 'true' || $('#s-amt').getAttribute('aria-invalid') === 'true';
+  $('#savemsg').textContent = t(bad ? 'set.fix' : 'set.saved');
+};
+
+/* public sign-up */
+state.signup = { sent: false, name: '', invite: '' };
+screens.signup = {
+  render() {
+    const m = PAY.mode;
+    const req = '<form data-form="signup" class="stack" novalidate><h2>' + t('su.form') + '</h2>' +
+      '<div class="field"><label for="su-name">' + t('su.name') + '</label><input type="text" id="su-name" autocomplete="name" required></div>' +
+      '<div class="field"><label for="su-email">' + t('su.email') + '</label><input type="email" id="su-email" autocomplete="email" required></div>' +
+      '<div class="field"><label for="su-pw">' + t('su.password') + '</label><input type="password" id="su-pw" autocomplete="new-password" required minlength="8"><span class="hint">' + t('su.pwHint') + '</span></div>' +
+      '<div class="field"><label for="su-utr">' + t('su.utr') + '</label><input type="text" id="su-utr" inputmode="numeric" autocomplete="off" aria-describedby="su-utr-h"><span class="hint" id="su-utr-h">' + t('su.utrHint') + '</span></div>' +
+      '<div class="field"><label for="su-shot">' + t('su.shot') + '</label><input type="file" id="su-shot" accept="image/png,image/jpeg"><span class="hint">' + t('su.shotHint') + '</span></div>' +
+      '<div class="field"><label for="su-msg">' + t('su.msg') + '</label><textarea id="su-msg" rows="3" maxlength="300"></textarea></div>' +
+      '<div class="row"><button type="submit" class="btn primary">' + icon('send', 'sm') + t('su.send') + '</button></div><p class="err-text" id="su-err" hidden></p></form>';
+    const sent = '<div class="stack" role="status"><span class="chip done" style="align-self:flex-start">' + icon('check', 'sm') + t('su.sentChip') + '</span><h2>' + t('su.sentTitle') + '</h2><p id="su-hello"></p><p>' + t('su.sentText') + '</p><button type="button" class="btn" data-act="suagain">' + t('su.again') + '</button></div>';
+    const inv = '<details class="card sunk" style="margin-top:16px"' + (m === 'invite_only' ? ' open' : '') + '><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700">' + t('su.invite') + '</summary><form data-form="invite" class="stack" style="margin-top:8px" novalidate><div class="field"><label for="su-code">' + t('su.code') + '</label><input type="text" id="su-code" autocomplete="off"></div><div class="row"><button type="submit" class="btn">' + t('su.join') + '</button></div><p class="small" id="su-inv" role="status"></p></form></details>';
+    return '<div class="stack lg"><div class="page-head"><h1>' + t('su.title') + '</h1><p class="lede">' + t('su.lede') + '</p></div><div class="signup">' + payCard() + '<div>' +
+      (m === 'invite_only' ? '<div class="msg info" style="margin-bottom:16px">' + icon('info', 'sm') + '<span>' + t('su.inviteOnly') + '</span></div>' : '<section class="card" aria-live="polite">' + (state.signup.sent ? sent : req) + '</section>') + (m === 'request_only' ? '' : inv) + '</div></div></div>';
+  },
+  after() { fillPay(); const h = $('#su-hello'); if (h) h.textContent = t('su.hello', { name: state.signup.name }); },
+};
+submits.signup = () => {
+  const n = $('#su-name').value.trim(), e = $('#su-email').value.trim(), p = $('#su-pw').value, er = $('#su-err');
+  let msg = '';
+  if (!n) msg = 'su.errName'; else if (!/^\S+@\S+\.\S+$/.test(e)) msg = 'su.errEmail'; else if (p.length < 8) msg = 'su.errPw';
+  if (msg) { er.hidden = false; er.textContent = t(msg); (msg === 'su.errName' ? $('#su-name') : msg === 'su.errEmail' ? $('#su-email') : $('#su-pw')).focus(); return; }
+  state.signup.sent = true; state.signup.name = n; render(false); say(t('su.sentTitle'));
+};
+actions.suagain = () => { state.signup.sent = false; render(false); };
+submits.invite = () => { $('#su-inv').textContent = t('su.inviteMsg'); };
+
+/* more */
+screens.more = {
+  render() {
+    const items = [['bank', 'list', 'nav.bank', 'more.bank'], ['import', 'image', 'nav.import', 'more.import'], ['payment', 'wallet', 'nav.payment', 'more.payment'], ['signup', 'user', 'nav.signup', 'more.signup']];
+    const dark = effTheme() === 'dark';
+    return '<div class="stack lg"><div class="page-head"><h1>' + t('tab.more') + '</h1></div><section class="card"><ul class="more-list">' + items.map((i) => '<li><a href="#' + i[0] + '">' + icon(i[1]) + '<span class="grow">' + t(i[2]) + '<br><span class="small" style="font-weight:400">' + t(i[3]) + '</span></span>' + icon('right', 'sm') + '</a></li>').join('') + '</ul></section>' +
+      '<section class="card" aria-labelledby="mset"><h2 id="mset" style="margin-bottom:12px">' + t('more.settings') + '</h2><div class="stack"><div class="row"><span class="grow"><b>' + t('lang.label') + '</b></span><div class="seg" role="group" aria-label="' + t('lang.label') + '"><button type="button" data-act="lang" data-v="en" lang="en" aria-pressed="' + (LANG === 'en') + '">English</button><button type="button" data-act="lang" data-v="hi" lang="hi" aria-pressed="' + (LANG === 'hi') + '">हिन्दी</button></div></div>' +
+      '<div class="row"><span class="grow"><b>' + t('more.theme') + '</b></span><button type="button" class="btn" data-act="theme">' + icon(dark ? 'sun' : 'moon', 'sm') + t(dark ? 'theme.to_light' : 'theme.to_dark') + '</button></div></div></section></div>';
+  },
+};
 
 route = parseRoute();
 render(false);
