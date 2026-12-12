@@ -1,0 +1,59 @@
+# The app as friends use it. Development additions live in compose.dev.yaml.
+# Set COMPOSE_PROJECT_NAME and APP_PORT per worktree so stacks do not collide.
+services:
+  db:
+    image: mysql:8.4
+    # Strict mode so bad values error instead of being truncated. Trigger creation by the
+    # unprivileged app user needs log_bin_trust_function_creators while binary logging is on.
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --sql-mode=ONLY_FULL_GROUP_BY,STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+      - --log-bin-trust-function-creators=1
+      - --default-time-zone=+00:00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: semester_garden
+      MYSQL_USER: sg
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      target: runtime
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://sg:${MYSQL_PASSWORD}@db:3306/semester_garden
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      UPLOAD_DIR: /var/lib/sg/uploads
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.bootstrap.main:create_app --factory --host 0.0.0.0 --port 8000 --no-access-log"]
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8000}:8000"
+    volumes:
+      - uploads:/var/lib/sg/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  uploads:
