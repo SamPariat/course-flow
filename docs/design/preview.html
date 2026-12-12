@@ -290,9 +290,9 @@ input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;
 input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(to right,var(--action) var(--p),var(--line) var(--p));border:1px solid var(--ink-soft)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--card);border:4px solid var(--action);margin-top:-10px}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:4px solid var(--action)}
-.outline li a{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--ink);background:none;border:0;width:100%;cursor:pointer;text-align:left;font-weight:400}
-.outline li a:hover{background:var(--card-sunk)}
-.outline li a[aria-current="true"]{background:var(--action-tint);font-weight:700}
+.outline li button{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--ink);background:none;border:0;width:100%;cursor:pointer;text-align:left;font-weight:400}
+.outline li button:hover{background:var(--card-sunk)}
+.outline li button[aria-current="true"]{background:var(--action-tint);font-weight:700}
 .outline .tm{font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:48px}
 .notes li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
 .notes li:first-child{border-top:0}
@@ -304,6 +304,7 @@ body.focus .sidebar,body.focus .topbar,body.focus .tabbar,body.focus .foot-note,
 body.focus .app{grid-template-columns:minmax(0,1fr)}
 body.focus .focus-bar{display:flex}
 body.focus main{max-width:980px}
+body.focus .cols{grid-template-columns:minmax(0,1fr)}
 .focus-bar{align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--action-tint);border-radius:12px;padding:8px 12px;position:sticky;top:8px;z-index:25}
 
 /* test */
@@ -452,6 +453,10 @@ body.public .topbar .brand{display:flex}
  .session .acts{grid-column:1}
  .btn{padding:8px 14px}
 }
+.grow{flex:1;min-width:0}
+.card-head h2{display:flex;align-items:center;gap:8px}
+.card>h2{display:flex;align-items:center;gap:8px}
+.small .ico{display:inline;vertical-align:-3px}
 
 </style>
 </head>
@@ -559,7 +564,96 @@ const DICT = {
   "subj.next": "Next topics",
   "subj.planner": "Open planner",
   "subj.bank": "See its questions",
-  "stub": "This screen is added in a later step."
+  "stub": "This screen is added in a later step.",
+  "plan.title": "Planner",
+  "plan.sub": "Your plan: {a} to {b}",
+  "plan.wizard": "Plan setup",
+  "plan.steps": "Plan steps",
+  "plan.step1": "Period and hours",
+  "plan.step2": "Subjects",
+  "plan.step3": "Books and lectures",
+  "plan.step4": "Review",
+  "plan.current": "current step",
+  "plan.stepOf": "Step {n} of 4",
+  "plan.start": "Start date",
+  "plan.end": "Exam or finish date",
+  "plan.hours": "Hours per day",
+  "plan.hoursHint": "Between 0.5 and 16 hours.",
+  "plan.less": "Half an hour less",
+  "plan.more": "Half an hour more",
+  "plan.days": "Study days",
+  "plan.back": "Back",
+  "plan.next": "Next: subjects",
+  "plan.nextMsg": "Steps 2 to 4 are not part of this preview.",
+  "plan.fit.title": "Does it fit?",
+  "plan.fit.need": "Topics left",
+  "plan.topics.one": "{n} topic, {dur}",
+  "plan.topics.other": "{n} topics, {dur}",
+  "plan.fit.avail": "Study days × hours",
+  "plan.fit.availVal": "{d} days × {h} h",
+  "plan.fit.availTotal": "Time available",
+  "plan.fit.ok": "It fits, with {dur} to spare.",
+  "plan.fit.short": "Short by {dur}. Add hours or study days.",
+  "plan.timeline": "Timeline",
+  "plan.limit": "Limit: {h} h a day",
+  "plan.dayTotal": "{dur} planned",
+  "plan.nothing": "Nothing planned yet",
+  "status.planned": "Planned",
+  "plan.movedTo": "Moved to {when}",
+  "plan.movedFrom": "Moved from {when}",
+  "rs.title.one": "{n} missed session",
+  "rs.title.other": "{n} missed sessions",
+  "rs.was": "Planned for {when}",
+  "rs.preview": "Preview reschedule",
+  "rs.previewTitle": "If you accept",
+  "rs.move": "Move",
+  "rs.moveVal": "{title}: from {from} to {to}",
+  "rs.total": "{day} total",
+  "rs.totalVal": "{a} to {b} (limit {c})",
+  "rs.over": "This is over your limit.",
+  "rs.finish": "Finish date",
+  "rs.spare": "Spare time",
+  "rs.unchanged": "Unchanged: {v}",
+  "rs.accept": "Accept new plan",
+  "rs.later": "Not now",
+  "rs.ok": "Rescheduled. {title} is now on {when}.",
+  "rs.undo": "Undo",
+  "rs.kept": "Kept as missed. You can preview again at any time.",
+  "cls.title": "Classroom",
+  "cls.focus": "Focus mode",
+  "cls.leave": "Leave focus mode",
+  "cls.focusOn": "Focus mode is on. Press Esc to leave.",
+  "cls.focusOff": "Focus mode is off",
+  "cls.placeholder": "Lecture placeholder. No video in this preview.",
+  "cls.clock": "Lecture clock",
+  "cls.of": "{a} of {b}",
+  "cls.play": "Start clock",
+  "cls.pause": "Pause clock",
+  "cls.pos": "Lecture position",
+  "cls.legend": "On the bar:",
+  "cls.noteLabel": "Note",
+  "cls.notePh": "Write a note for this moment",
+  "cls.addNote": "Add note at {at}",
+  "cls.bookmark": "Bookmark here",
+  "cls.outline": "Outline",
+  "cls.notes": "Notes and markers",
+  "cls.jump": "Go to {at}",
+  "cls.added": "Added at {at}",
+  "kind.note": "Note",
+  "kind.bookmark": "Bookmark",
+  "kind.checkpoint": "Checkpoint",
+  "cls.checkpointText": "A recall card waits here.",
+  "cls.bookmarkText": "Bookmark",
+  "cls.recall.title": "Recall card",
+  "cls.recall.at": "Checkpoint at {at}",
+  "cls.reveal": "Reveal answer",
+  "cls.recalled": "Recalled",
+  "cls.missed": "Missed",
+  "cls.skip": "Skip",
+  "cls.saved.recalled": "Saved: you recalled it.",
+  "cls.saved.missed": "Saved: marked as missed. It will come back for review.",
+  "cls.saved.skip": "Skipped for now.",
+  "cls.again": "Ask again"
 },
 "hi": {
   "skip": "मुख्य सामग्री पर जाएँ",
@@ -648,7 +742,96 @@ const DICT = {
   "subj.next": "अगले विषय",
   "subj.planner": "प्लानर खोलें",
   "subj.bank": "इसके प्रश्न देखें",
-  "stub": "यह स्क्रीन अगले चरण में जुड़ेगी।"
+  "stub": "यह स्क्रीन अगले चरण में जुड़ेगी।",
+  "plan.title": "प्लानर",
+  "plan.sub": "आपकी योजना: {a} से {b}",
+  "plan.wizard": "योजना बनाएँ",
+  "plan.steps": "योजना के चरण",
+  "plan.step1": "अवधि और घंटे",
+  "plan.step2": "विषय",
+  "plan.step3": "किताबें और लेक्चर",
+  "plan.step4": "समीक्षा",
+  "plan.current": "वर्तमान चरण",
+  "plan.stepOf": "चरण {n} / 4",
+  "plan.start": "शुरू होने की तारीख",
+  "plan.end": "परीक्षा या समाप्ति की तारीख",
+  "plan.hours": "प्रतिदिन घंटे",
+  "plan.hoursHint": "0.5 से 16 घंटे के बीच।",
+  "plan.less": "आधा घंटा कम",
+  "plan.more": "आधा घंटा अधिक",
+  "plan.days": "पढ़ाई के दिन",
+  "plan.back": "पीछे",
+  "plan.next": "आगे: विषय",
+  "plan.nextMsg": "चरण 2 से 4 इस प्रीव्यू में शामिल नहीं हैं।",
+  "plan.fit.title": "क्या यह पूरा होगा?",
+  "plan.fit.need": "बचे हुए विषय",
+  "plan.topics.one": "{n} विषय, {dur}",
+  "plan.topics.other": "{n} विषय, {dur}",
+  "plan.fit.avail": "पढ़ाई के दिन × घंटे",
+  "plan.fit.availVal": "{d} दिन × {h} घं",
+  "plan.fit.availTotal": "उपलब्ध समय",
+  "plan.fit.ok": "यह पूरा हो जाएगा, {dur} अतिरिक्त बचेगा।",
+  "plan.fit.short": "{dur} कम पड़ेगा। घंटे या पढ़ाई के दिन बढ़ाएँ।",
+  "plan.timeline": "समय-सारणी",
+  "plan.limit": "सीमा: प्रतिदिन {h} घंटे",
+  "plan.dayTotal": "{dur} की योजना",
+  "plan.nothing": "अभी कुछ तय नहीं",
+  "status.planned": "योजनाबद्ध",
+  "plan.movedTo": "{when} पर ले जाया गया",
+  "plan.movedFrom": "{when} से लाया गया",
+  "rs.title.one": "{n} छूटा हुआ सत्र",
+  "rs.title.other": "{n} छूटे हुए सत्र",
+  "rs.was": "{when} के लिए तय था",
+  "rs.preview": "नया समय देखें",
+  "rs.previewTitle": "यदि आप स्वीकार करें",
+  "rs.move": "बदलाव",
+  "rs.moveVal": "{title}: {from} से {to} पर",
+  "rs.total": "{day} का कुल",
+  "rs.totalVal": "{a} से {b} (सीमा {c})",
+  "rs.over": "यह आपकी सीमा से अधिक है।",
+  "rs.finish": "समाप्ति की तारीख",
+  "rs.spare": "अतिरिक्त समय",
+  "rs.unchanged": "अपरिवर्तित: {v}",
+  "rs.accept": "नई योजना स्वीकार करें",
+  "rs.later": "अभी नहीं",
+  "rs.ok": "नया समय तय हुआ। {title} अब {when} पर है।",
+  "rs.undo": "वापस करें",
+  "rs.kept": "छूटा हुआ ही रखा गया। आप कभी भी फिर से देख सकते हैं।",
+  "cls.title": "कक्षा",
+  "cls.focus": "फ़ोकस मोड",
+  "cls.leave": "फ़ोकस मोड छोड़ें",
+  "cls.focusOn": "फ़ोकस मोड चालू है। छोड़ने के लिए Esc दबाएँ।",
+  "cls.focusOff": "फ़ोकस मोड बंद",
+  "cls.placeholder": "लेक्चर की जगह। इस प्रीव्यू में वीडियो नहीं है।",
+  "cls.clock": "लेक्चर घड़ी",
+  "cls.of": "{b} में से {a}",
+  "cls.play": "घड़ी चलाएँ",
+  "cls.pause": "घड़ी रोकें",
+  "cls.pos": "लेक्चर में स्थान",
+  "cls.legend": "बार पर:",
+  "cls.noteLabel": "नोट",
+  "cls.notePh": "इस पल के लिए नोट लिखें",
+  "cls.addNote": "{at} पर नोट जोड़ें",
+  "cls.bookmark": "यहाँ बुकमार्क",
+  "cls.outline": "रूपरेखा",
+  "cls.notes": "नोट और निशान",
+  "cls.jump": "{at} पर जाएँ",
+  "cls.added": "{at} पर जोड़ा गया",
+  "kind.note": "नोट",
+  "kind.bookmark": "बुकमार्क",
+  "kind.checkpoint": "चेकपॉइंट",
+  "cls.checkpointText": "यहाँ एक रिकॉल कार्ड है।",
+  "cls.bookmarkText": "बुकमार्क",
+  "cls.recall.title": "रिकॉल कार्ड",
+  "cls.recall.at": "{at} पर चेकपॉइंट",
+  "cls.reveal": "उत्तर दिखाएँ",
+  "cls.recalled": "याद था",
+  "cls.missed": "याद नहीं था",
+  "cls.skip": "छोड़ें",
+  "cls.saved.recalled": "सहेजा गया: आपको याद था।",
+  "cls.saved.missed": "सहेजा गया: याद नहीं था। यह दोहराने के लिए फिर आएगा।",
+  "cls.saved.skip": "अभी छोड़ दिया।",
+  "cls.again": "फिर पूछें"
 }
 };
 const $ = (s, r = document) => r.querySelector(s);
@@ -669,7 +852,7 @@ const tp = (k, n, p) => t(k + '.' + new Intl.PluralRules(LOC[LANG]).select(n), O
 const fmtPct = (x) => fmtN(x, { style: 'percent', maximumFractionDigits: 0 });
 const pct = (x) => fmtPct(Math.round(x * 100) / 100);
 const dayDate = (d) => new Date(Date.UTC(2026, 11, d, 12));
-const fmtD = (d, o) => new Intl.DateTimeFormat(LOC[LANG], Object.assign({ timeZone: 'UTC' }, o)).format(typeof d === 'number' ? dayDate(d) : d);
+const fmtD = (d, o) => new Intl.DateTimeFormat(LOC[LANG], Object.assign({ timeZone: 'UTC' }, o)).format(typeof d === 'number' ? (d < 100 ? dayDate(d) : new Date(d)) : d);
 const fmtTime = (hhmm) => {
   const [h, m] = hhmm.split(':').map(Number);
   return new Intl.DateTimeFormat(LOC[LANG], { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }).format(new Date(Date.UTC(2026, 11, 12, h, m)));
@@ -1127,6 +1310,189 @@ actions.bankfor = (el) => { state.bankSubj = el.dataset.id; };
 ['planner', 'classroom', 'tests', 'bank', 'import', 'payment', 'signup', 'more'].forEach((n) => {
   screens[n] = screens[n] || { render: () => '<div class="card"><div class="empty">' + icon('sprout', 'lg') + '<p>' + t('stub') + '</p></div></div>' };
 });
+
+/* ---------- planner ---------- */
+const PLAN = { start: '2026-12-07', end: '2027-01-09', hours: 2, days: [1, 2, 3, 4, 5, 6] };
+const MS = 86400000;
+const parseISO = (v) => { const [y, m, d] = v.split('-').map(Number); return Date.UTC(y, m - 1, d, 12); };
+const sessWhen = (x) => fmtD(x.day, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + fmtTime(x.time);
+function planFit() {
+  const a = Math.max(parseISO(PLAN.start), Date.UTC(2026, 11, TODAY, 12)), b = parseISO(PLAN.end);
+  let n = 0;
+  for (let ms = a; ms <= b; ms += MS) if (PLAN.days.includes(new Date(ms).getUTCDay())) n++;
+  const avail = Math.round(n * PLAN.hours * 60), T = totals(), need = T.left * TOPIC_MIN;
+  return { n, avail, need, left: T.left, spare: avail - need };
+}
+function fitHtml() {
+  const f = planFit();
+  return '<h3>' + t('plan.fit.title') + '</h3><dl class="kv"><dt>' + t('plan.fit.need') + '</dt><dd>' + tp('plan.topics', f.left, { dur: fmtDur(f.need) }) + '</dd><dt>' + t('plan.fit.avail') + '</dt><dd>' + t('plan.fit.availVal', { d: fmtN(f.n), h: fmtN(PLAN.hours) }) + '</dd><dt>' + t('plan.fit.availTotal') + '</dt><dd>' + fmtDur(f.avail) + '</dd></dl>' +
+    (f.spare >= 0 ? '<div class="msg ok">' + icon('check', 'sm') + '<span>' + t('plan.fit.ok', { dur: fmtDur(f.spare) }) + '</span></div>' : '<div class="msg err">' + icon('alert', 'sm') + '<span>' + t('plan.fit.short', { dur: fmtDur(-f.spare) }) + '</span></div>');
+}
+const dayTotal = (d) => SESS.filter((x) => x.day === d && x.status !== 'moved').length * TOPIC_MIN;
+function reschedHtml() {
+  const miss = missedList(), st = state.resched;
+  const lim = PLAN.hours * 60;
+  if (st === 'accepted') return '<div class="msg ok" role="status">' + icon('check', 'sm') + '<span class="grow">' + t('rs.ok', { title: esc(state.movedTitle), when: esc(state.movedWhen) }) + '</span><button type="button" class="btn sm" data-act="rsundo">' + icon('undo', 'sm') + t('rs.undo') + '</button></div>';
+  if (!miss.length) return '';
+  const x = miss[0], s = subj(x.subj), before = dayTotal(14), after = before + TOPIC_MIN, f = planFit();
+  let h = '<section class="card" aria-labelledby="rst"><div class="card-head"><h2 id="rst">' + icon('alert', 'sm') + ' ' + tp('rs.title', miss.length) + '</h2></div><p><b>' + esc(x.title) + '</b> · <span class="sub s-' + s.color + '"><i class="dot"></i>' + esc(s.name) + '</span></p><p class="small" style="margin:4px 0 14px">' + t('rs.was', { when: sessWhen(x) }) + '</p>';
+  if (st === 'dismissed') h += '<div class="msg" role="status">' + icon('info', 'sm') + '<span>' + t('rs.kept') + '</span></div>';
+  if (st === 'preview') {
+    h += '<div class="preview" role="region" aria-label="' + t('rs.previewTitle') + '"><h3 style="margin-bottom:6px">' + t('rs.previewTitle') + '</h3><table><tbody>' +
+      '<tr><th scope="row">' + t('rs.move') + '</th><td>' + t('rs.moveVal', { title: esc(x.title), from: fmtD(x.day, { weekday: 'short', day: 'numeric', month: 'short' }), to: fmtD(14, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + fmtTime('11:00') }) + '</td></tr>' +
+      '<tr><th scope="row">' + t('rs.total', { day: fmtD(14, { weekday: 'long' }) }) + '</th><td>' + t('rs.totalVal', { a: fmtDur(before), b: fmtDur(after), c: fmtDur(lim) }) + (after > lim ? ' ' + t('rs.over') : '') + '</td></tr>' +
+      '<tr><th scope="row">' + t('rs.finish') + '</th><td>' + t('rs.unchanged', { v: fmtD(parseISO(PLAN.end), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) }) + '</td></tr>' +
+      '<tr><th scope="row">' + t('rs.spare') + '</th><td>' + t('rs.unchanged', { v: fmtDur(Math.max(0, f.spare)) }) + '</td></tr></tbody></table>' +
+      '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-act="rsaccept">' + icon('check', 'sm') + t('rs.accept') + '</button><button type="button" class="btn" data-act="rslater">' + t('rs.later') + '</button></div></div>';
+  } else h += '<button type="button" class="btn primary" data-act="rspreview">' + icon('eye', 'sm') + t('rs.preview') + '</button>';
+  return h + '</section>';
+}
+function timelineHtml() {
+  let h = '';
+  for (let d = 7; d <= 15; d++) {
+    const ss = SESS.filter((x) => x.day === d);
+    const total = dayTotal(d);
+    h += '<div class="day' + (d === TODAY ? ' today' : '') + '"><h3>' + fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }) + (d === TODAY ? ' <span class="chip info">' + t('week.today') + '</span>' : '') + '<div class="small" style="font-weight:400">' + (total ? t('plan.dayTotal', { dur: fmtDur(total) }) : '') + '</div></h3><div class="sl">';
+    if (!ss.length) h += '<p class="small">' + t(d === 13 ? 'week.rest' : 'plan.nothing') + '</p>';
+    ss.forEach((x) => {
+      const s = subj(x.subj);
+      let chip;
+      if (x.status === 'done') chip = '<span class="chip done">' + icon('check', 'sm') + t('status.done') + '</span>';
+      else if (x.status === 'missed') chip = '<span class="chip warn">' + icon('alert', 'sm') + t('week.missed') + '</span>';
+      else if (x.status === 'moved') chip = '<span class="chip info">' + icon('arrow', 'sm') + t('plan.movedTo', { when: fmtD(14, { weekday: 'short', day: 'numeric', month: 'short' }) }) + '</span>';
+      else chip = '<span class="chip">' + t('status.planned') + '</span>' + (x.moved ? ' <span class="chip info">' + t('plan.movedFrom', { when: fmtD(9, { weekday: 'short', day: 'numeric', month: 'short' }) }) + '</span>' : '');
+      h += '<div class="sess s-' + s.color + (x.status === 'missed' ? ' missed' : '') + (x.moved ? ' moved-tag' : '') + '"><span class="t">' + fmtTime(x.time) + '</span><span class="grow"><b>' + esc(x.title) + '</b><br><span class="sub"><i class="dot"></i>' + esc(s.short) + '</span> <span class="small">· ' + fmtDur(TOPIC_MIN) + '</span></span>' + chip + '</div>';
+    });
+    h += '</div></div>';
+  }
+  return h;
+}
+const WD = [1, 2, 3, 4, 5, 6, 0];
+screens.planner = {
+  render() {
+    const steps = ['plan.step1', 'plan.step2', 'plan.step3', 'plan.step4'].map((k, i) => '<li' + (i === 0 ? ' aria-current="step"' : ' class="later"') + '><span class="n">' + fmtN(i + 1) + '</span><span>' + t(k) + (i === 0 ? '<span class="sr-only"> (' + t('plan.current') + ')</span>' : '') + '</span></li>').join('');
+    const days = WD.map((wd) => '<button type="button" class="toggle-day" data-act="studyday" data-wd="' + wd + '" aria-pressed="' + PLAN.days.includes(wd) + '">' + (PLAN.days.includes(wd) ? icon('check', 'sm') : '') + fmtD(7 + (wd + 6) % 7, { weekday: 'short' }) + '</button>').join('');
+    return '<div class="stack lg"><div class="page-head"><h1>' + t('plan.title') + '</h1><p class="lede">' + t('plan.sub', { a: fmtD(parseISO(PLAN.start), { weekday: 'short', day: 'numeric', month: 'short' }), b: fmtD(parseISO(PLAN.end), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) }) + '</p></div>' +
+      '<div id="resched" class="stack">' + reschedHtml() + '</div>' +
+      '<section class="card" aria-labelledby="wz"><div class="card-head"><h2 id="wz">' + t('plan.wizard') + '</h2><span class="small">' + t('plan.stepOf', { n: fmtN(1) }) + '</span></div><ol class="steps" aria-label="' + t('plan.steps') + '">' + steps + '</ol>' +
+      '<div class="cols even" style="margin-top:20px"><form data-form="plan" class="stack"><h3>' + t('plan.step1') + '</h3><div class="formgrid"><div class="field"><label for="p-start">' + t('plan.start') + '</label><input type="date" id="p-start" data-in="plan" data-k="start" value="' + PLAN.start + '"></div><div class="field"><label for="p-end">' + t('plan.end') + '</label><input type="date" id="p-end" data-in="plan" data-k="end" value="' + PLAN.end + '"></div></div>' +
+      '<div class="field"><label for="p-hours">' + t('plan.hours') + '</label><div class="stepper-num"><button type="button" class="btn" data-act="hours" data-d="-0.5" aria-label="' + t('plan.less') + '">' + icon('minus', 'sm') + '</button><input type="number" id="p-hours" data-in="plan" data-k="hours" min="0.5" max="16" step="0.5" inputmode="decimal" value="' + PLAN.hours + '"><button type="button" class="btn" data-act="hours" data-d="0.5" aria-label="' + t('plan.more') + '">' + icon('plus', 'sm') + '</button></div><span class="hint">' + t('plan.hoursHint') + '</span></div>' +
+      '<fieldset><legend>' + t('plan.days') + '</legend><div class="row" style="margin-top:8px">' + days + '</div></fieldset>' +
+      '<div class="row"><button type="button" class="btn" disabled>' + t('plan.back') + '</button><button type="submit" class="btn primary">' + t('plan.next') + icon('arrow', 'sm') + '</button></div><p id="nextmsg" class="small" role="status"></p></form>' +
+      '<div class="card sunk fit" id="planfit">' + fitHtml() + '</div></div></section>' +
+      '<section class="card" aria-labelledby="tl"><div class="card-head"><h2 id="tl">' + t('plan.timeline') + '</h2><span class="small">' + t('plan.limit', { h: fmtN(PLAN.hours) }) + '</span></div><div>' + timelineHtml() + '</div></section></div>';
+  },
+};
+const refreshPlanner = () => { const r = $('#resched'); if (r) r.innerHTML = reschedHtml(); const tl = $('#tl'); if (tl) tl.closest('section').querySelector('div:last-child').innerHTML = timelineHtml(); };
+actions.rspreview = () => { state.resched = 'preview'; refreshPlanner(); const b = $('[data-act=rsaccept]'); if (b) b.focus(); };
+actions.rslater = () => { state.resched = 'dismissed'; refreshPlanner(); say(t('rs.kept')); };
+actions.rsaccept = () => {
+  const x = missedList()[0]; if (!x) return;
+  x.status = 'moved';
+  SESS.push({ id: 'w1m', day: 14, time: '11:00', subj: x.subj, title: x.title, status: 'planned', moved: true });
+  SESS.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
+  state.resched = 'accepted'; state.movedTitle = x.title; state.movedWhen = fmtD(14, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + fmtTime('11:00');
+  refreshPlanner(); say(t('rs.ok', { title: x.title, when: state.movedWhen }));
+};
+actions.rsundo = () => {
+  const m = SESS.findIndex((s) => s.id === 'w1m'); if (m >= 0) SESS.splice(m, 1);
+  const x = SESS.find((s) => s.id === 'w1'); if (x) x.status = 'missed';
+  state.resched = 'idle'; refreshPlanner();
+};
+const updFit = () => { const f = $('#planfit'); if (f) f.innerHTML = fitHtml(); };
+inputs.plan = (el) => {
+  if (el.dataset.k === 'hours') { const v = parseFloat(el.value); if (v >= 0.5 && v <= 16) PLAN.hours = v; }
+  else if (el.value) PLAN[el.dataset.k] = el.value;
+  updFit();
+};
+actions.hours = (el) => { const i = $('#p-hours'); PLAN.hours = Math.min(16, Math.max(0.5, PLAN.hours + parseFloat(el.dataset.d))); i.value = PLAN.hours; updFit(); };
+actions.studyday = (el) => {
+  const wd = +el.dataset.wd, i = PLAN.days.indexOf(wd);
+  if (i >= 0) { if (PLAN.days.length > 1) PLAN.days.splice(i, 1); } else PLAN.days.push(wd);
+  render(false); const b = $('[data-act=studyday][data-wd="' + wd + '"]'); if (b) b.focus();
+};
+submits.plan = () => { $('#nextmsg').textContent = t('plan.nextMsg'); };
+
+/* ---------- classroom ---------- */
+const RC = { shown: false, result: '' };
+const kindIcon = { note: 'pencil', bookmark: 'bookmark', checkpoint: 'flag' };
+const curSection = () => { let c = 0; OUTLINE.forEach((o, i) => { if (LEC.pos >= o[0]) c = i; }); return c; };
+const lectureSvg = '<svg viewBox="0 0 640 360" role="img" aria-label="" preserveAspectRatio="xMidYMid slice"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#4A4F5E"/></marker></defs><rect width="640" height="360" fill="#2E3340"/><rect x="28" y="24" width="584" height="312" rx="14" fill="#F6F1E6"/><rect x="56" y="48" width="240" height="18" rx="9" fill="#C9C2B2"/><rect x="56" y="76" width="160" height="12" rx="6" fill="#DDD6C6"/>' +
+  '<g stroke="#4A4F5E" stroke-width="4" fill="none" marker-end="url(#ah)"><path d="M214 172 L288 132"/><path d="M352 132 L426 172"/><path d="M426 232 L352 272"/><path d="M288 272 L214 232"/></g>' +
+  '<circle cx="190" cy="202" r="38" fill="#BFD9F2" stroke="#4A4F5E" stroke-width="3"/><circle cx="450" cy="202" r="38" fill="#BFD9F2" stroke="#4A4F5E" stroke-width="3"/><rect x="284" y="86" width="72" height="56" rx="8" fill="#F6D58E" stroke="#4A4F5E" stroke-width="3"/><rect x="284" y="262" width="72" height="56" rx="8" fill="#F6D58E" stroke="#4A4F5E" stroke-width="3"/>' +
+  '<g font-family="Atkinson Hyperlegible Next,system-ui,sans-serif" font-size="30" font-weight="700" fill="#2B2A26" text-anchor="middle"><text x="190" y="213">P1</text><text x="450" y="213">P2</text><text x="320" y="124">R1</text><text x="320" y="300">R2</text></g></svg>';
+function markersHtml() {
+  return MARKS.map((m) => '<button type="button" class="mk ' + m.type + '" style="left:' + Math.min(96, Math.max(4, m.at / LECTURE.dur * 100)).toFixed(1) + '%" data-act="seek" data-at="' + m.at + '" aria-label="' + t('kind.' + m.type) + ', ' + t('cls.jump', { at: clock(m.at) }) + '"><span>' + icon(kindIcon[m.type]) + '</span></button>').join('');
+}
+function outlineHtml() {
+  const c = curSection();
+  return OUTLINE.map((o, i) => '<li><button type="button" data-act="seek" data-at="' + o[0] + '"' + (i === c ? ' aria-current="true"' : '') + '><span class="tm">' + clock(o[0]) + '</span><span class="grow">' + esc(o[1]) + '</span></button></li>').join('');
+}
+function fillNotes() {
+  const ul = $('#notes'); if (!ul) return;
+  ul.textContent = '';
+  MARKS.slice().sort((a, b) => a.at - b.at).forEach((m) => {
+    const li = document.createElement('li');
+    const kind = document.createElement('div'); kind.className = 'kind';
+    kind.innerHTML = '<span class="chip ' + (m.type === 'note' ? 'info' : m.type === 'bookmark' ? 'ai' : 'warn') + '">' + icon(kindIcon[m.type], 'sm') + t('kind.' + m.type) + '</span>';
+    const jump = document.createElement('button'); jump.type = 'button'; jump.className = 'btn quiet sm'; jump.dataset.act = 'seek'; jump.dataset.at = m.at; jump.textContent = t('cls.jump', { at: clock(m.at) });
+    kind.appendChild(jump);
+    const p = document.createElement('p'); p.className = 'grow';
+    p.textContent = m.text || (m.type === 'checkpoint' ? t('cls.checkpointText') : t('cls.bookmarkText'));
+    li.append(kind, p); ul.appendChild(li);
+  });
+}
+function recallHtml() {
+  const res = RC.result;
+  return '<h2>' + icon('flag', 'sm') + ' ' + t('cls.recall.title') + '</h2><p class="small">' + t('cls.recall.at', { at: clock(1420) }) + '</p><p style="margin-top:10px;font-weight:600">' + esc(RECALL.q) + '</p>' +
+    (!RC.shown ? '<button type="button" class="btn primary" style="margin-top:12px" data-act="reveal" aria-expanded="false">' + icon('eye', 'sm') + t('cls.reveal') + '</button>' :
+      '<div class="ans" id="ans">' + esc(RECALL.a) + '</div>' + (res ? '<div class="msg ok" style="margin-top:12px" role="status">' + icon('check', 'sm') + '<span>' + t('cls.saved.' + res) + '</span></div><button type="button" class="btn quiet sm" data-act="rcagain">' + icon('undo', 'sm') + t('cls.again') + '</button>' :
+        '<div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="rcset" data-v="recalled">' + icon('check', 'sm') + t('cls.recalled') + '</button><button type="button" class="btn" data-act="rcset" data-v="missed">' + icon('x', 'sm') + t('cls.missed') + '</button><button type="button" class="btn quiet" data-act="rcset" data-v="skip">' + icon('skip', 'sm') + t('cls.skip') + '</button></div>'));
+}
+function updClock() {
+  const c = $('#lclock'); if (!c) return;
+  c.textContent = clock(LEC.pos) + ' / ' + clock(LECTURE.dur);
+  const r = $('#lrange'); r.value = LEC.pos; r.style.setProperty('--p', (LEC.pos / LECTURE.dur * 100) + '%'); r.setAttribute('aria-valuetext', t('cls.of', { a: clock(LEC.pos), b: clock(LECTURE.dur) }));
+  const nb = $('#addnote'); if (nb) nb.textContent = t('cls.addNote', { at: clock(LEC.pos) });
+  const o = $('#outline'); if (o) o.innerHTML = outlineHtml();
+}
+let lecTimer = null;
+function setPlaying(on) {
+  LEC.playing = on; clearInterval(lecTimer);
+  if (on) lecTimer = setInterval(() => { LEC.pos = Math.min(LECTURE.dur, LEC.pos + 1); if (LEC.pos >= LECTURE.dur) setPlaying(false); updClock(); }, 1000);
+  const b = $('#playbtn'); if (b) { b.innerHTML = icon(on ? 'pause' : 'play', 'sm') + t(on ? 'cls.pause' : 'cls.play'); b.setAttribute('aria-pressed', String(on)); }
+}
+screens.classroom = {
+  render() {
+    const s = subj(LECTURE.subj);
+    return '<div class="stack lg s-' + s.color + '"><div class="focus-bar" role="region" aria-label="' + t('cls.focus') + '"><span>' + icon('eye', 'sm') + ' ' + t('cls.focusOn') + '</span><button type="button" class="btn primary" data-act="focus">' + icon('mini', 'sm') + t('cls.leave') + '</button></div>' +
+      '<div class="page-head not-focus"><h1>' + t('cls.title') + '</h1><p class="lede">' + subTag(s) + '</p></div>' +
+      '<div class="cols"><section class="card lecture" aria-labelledby="lt"><div class="card-head" style="margin:0"><h2 id="lt">' + esc(LECTURE.title) + '</h2><button type="button" class="btn sm not-focus" data-act="focus">' + icon('maxi', 'sm') + t('cls.focus') + '</button></div>' +
+      '<div class="screen">' + lectureSvg.replace('aria-label=""', 'aria-label="' + t('cls.placeholder') + '"') + '</div><p class="small">' + icon('info', 'sm') + ' ' + t('cls.placeholder') + '</p>' +
+      '<div class="clockrow"><button type="button" class="btn primary" id="playbtn" data-act="play" aria-pressed="false">' + icon('play', 'sm') + t('cls.play') + '</button><div class="clock"><small id="clk-l">' + t('cls.clock') + '</small><span id="lclock" aria-labelledby="clk-l"></span></div></div>' +
+      '<div class="scrub" id="scrub">' + markersHtml() + '<input type="range" id="lrange" min="0" max="' + LECTURE.dur + '" step="1" value="' + LEC.pos + '" data-in="scrub" aria-label="' + t('cls.pos') + '"></div>' +
+      '<p class="small">' + t('cls.legend') + ' <span class="chip info">' + icon('pencil', 'sm') + t('kind.note') + '</span> <span class="chip ai">' + icon('bookmark', 'sm') + t('kind.bookmark') + '</span> <span class="chip warn">' + icon('flag', 'sm') + t('kind.checkpoint') + '</span></p>' +
+      '<form data-form="note" class="add-row" autocomplete="off"><label class="sr-only" for="notein">' + t('cls.noteLabel') + '</label><input type="text" id="notein" maxlength="120" placeholder="' + t('cls.notePh') + '"><button type="submit" class="btn primary" id="addnote"></button><button type="button" class="btn" data-act="bookmarkhere">' + icon('bookmark', 'sm') + t('cls.bookmark') + '</button></form></section>' +
+      '<div class="stack not-focus"><section class="card" aria-labelledby="ol"><h2 id="ol" style="margin-bottom:8px">' + t('cls.outline') + '</h2><ul class="outline" id="outline"></ul></section>' +
+      '<section class="card recall" id="recall" aria-live="polite">' + recallHtml() + '</section>' +
+      '<section class="card" aria-labelledby="nt"><h2 id="nt" style="margin-bottom:4px">' + t('cls.notes') + '</h2><ul class="notes" id="notes"></ul></section></div></div></div>';
+  },
+  after() { updClock(); fillNotes(); setPlaying(LEC.playing); cleanups.push(() => setPlaying(false)); },
+};
+actions.seek = (el) => { LEC.pos = +el.dataset.at; updClock(); };
+actions.play = () => setPlaying(!LEC.playing);
+inputs.scrub = (el) => { LEC.pos = +el.value; updClock(); };
+actions.focus = () => { state.focus = !state.focus; document.body.classList.toggle('focus', state.focus); window.scrollTo(0, 0); const b = $(state.focus ? '.focus-bar .btn' : '[data-act=focus].not-focus'); if (b) b.focus(); say(t(state.focus ? 'cls.focusOn' : 'cls.focusOff')); };
+const addMark = (type, text) => {
+  MARKS.push({ id: ++LEC.seq, type, at: LEC.pos, text });
+  $('#scrub').querySelectorAll('.mk').forEach((m) => m.remove()); $('#scrub').insertAdjacentHTML('afterbegin', markersHtml()); fillNotes();
+  say(t('cls.added', { at: clock(LEC.pos) }));
+};
+submits.note = () => { const i = $('#notein'), v = i.value.trim(); if (!v) { i.focus(); return; } addMark('note', v); i.value = ''; };
+actions.bookmarkhere = () => addMark('bookmark', '');
+actions.reveal = () => { RC.shown = true; $('#recall').innerHTML = recallHtml(); const a = $('#ans'); if (a) a.setAttribute('tabindex', '-1'), a.focus(); };
+actions.rcset = (el) => { RC.result = el.dataset.v; $('#recall').innerHTML = recallHtml(); };
+actions.rcagain = () => { RC.shown = false; RC.result = ''; $('#recall').innerHTML = recallHtml(); };
 
 route = parseRoute();
 render(false);
