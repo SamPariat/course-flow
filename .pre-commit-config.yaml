@@ -1,0 +1,14 @@
+# Hooks run through the containers so nothing is installed on the host.
+repos:
+  - repo: local
+    hooks:
+      - id: make-fix
+        name: make fix (ruff format and fixes)
+        entry: make fix
+        language: system
+        pass_filenames: false
+      - id: make-check
+        name: make check (ruff, basedpyright, import-linter)
+        entry: make check
+        language: system
+        pass_filenames: false
