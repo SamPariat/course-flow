@@ -1,6 +1,7 @@
 # Copyright Semester Garden contributors
 """Alembic environment: online migrations against DATABASE_URL, metadata from SQLModel."""
 
+import importlib
 import os
 
 from sqlmodel import SQLModel
@@ -8,6 +9,7 @@ from sqlmodel import SQLModel
 from alembic import context
 from app.adapters.outbound.persistence.database import build_engine
 
+importlib.import_module("app.adapters.outbound.persistence.tables")  # registers every table
 target_metadata = SQLModel.metadata
 
 

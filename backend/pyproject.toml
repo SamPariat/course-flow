@@ -47,6 +47,9 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Form", "fastapi.File", "fa
 "tests/**" = ["S101", "S105", "S106", "PLR2004"]
 # Alembic loads these scripts by path; an __init__.py here would shadow the alembic library.
 "alembic/**" = ["INP001"]
+# 0001 is generated from the models: one long upgrade() is its nature. 0002 is static DDL.
+"alembic/versions/0001_schema.py" = ["PLR0915"]
+"alembic/versions/0002_triggers.py" = ["S608"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app", "tests"]
