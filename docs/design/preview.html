@@ -374,7 +374,7 @@ body.public .topbar .brand{display:flex}
 .chat.open{transform:none;visibility:visible;transition:transform .25s ease}
 @media (prefers-reduced-motion:reduce){.chat,.chat.open{transition:none}}
 .chat header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.chat header h2{font:700 18px/1.3 var(--font-text);flex:1}
+.chat header h2{font:700 18px/1.3 var(--font-text);flex:1;display:flex;align-items:center;gap:8px}
 .chat .log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
 .bubble{max-width:92%;padding:10px 14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}
 .bubble.me{align-self:flex-end;background:var(--action-tint);border-bottom-right-radius:4px}
@@ -398,7 +398,7 @@ body.public .topbar .brand{display:flex}
  .nav-foot{padding:6px;background:none}
  .nav-foot a{justify-content:center;min-width:44px}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
- .cols,.pay-layout,.signup{grid-template-columns:minmax(0,1fr)}
+ .cols,.cols.even,.pay-layout,.signup{grid-template-columns:minmax(0,1fr)}
  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
  .plot{flex-basis:150px}
 }
@@ -457,6 +457,7 @@ body.public .topbar .brand{display:flex}
 .card-head h2{display:flex;align-items:center;gap:8px}
 .card>h2{display:flex;align-items:center;gap:8px}
 .small .ico{display:inline;vertical-align:-3px}
+.iconlist li{display:flex;gap:10px;align-items:flex-start}.iconlist .ico{margin-top:3px}.iconlist li .ico[viewBox]{color:var(--done)}
 
 </style>
 </head>
@@ -653,7 +654,131 @@ const DICT = {
   "cls.saved.recalled": "Saved: you recalled it.",
   "cls.saved.missed": "Saved: marked as missed. It will come back for review.",
   "cls.saved.skip": "Skipped for now.",
-  "cls.again": "Ask again"
+  "cls.again": "Ask again",
+  "tst.title": "Tests",
+  "tst.views": "Test views",
+  "tst.timed": "Test screen",
+  "tst.results": "Results",
+  "tst.meta": "{m} minutes · {t} marks · {s} sections",
+  "tst.consent": "Your answers will be sent to Google Gemini to be marked.",
+  "tst.timeLeft": "Time left",
+  "tst.sec": "Section {id}",
+  "tst.rule": "Answer any {take} of {of} · {marks} marks each",
+  "tst.chosen": "{a} of {b} chosen",
+  "tst.over": "You have answered more than {b}. Only your best {b} count.",
+  "tst.q": "Question {n}",
+  "tst.marks.one": "{n} mark",
+  "tst.marks.other": "{n} marks",
+  "tst.mode": "How will you answer question {n}?",
+  "tst.type": "Type it",
+  "tst.paper": "On paper",
+  "tst.answerLabel": "Your answer to question {n}",
+  "tst.typeHere": "Type your answer here",
+  "tst.paperHint": "Photograph your sheets and upload them during the test or within 15 minutes after you submit.",
+  "tst.addPages": "Add photos of your sheets",
+  "tst.pages.one": "{n} page added (sample)",
+  "tst.pages.other": "{n} pages added (sample)",
+  "tst.submit": "Submit test",
+  "tst.submitHint": "You can change your answers until you submit.",
+  "res.score": "Your score",
+  "res.of": "{a} of {b}",
+  "res.submitted": "Submitted {d}",
+  "res.ai": "Marked by Gemini (AI). It can be wrong.",
+  "res.selfNote": "Your own marks are used where you gave one.",
+  "res.noSelf": "You have not changed any marks.",
+  "res.allMarked": "All {n} answers are marked.",
+  "res.well": "What went well",
+  "res.well.full": "Question {q}: full marks ({a} of {b}).",
+  "res.well.sec": "Section {id}: {a} of {b} marks.",
+  "res.review": "What to review",
+  "res.rev": "Question {q} scored {a} of {b}. It is marked “needs review” in the question bank.",
+  "res.revLink": "See them in the question bank",
+  "res.sections": "By section",
+  "res.secRow": "Section {id}: {a} of {b}",
+  "res.secRule": "best {take} of {of} count",
+  "res.questions": "Questions",
+  "res.markOf": "{a} of {b} marks",
+  "res.counted": "Counted",
+  "res.notCounted": "Not counted (best {n} count)",
+  "res.ai1": "AI mark",
+  "res.yours": "Your mark",
+  "res.point": "Marking point",
+  "res.awarded": "Marks",
+  "res.reason": "Reason",
+  "res.mineLabel": "Disagree? Your mark for question {q} (0 to {max})",
+  "res.save": "Save my mark",
+  "res.clear": "Clear my mark",
+  "res.err": "Enter a whole number from 0 to {max}.",
+  "res.saved": "Saved. Your mark is used for the score.",
+  "res.cleared": "Cleared. The AI mark is used again.",
+  "rr.r1a": "Clear definition as a counter used for synchronisation.",
+  "rr.r1b": "Both operations are named and their effect is explained.",
+  "rr.r1c": "A mutual exclusion use is given.",
+  "rr.r7a": "Correct definition.",
+  "rr.r7b": "Three conditions are named; circular wait is missing.",
+  "rr.r7c": "The resource allocation example is clear.",
+  "rr.r7d": "One method is named but not explained.",
+  "qk.short": "short answer",
+  "qk.long": "long answer",
+  "qk.mcq": "MCQ",
+  "qk.numeric": "numeric",
+  "bank.title": "Question bank",
+  "bank.sub": "Find questions to practise. Book questions are shown as references only.",
+  "bank.note": "Only the number, page, type and marks are stored for book questions. The question text is never saved or shown here.",
+  "bank.filters": "Filters",
+  "bank.f.subject": "Subject",
+  "bank.f.source": "Book or paper",
+  "bank.f.kind": "Type",
+  "bank.f.status": "Status",
+  "bank.all": "All",
+  "bank.clear": "Clear filters",
+  "bank.count.one": "{n} question reference",
+  "bank.count.other": "{n} question references",
+  "bank.ex": "Ex {ex}",
+  "bank.q": "Q{n}{parts}",
+  "bank.page": "p. {p}",
+  "bank.marks.one": "{n} mark",
+  "bank.marks.other": "{n} marks",
+  "bank.fig": "has a figure",
+  "bank.open": "Open your copy of {book}.",
+  "bank.paperq": "Paper question {n} (section {sec})",
+  "bank.openPaper": "Practise it in {title}.",
+  "bank.statusFor": "Status for {q}",
+  "bank.empty": "No questions match these filters.",
+  "bank.emptyHelp": "Try removing a filter.",
+  "st.notstarted": "Not started",
+  "st.attempted": "Attempted",
+  "st.completed": "Completed",
+  "st.review": "Needs review",
+  "chat.open": "Study buddy",
+  "chat.openLocked": "Study buddy (off during a test)",
+  "chat.title": "Study buddy",
+  "chat.ai": "AI",
+  "chat.sub": "An AI helper. Replies come from Google Gemini and can be wrong.",
+  "chat.consent": "Your messages are sent to Google Gemini.",
+  "chat.close": "Close",
+  "chat.you": "You said",
+  "chat.bot": "Study buddy (AI) said",
+  "chat.q1": "What is left in DBMS?",
+  "chat.a1": "{name}: {a} of {b} topics are done, {left} are left. Next up is “{title}”, planned today at {time}.",
+  "chat.a1b": "{name}: {a} of {b} topics are done, {left} are left.",
+  "chat.used": "Used:",
+  "chat.used.plan": "Your DBMS plan",
+  "chat.used.progress": "Your topic progress",
+  "chat.used.none": "Nothing from your data (preview reply)",
+  "chat.sugg1": "Add task: revise 3NF examples",
+  "chat.sugg.done": "Added to your tasks",
+  "chat.taskText": "Revise 3NF examples",
+  "chat.added": "Task added to today’s list",
+  "chat.sample": "This is a design preview, so I can only show sample replies. In the real app I would first read your plan, notes or test results and tell you which of them I used.",
+  "chat.input": "Message",
+  "chat.ph": "Ask about your studies",
+  "chat.send": "Send",
+  "chat.quota": "{a} of {b} messages left today",
+  "chat.reset": "Resets at midnight (IST).",
+  "chat.locked.title": "Study buddy is off during a test",
+  "chat.locked.text": "While a test is running, chat is switched off so every answer is your own. It comes back as soon as you submit.",
+  "chat.locked.back": "Back to my test"
 },
 "hi": {
   "skip": "मुख्य सामग्री पर जाएँ",
@@ -831,7 +956,131 @@ const DICT = {
   "cls.saved.recalled": "सहेजा गया: आपको याद था।",
   "cls.saved.missed": "सहेजा गया: याद नहीं था। यह दोहराने के लिए फिर आएगा।",
   "cls.saved.skip": "अभी छोड़ दिया।",
-  "cls.again": "फिर पूछें"
+  "cls.again": "फिर पूछें",
+  "tst.title": "परीक्षाएँ",
+  "tst.views": "टेस्ट के दृश्य",
+  "tst.timed": "टेस्ट स्क्रीन",
+  "tst.results": "परिणाम",
+  "tst.meta": "{m} मिनट · {t} अंक · {s} भाग",
+  "tst.consent": "आपके उत्तर जाँचने के लिए Google Gemini को भेजे जाएँगे।",
+  "tst.timeLeft": "बचा हुआ समय",
+  "tst.sec": "भाग {id}",
+  "tst.rule": "{of} में से कोई {take} हल करें · प्रत्येक {marks} अंक",
+  "tst.chosen": "{b} में से {a} चुने",
+  "tst.over": "आपने {b} से अधिक हल किए हैं। केवल सबसे अच्छे {b} गिने जाएँगे।",
+  "tst.q": "प्रश्न {n}",
+  "tst.marks.one": "{n} अंक",
+  "tst.marks.other": "{n} अंक",
+  "tst.mode": "प्रश्न {n} का उत्तर कैसे देंगे?",
+  "tst.type": "टाइप करें",
+  "tst.paper": "कागज़ पर",
+  "tst.answerLabel": "प्रश्न {n} का आपका उत्तर",
+  "tst.typeHere": "अपना उत्तर यहाँ टाइप करें",
+  "tst.paperHint": "अपने पन्नों की फोटो लें और टेस्ट के दौरान या जमा करने के 15 मिनट के भीतर अपलोड करें।",
+  "tst.addPages": "पन्नों की फोटो जोड़ें",
+  "tst.pages.one": "{n} पन्ना जोड़ा गया (नमूना)",
+  "tst.pages.other": "{n} पन्ने जोड़े गए (नमूना)",
+  "tst.submit": "टेस्ट जमा करें",
+  "tst.submitHint": "जमा करने तक आप उत्तर बदल सकते हैं।",
+  "res.score": "आपका स्कोर",
+  "res.of": "{b} में से {a}",
+  "res.submitted": "जमा किया: {d}",
+  "res.ai": "Gemini (AI) ने जाँचा। यह गलत हो सकता है।",
+  "res.selfNote": "जहाँ आपने अपने अंक दिए हैं, वहाँ वही गिने गए हैं।",
+  "res.noSelf": "आपने कोई अंक नहीं बदले हैं।",
+  "res.allMarked": "सभी {n} उत्तर जाँचे जा चुके हैं।",
+  "res.well": "क्या अच्छा रहा",
+  "res.well.full": "प्रश्न {q}: पूरे अंक ({b} में से {a})।",
+  "res.well.sec": "भाग {id}: {b} में से {a} अंक।",
+  "res.review": "क्या दोहराएँ",
+  "res.rev": "प्रश्न {q} में {b} में से {a} अंक मिले। प्रश्न बैंक में इस पर “समीक्षा चाहिए” का निशान है।",
+  "res.revLink": "प्रश्न बैंक में देखें",
+  "res.sections": "भाग के अनुसार",
+  "res.secRow": "भाग {id}: {b} में से {a}",
+  "res.secRule": "{of} में से सबसे अच्छे {take} गिने जाते हैं",
+  "res.questions": "प्रश्न",
+  "res.markOf": "{b} में से {a} अंक",
+  "res.counted": "गिना गया",
+  "res.notCounted": "गिना नहीं गया (सबसे अच्छे {n} गिने जाते हैं)",
+  "res.ai1": "AI अंक",
+  "res.yours": "आपके अंक",
+  "res.point": "अंक-बिंदु",
+  "res.awarded": "अंक",
+  "res.reason": "कारण",
+  "res.mineLabel": "असहमत? प्रश्न {q} के लिए आपके अंक (0 से {max})",
+  "res.save": "मेरे अंक सहेजें",
+  "res.clear": "मेरे अंक हटाएँ",
+  "res.err": "0 से {max} के बीच पूर्ण संख्या लिखें।",
+  "res.saved": "सहेजा गया। स्कोर में आपके अंक गिने जाएँगे।",
+  "res.cleared": "हटाया गया। अब फिर से AI के अंक गिने जाएँगे।",
+  "rr.r1a": "तालमेल के लिए उपयोग होने वाले काउंटर के रूप में स्पष्ट परिभाषा।",
+  "rr.r1b": "दोनों संक्रियाओं के नाम और उनका प्रभाव बताया गया।",
+  "rr.r1c": "परस्पर अपवर्जन का उपयोग बताया गया।",
+  "rr.r7a": "सही परिभाषा।",
+  "rr.r7b": "तीन शर्तें बताई गईं; वृत्ताकार प्रतीक्षा छूट गई।",
+  "rr.r7c": "संसाधन आवंटन का उदाहरण स्पष्ट है।",
+  "rr.r7d": "एक तरीका बताया गया, पर समझाया नहीं गया।",
+  "qk.short": "लघु उत्तर",
+  "qk.long": "दीर्घ उत्तर",
+  "qk.mcq": "बहुविकल्पी",
+  "qk.numeric": "संख्यात्मक",
+  "bank.title": "प्रश्न बैंक",
+  "bank.sub": "अभ्यास के लिए प्रश्न खोजें। किताबों के प्रश्न केवल संदर्भ के रूप में दिखते हैं।",
+  "bank.note": "किताब के प्रश्नों के लिए केवल संख्या, पृष्ठ, प्रकार और अंक रखे जाते हैं। प्रश्न का पाठ यहाँ कभी सहेजा या दिखाया नहीं जाता।",
+  "bank.filters": "फ़िल्टर",
+  "bank.f.subject": "विषय",
+  "bank.f.source": "किताब या पेपर",
+  "bank.f.kind": "प्रकार",
+  "bank.f.status": "स्थिति",
+  "bank.all": "सभी",
+  "bank.clear": "फ़िल्टर हटाएँ",
+  "bank.count.one": "{n} प्रश्न संदर्भ",
+  "bank.count.other": "{n} प्रश्न संदर्भ",
+  "bank.ex": "अभ्यास {ex}",
+  "bank.q": "प्र.{n}{parts}",
+  "bank.page": "पृ. {p}",
+  "bank.marks.one": "{n} अंक",
+  "bank.marks.other": "{n} अंक",
+  "bank.fig": "आकृति है",
+  "bank.open": "अपनी प्रति खोलें: {book}।",
+  "bank.paperq": "पेपर का प्रश्न {n} (भाग {sec})",
+  "bank.openPaper": "{title} में इसका अभ्यास करें।",
+  "bank.statusFor": "{q} की स्थिति",
+  "bank.empty": "इन फ़िल्टरों से कोई प्रश्न नहीं मिला।",
+  "bank.emptyHelp": "कोई फ़िल्टर हटाकर देखें।",
+  "st.notstarted": "शुरू नहीं किया",
+  "st.attempted": "प्रयास किया",
+  "st.completed": "पूरा किया",
+  "st.review": "समीक्षा चाहिए",
+  "chat.open": "स्टडी बडी",
+  "chat.openLocked": "स्टडी बडी (टेस्ट के दौरान बंद)",
+  "chat.title": "स्टडी बडी",
+  "chat.ai": "AI",
+  "chat.sub": "AI सहायक। उत्तर Google Gemini से आते हैं और गलत हो सकते हैं।",
+  "chat.consent": "आपके संदेश Google Gemini को भेजे जाते हैं।",
+  "chat.close": "बंद करें",
+  "chat.you": "आपने कहा",
+  "chat.bot": "स्टडी बडी (AI) ने कहा",
+  "chat.q1": "DBMS में क्या बचा है?",
+  "chat.a1": "{name}: {b} में से {a} विषय पूरे हैं, {left} बचे हैं। अगला “{title}” है, जो आज {time} पर तय है।",
+  "chat.a1b": "{name}: {b} में से {a} विषय पूरे हैं, {left} बचे हैं।",
+  "chat.used": "उपयोग किया:",
+  "chat.used.plan": "आपकी DBMS योजना",
+  "chat.used.progress": "आपकी विषय प्रगति",
+  "chat.used.none": "आपके डेटा से कुछ नहीं (प्रीव्यू उत्तर)",
+  "chat.sugg1": "काम जोड़ें: 3NF के उदाहरण दोहराएँ",
+  "chat.sugg.done": "आपके कामों में जोड़ा गया",
+  "chat.taskText": "3NF के उदाहरण दोहराएँ",
+  "chat.added": "आज की सूची में काम जोड़ा गया",
+  "chat.sample": "यह डिज़ाइन प्रीव्यू है, इसलिए मैं केवल नमूना उत्तर दिखा सकता हूँ। असली ऐप में मैं पहले आपकी योजना, नोट या टेस्ट परिणाम पढ़ूँगा और बताऊँगा कि मैंने किसका उपयोग किया।",
+  "chat.input": "संदेश",
+  "chat.ph": "अपनी पढ़ाई के बारे में पूछें",
+  "chat.send": "भेजें",
+  "chat.quota": "आज {b} में से {a} संदेश बचे हैं",
+  "chat.reset": "आधी रात (IST) को नए सिरे से शुरू होगा।",
+  "chat.locked.title": "टेस्ट के दौरान स्टडी बडी बंद है",
+  "chat.locked.text": "टेस्ट चलने के दौरान चैट बंद रहती है ताकि हर उत्तर आपका अपना हो। जमा करते ही यह वापस आ जाएगी।",
+  "chat.locked.back": "टेस्ट पर वापस"
 }
 };
 const $ = (s, r = document) => r.querySelector(s);
@@ -1493,6 +1742,190 @@ actions.bookmarkhere = () => addMark('bookmark', '');
 actions.reveal = () => { RC.shown = true; $('#recall').innerHTML = recallHtml(); const a = $('#ans'); if (a) a.setAttribute('tabindex', '-1'), a.focus(); };
 actions.rcset = (el) => { RC.result = el.dataset.v; $('#recall').innerHTML = recallHtml(); };
 actions.rcagain = () => { RC.shown = false; RC.result = ''; $('#recall').innerHTML = recallHtml(); };
+
+/* ---------- PYQ test: timed screen + results ---------- */
+const chatLocked = () => route.name === 'tests' && route.arg !== 'results';
+const qLabel = (q) => fmtN(q);
+const tabsHtml = (v) => '<nav class="tabs" aria-label="' + t('tst.views') + '"><a href="#tests"' + (v === 'timed' ? ' aria-current="page"' : '') + '>' + icon('timer', 'sm') + '&nbsp;' + t('tst.timed') + '</a><a href="#tests/results"' + (v === 'results' ? ' aria-current="page"' : '') + '>' + icon('check', 'sm') + '&nbsp;' + t('tst.results') + '</a></nav>';
+const secCount = (s) => s.qs.filter(answered).length;
+function qCard(q) {
+  const d = QS[q], a = ANS[q];
+  const body = a.mode === 'type'
+    ? '<div class="field"><label for="ta' + q + '" class="sr-only">' + t('tst.answerLabel', { n: fmtN(q) }) + '</label><textarea id="ta' + q + '" rows="3" data-in="ans" data-q="' + q + '" placeholder="' + t('tst.typeHere') + '"></textarea></div>'
+    : '<div class="paper-box">' + icon('camera') + '<div class="grow"><p>' + t('tst.paperHint') + '</p><p class="small" id="pg' + q + '">' + (a.pages ? tp('tst.pages', a.pages) : '') + '</p></div><button type="button" class="btn sm" data-act="pages" data-q="' + q + '">' + icon('upload', 'sm') + t('tst.addPages') + '</button></div>';
+  return '<div class="qcard"><div class="qhead"><p><span class="num">' + t('tst.q', { n: fmtN(q) }) + '</span><br>' + esc(d.prompt) + '</p><span class="chip" style="white-space:nowrap">' + tp('tst.marks', d.marks) + '</span></div>' +
+    '<fieldset><legend class="sr-only">' + t('tst.mode', { n: fmtN(q) }) + '</legend><div class="modes"><label><input type="radio" name="mode' + q + '" value="type" data-in="mode" data-q="' + q + '"' + (a.mode === 'type' ? ' checked' : '') + '>' + icon('keyboard', 'sm') + t('tst.type') + '</label><label><input type="radio" name="mode' + q + '" value="paper" data-in="mode" data-q="' + q + '"' + (a.mode === 'paper' ? ' checked' : '') + '>' + icon('camera', 'sm') + t('tst.paper') + '</label></div></fieldset><div id="qb' + q + '">' + body + '</div></div>';
+}
+function chosenHtml(s) {
+  const n = secCount(s);
+  return '<span class="chip ' + (n >= s.take ? 'done' : 'info') + '">' + (n >= s.take ? icon('check', 'sm') : '') + t('tst.chosen', { a: fmtN(n), b: fmtN(s.take) }) + '</span>' + (n > s.take ? ' <span class="small">' + t('tst.over', { b: fmtN(s.take) }) + '</span>' : '');
+}
+const timerText = () => clock(TEST.remaining);
+let testTimer = null;
+function fillAnswers() { PAPER.secs.forEach((s) => s.qs.forEach((q) => { const ta = $('#ta' + q); if (ta) ta.value = ANS[q].text; })); }
+screens.tests = {
+  render(arg) {
+    const v = arg === 'results' ? 'results' : 'timed';
+    return '<div class="stack lg"><div class="page-head"><div class="row"><h1>' + t('tst.title') + '</h1>' + tabsHtml(v) + '</div></div>' + (v === 'timed' ? this.timed() : this.results()) + '</div>';
+  },
+  timed() {
+    const secs = PAPER.secs.map((s) => '<section aria-labelledby="sec' + s.id + '"><div class="sec-head"><h2 id="sec' + s.id + '">' + t('tst.sec', { id: s.id }) + '</h2><span class="chip">' + t('tst.rule', { take: fmtN(s.take), of: fmtN(s.of), marks: fmtN(s.marks) }) + '</span><span id="cnt' + s.id + '" aria-live="polite">' + chosenHtml(s) + '</span></div><div class="stack">' + s.qs.map(qCard).join('') + '</div></section>').join('');
+    return '<section class="card" aria-labelledby="pt"><div class="card-head"><h2 id="pt">' + esc(PAPER.title) + '</h2><div class="timer' + (TEST.remaining < 300 ? ' low' : '') + '" role="timer" aria-live="off" aria-label="' + t('tst.timeLeft') + '">' + icon('timer') + '<span id="timer">' + timerText() + '</span></div></div>' +
+      '<p class="small">' + t('tst.meta', { m: fmtN(PAPER.minutes), t: fmtN(PAPER.total), s: fmtN(PAPER.secs.length) }) + '</p><div class="msg info" style="margin-top:12px">' + icon('info', 'sm') + '<span>' + t('tst.consent') + '</span></div></section>' + secs +
+      '<section class="card"><div class="row" style="justify-content:space-between"><p class="small grow">' + t('tst.submitHint') + '</p><a class="btn primary" href="#tests/results" data-act="submit">' + icon('check', 'sm') + t('tst.submit') + '</a></div></section>';
+  },
+  results() {
+    const total = testScore(), c = countedSet(), hasSelf = Object.keys(SELF).length > 0, p = total / PAPER.total;
+    const R = 52, C = 2 * Math.PI * R;
+    const ring = '<svg class="ring" viewBox="0 0 132 132" role="img" aria-label="' + t('res.of', { a: fmtN(total), b: fmtN(PAPER.total) }) + '"><circle cx="66" cy="66" r="' + R + '" fill="none" stroke="var(--card-sunk)" stroke-width="14"/><circle cx="66" cy="66" r="' + R + '" fill="none" stroke="var(--done)" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (C * p).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 66 66)"/><text x="66" y="76" text-anchor="middle">' + fmtPct(Math.round(p * 100) / 100) + '</text></svg>';
+    const full = Object.keys(QS).filter((q) => QS[q].ai !== undefined && markOf(q) === QS[q].marks);
+    const low = Object.keys(QS).filter((q) => QS[q].ai !== undefined && markOf(q) / QS[q].marks < 0.5);
+    const well = full.map((q) => '<li>' + icon('check', 'sm') + ' ' + t('res.well.full', { q: fmtN(q), a: fmtN(markOf(q)), b: fmtN(QS[q].marks) }) + '</li>').join('') + PAPER.secs.map((s) => '<li>' + icon('check', 'sm') + ' ' + t('res.well.sec', { id: s.id, a: fmtN(secScore(s)), b: fmtN(secMax(s)) }) + '</li>').join('');
+    const rev = low.map((q) => '<li>' + icon('flag', 'sm') + ' ' + t('res.rev', { q: fmtN(q), a: fmtN(markOf(q)), b: fmtN(QS[q].marks) }) + '</li>').join('');
+    const bars = PAPER.secs.map((s) => '<li style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b>' + t('res.secRow', { id: s.id, a: fmtN(secScore(s)), b: fmtN(secMax(s)) }) + '</b><span class="small">' + t('res.secRule', { take: fmtN(s.take), of: fmtN(s.of) }) + '</span></div><div class="bar done" role="img" aria-label="' + t('res.secRow', { id: s.id, a: fmtN(secScore(s)), b: fmtN(secMax(s)) }) + '"><i style="width:' + Math.round(secScore(s) / secMax(s) * 100) + '%"></i></div></li>').join('');
+    const qs = PAPER.secs.map((s) => s.qs.filter((q) => QS[q].ai !== undefined).map((q) => resQ(q, c)).join('')).join('');
+    return '<section class="card" aria-labelledby="rs"><h2 id="rs" class="sr-only">' + t('res.score') + '</h2><div class="scorecard">' + ring + '<div class="stack" style="gap:10px"><div><div class="big-score">' + t('res.of', { a: fmtN(total), b: fmtN(PAPER.total) }) + '</div><p class="small">' + esc(PAPER.title) + ' · ' + t('res.submitted', { d: fmtD(TEST.submittedDay, { weekday: 'short', day: 'numeric', month: 'short' }) }) + '</p></div>' +
+      '<div class="row"><span class="chip ai">' + icon('spark', 'sm') + t('res.ai') + '</span></div><p class="small">' + t(hasSelf ? 'res.selfNote' : 'res.noSelf') + ' ' + t('res.allMarked', { n: fmtN(Object.keys(QS).filter((q) => QS[q].ai !== undefined).length) }) + '</p></div></div></section>' +
+      '<div class="cols even"><section class="card" aria-labelledby="w1"><h2 id="w1" style="margin-bottom:8px">' + t('res.well') + '</h2><ul class="stack iconlist" style="gap:8px">' + well + '</ul></section><section class="card" aria-labelledby="w2"><h2 id="w2" style="margin-bottom:8px">' + t('res.review') + '</h2><ul class="stack iconlist" style="gap:8px">' + rev + '</ul><a class="btn" style="margin-top:14px" href="#bank">' + icon('list', 'sm') + t('res.revLink') + '</a></section></div>' +
+      '<section class="card" aria-labelledby="w3"><h2 id="w3" style="margin-bottom:12px">' + t('res.sections') + '</h2><ul>' + bars + '</ul></section>' +
+      '<section class="card" aria-labelledby="w4"><div class="card-head"><h2 id="w4">' + t('res.questions') + '</h2><span class="chip ai">' + icon('spark', 'sm') + t('res.ai') + '</span></div><div id="qres">' + qs + '</div></section>';
+  },
+  after(arg) {
+    if (arg === 'results') return;
+    fillAnswers();
+    testTimer = setInterval(() => { if (TEST.remaining > 0) TEST.remaining--; const el = $('#timer'); if (el) { el.textContent = timerText(); el.closest('.timer').classList.toggle('low', TEST.remaining < 300); } }, 1000);
+    cleanups.push(() => clearInterval(testTimer));
+  },
+};
+function resQ(q, counted) {
+  const d = QS[q], mine = SELF[q] !== undefined, isC = counted.has(q), open = state.openQ && state.openQ.has(q);
+  const head = '<span class="num"><b>' + t('tst.q', { n: fmtN(q) }) + '</b></span><span class="grow">' + t('res.markOf', { a: fmtN(markOf(q)), b: fmtN(d.marks) }) + (mine ? ' <span class="small">(' + t('res.ai1') + ' ' + fmtN(d.ai) + ')</span>' : '') + '</span>' +
+    (mine ? '<span class="chip info">' + icon('user', 'sm') + t('res.yours') + '</span>' : '') + '<span class="chip ' + (isC ? 'done' : '') + '">' + (isC ? icon('check', 'sm') + t('res.counted') : t('res.notCounted', { n: fmtN(PAPER.secs.find((s) => s.id === d.sec).take) })) + '</span>';
+  if (!d.rubric) return '<div class="qres"><div class="qrow">' + head + '</div></div>';
+  const rows = d.rubric.map((r) => '<tr><td>' + esc(r[0]) + '</td><td class="n"><b>' + fmtN(r[2]) + '</b> / ' + fmtN(r[1]) + '</td><td>' + t('rr.' + r[3]) + '</td></tr>').join('');
+  return '<details class="qres" data-q="' + q + '"' + (open ? ' open' : '') + '><summary>' + icon('right', 'sm chev') + head + '</summary><div class="detail"><p>' + esc(d.prompt) + '</p><p class="small">' + icon('spark', 'sm') + ' ' + t('res.ai') + '</p>' +
+    '<table class="rtable stack-m"><thead><tr><th>' + t('res.point') + '</th><th class="n">' + t('res.awarded') + '</th><th>' + t('res.reason') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<form data-form="rescore" data-q="' + q + '" class="stack" style="gap:10px"><div class="rescore"><div class="field"><label for="my' + q + '">' + t('res.mineLabel', { q: fmtN(q), max: fmtN(d.marks) }) + '</label><input type="number" id="my' + q + '" min="0" max="' + d.marks + '" step="1" inputmode="numeric" value="' + (mine ? SELF[q] : '') + '"></div><button type="submit" class="btn primary">' + t('res.save') + '</button>' + (mine ? '<button type="button" class="btn" data-act="clearmine" data-q="' + q + '">' + t('res.clear') + '</button>' : '') + '</div><p class="err-text" id="myerr' + q + '" hidden></p></form></div></details>';
+}
+const keepOpen = () => { state.openQ = new Set($$('#qres details[open]').map((d) => +d.dataset.q)); };
+actions.submit = () => { TEST.remaining = TEST.remaining; };
+inputs.ans = (el) => { ANS[el.dataset.q].text = el.value; updCounts(); };
+inputs.mode = (el) => {
+  const q = el.dataset.q, a = ANS[q]; a.mode = el.value;
+  const b = $('#qb' + q); b.innerHTML = qCard(q).match(/<div id="qb\d+">([\s\S]*)<\/div><\/div>$/)[1];
+  if (a.mode === 'type') { $('#ta' + q).value = a.text; }
+  updCounts();
+};
+actions.pages = (el) => { const a = ANS[el.dataset.q]; a.pages++; $('#pg' + el.dataset.q).textContent = tp('tst.pages', a.pages); updCounts(); };
+function updCounts() { PAPER.secs.forEach((s) => { const c = $('#cnt' + s.id); if (c) c.innerHTML = chosenHtml(s); }); }
+submits.rescore = (f) => {
+  const q = +f.dataset.q, d = QS[q], inp = $('#my' + q), err = $('#myerr' + q), v = inp.value.trim();
+  const n = Number(v);
+  if (v === '' || !Number.isInteger(n) || n < 0 || n > d.marks) { inp.setAttribute('aria-invalid', 'true'); err.hidden = false; err.textContent = t('res.err', { max: fmtN(d.marks) }); inp.focus(); return; }
+  keepOpen(); state.openQ.add(q); SELF[q] = n; render(false); const i = $('#my' + q); if (i) i.focus(); say(t('res.saved'));
+};
+actions.clearmine = (el) => { const q = +el.dataset.q; keepOpen(); state.openQ.add(q); delete SELF[q]; render(false); const i = $('#my' + q); if (i) i.focus(); say(t('res.cleared')); };
+
+/* ---------- study buddy chat panel ---------- */
+const CHAT = { quota: 42, limit: 60, seq: 0, msgs: [{ who: 'me', key: 'chat.q1' }, { who: 'bot', key: 'chat.a1', used: ['chat.used.plan', 'chat.used.progress'], suggest: { done: false } }] };
+chatBtn = () => {
+  const lk = chatLocked();
+  return '<button type="button" class="iconbtn" data-act="chat" id="chatbtn" aria-haspopup="dialog" aria-expanded="' + state.chatOpen + '"' + (lk ? ' aria-disabled="true"' : '') + ' aria-label="' + t(lk ? 'chat.openLocked' : 'chat.open') + '">' + icon(lk ? 'lock' : 'chat') + '<span class="lbl">' + t('chat.open') + '</span></button>';
+};
+const botText = (m) => {
+  if (m.key === 'chat.a1') { const s = subj('dbms'), n = s.next[0] || '', ss = SESS.find((x) => x.subj === 'dbms' && x.title === n && x.status !== 'done'); return t(ss ? 'chat.a1' : 'chat.a1b', { name: s.name, a: fmtN(s.done), b: fmtN(s.total), left: fmtN(s.total - s.done), title: n, time: ss ? fmtTime(ss.time) : '' }); }
+  return m.text || t(m.key);
+};
+function bubbleEl(m) {
+  const d = document.createElement('div'); d.className = 'bubble ' + m.who;
+  const who = document.createElement('span'); who.className = 'sr-only'; who.textContent = t(m.who === 'me' ? 'chat.you' : 'chat.bot'); d.appendChild(who);
+  const p = document.createElement('p'); p.textContent = m.who === 'me' ? (m.text || t(m.key)) : botText(m); d.appendChild(p);
+  if (m.used) { const u = document.createElement('div'); u.className = 'used'; const l = document.createElement('span'); l.className = 'small'; l.textContent = t('chat.used'); u.appendChild(l); m.used.forEach((k) => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = t(k); u.appendChild(c); }); d.appendChild(u); }
+  if (m.suggest) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.dataset.act = 'suggest';
+    if (m.suggest.done) { b.disabled = true; b.innerHTML = icon('check', 'sm'); b.append(t('chat.sugg.done')); } else { b.innerHTML = icon('plus', 'sm'); b.append(t('chat.sugg1')); }
+    d.appendChild(b);
+  }
+  return d;
+}
+const quotaText = () => t('chat.quota', { a: fmtN(CHAT.quota), b: fmtN(CHAT.limit) });
+function renderChat() {
+  const el = $('#chatmount'); const lk = chatLocked();
+  let body;
+  if (lk) body = '<div class="locked">' + icon('lock', 'lg') + '<h3>' + t('chat.locked.title') + '</h3><p>' + t('chat.locked.text') + '</p><button type="button" class="btn primary" data-act="chatclose">' + t('chat.locked.back') + '</button></div>';
+  else body = '<div class="log" id="chatlog" tabindex="0" role="log" aria-label="' + t('chat.title') + '"></div><footer><p class="small">' + icon('info', 'sm') + ' ' + t('chat.consent') + '</p><form data-form="chat" autocomplete="off"><label class="sr-only" for="chatin">' + t('chat.input') + '</label><textarea id="chatin" rows="1" placeholder="' + t('chat.ph') + '" enterkeyhint="send"></textarea><button type="submit" class="btn primary" aria-label="' + t('chat.send') + '">' + icon('send', 'sm') + '</button></form><p class="small" id="quota">' + quotaText() + ' · ' + t('chat.reset') + '</p></footer>';
+  el.innerHTML = '<aside class="chat' + (state.chatOpen ? ' open' : '') + '" id="chatpanel" role="dialog" aria-modal="false" aria-labelledby="chath" ' + (state.chatOpen ? '' : 'aria-hidden="true"') + '><header><h2 id="chath">' + icon('chat', 'sm') + ' ' + t('chat.title') + '</h2><span class="chip ai">' + icon('spark', 'sm') + t('chat.ai') + '</span><button type="button" class="iconbtn" data-act="chatclose" aria-label="' + t('chat.close') + '" id="chatclose">' + icon('x') + '</button></header><p class="small" style="padding:8px 16px 0">' + t('chat.sub') + '</p>' + body + '</aside>';
+  if (!lk) { const log = $('#chatlog'); CHAT.msgs.forEach((m) => log.appendChild(bubbleEl(m))); }
+}
+afterChrome = renderChat;
+actions.chat = (el) => {
+  state.chatOpen = true; state.chatReturn = el; renderChat();
+  const p = $('#chatpanel'); p.removeAttribute('aria-hidden');
+  requestAnimationFrame(() => { p.classList.add('open'); });
+  $('#chatbtn').setAttribute('aria-expanded', 'true');
+  setTimeout(() => { const f = $('#chatin') || $('#chatpanel .btn.primary') || $('#chatclose'); if (f) f.focus(); }, 60);
+};
+actions.chatclose = () => {
+  state.chatOpen = false; const p = $('#chatpanel'); if (p) { p.classList.remove('open'); p.setAttribute('aria-hidden', 'true'); }
+  const b = $('#chatbtn'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+};
+actions.suggest = () => {
+  const m = CHAT.msgs.find((x) => x.suggest); if (!m || m.suggest.done) return;
+  m.suggest.done = true; TASKS.push({ id: ++taskSeq, text: t('chat.taskText'), subj: 'dbms', done: false });
+  const old = $('#chatlog .bubble .btn'); if (old) { const nb = bubbleEl(m).querySelector('.btn'); old.replaceWith(nb); }
+  say(t('chat.added'));
+};
+submits.chat = () => {
+  const i = $('#chatin'), v = i.value.trim(); if (!v || CHAT.quota <= 0) { i.focus(); return; }
+  const log = $('#chatlog'), m = { who: 'me', text: v }; CHAT.msgs.push(m); log.appendChild(bubbleEl(m)); i.value = '';
+  CHAT.quota--; $('#quota').textContent = quotaText() + ' · ' + t('chat.reset');
+  log.scrollTop = log.scrollHeight;
+  later(() => {
+    const r = { who: 'bot', key: 'chat.sample', used: ['chat.used.none'] }; CHAT.msgs.push(r);
+    const lg = $('#chatlog'); if (lg) { lg.appendChild(bubbleEl(r)); lg.scrollTop = lg.scrollHeight; }
+  }, 500);
+};
+
+/* ---------- question bank (references only) ---------- */
+const BF = { subj: 'all', src: 'all', kind: 'all', status: 'all' };
+const bookOf = (r) => BOOKS[r.src];
+function refLine(r) {
+  const letters = r.parts > 1 ? ' (a–' + String.fromCharCode(96 + r.parts) + ')' : '';
+  const kind = t('qk.' + r.kind), marks = tp('bank.marks', r.marks);
+  const seg = r.src === 'paper' ? [t('bank.paperq', { n: fmtN(r.n), sec: r.sec }), kind, marks] : [t('bank.ex', { ex: r.ex }), t('bank.q', { n: fmtN(r.n), parts: letters }), t('bank.page', { p: fmtN(r.page) }), kind, marks];
+  if (r.fig) seg.push(t('bank.fig'));
+  return seg;
+}
+const matches = (r) => (BF.subj === 'all' || bookOf(r).subj === BF.subj) && (BF.src === 'all' || r.src === BF.src) && (BF.kind === 'all' || r.kind === BF.kind) && (BF.status === 'all' || r.status === BF.status);
+function bankList() {
+  const list = BANK.filter(matches);
+  if (!list.length) return '<div class="empty"><svg viewBox="0 0 120 170" width="80" height="110" aria-hidden="true" class="s-sky"><g style="--fl:var(--sky);--fl2:var(--sky-2)">' + plantSvg('seed').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg><p><b>' + t('bank.empty') + '</b></p><p>' + t('bank.emptyHelp') + '</p><button type="button" class="btn" data-act="bankclear">' + t('bank.clear') + '</button></div>';
+  return '<ul>' + list.map((r) => {
+    const s = subj(bookOf(r).subj);
+    return '<li class="ref s-' + s.color + '"><div><div class="l1"><span class="sub"><i class="dot"></i>' + esc(s.short) + '</span><span>' + refLine(r).join(' · ') + '</span>' + (r.status === 'review' ? '<span class="chip warn">' + icon('flag', 'sm') + t('st.review') + '</span>' : '') + '</div><p class="l2">' + (r.src === 'paper' ? t('bank.openPaper', { title: esc(bookOf(r).title) }) : t('bank.open', { book: esc(bookOf(r).title) })) + '</p></div>' +
+      '<div class="field"><label class="sr-only" for="st' + r.id + '">' + t('bank.statusFor', { q: (r.src === 'paper' ? t('bank.paperq', { n: fmtN(r.n), sec: r.sec }) : t('bank.ex', { ex: r.ex }) + ' ' + t('bank.q', { n: fmtN(r.n), parts: '' })) }) + '</label><select id="st' + r.id + '" data-in="bstatus" data-id="' + r.id + '">' + ['notstarted', 'attempted', 'completed', 'review'].map((k) => '<option value="' + k + '"' + (r.status === k ? ' selected' : '') + '>' + t('st.' + k) + '</option>').join('') + '</select></div></li>';
+  }).join('') + '</ul>';
+}
+const opts = (arr, cur) => arr.map(([v, l]) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + l + '</option>').join('');
+screens.bank = {
+  render() {
+    if (state.bankSubj) { BF.subj = state.bankSubj; state.bankSubj = null; }
+    const all = ['all', t('bank.all')];
+    const sel = (id, label, key, options) => '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '" data-in="bfilter" data-k="' + key + '">' + opts([all].concat(options), BF[key]) + '</select></div>';
+    return '<div class="stack lg"><div class="page-head"><h1>' + t('bank.title') + '</h1><p class="lede">' + t('bank.sub') + '</p></div>' +
+      '<div class="msg info">' + icon('lock', 'sm') + '<span>' + t('bank.note') + '</span></div>' +
+      '<section class="card" aria-labelledby="bf"><h2 id="bf" class="sr-only">' + t('bank.filters') + '</h2><div class="filters">' +
+      sel('f-subj', t('bank.f.subject'), 'subj', ['os', 'dbms', 'ds'].map((id) => [id, esc(subj(id).name)])) + sel('f-src', t('bank.f.source'), 'src', Object.keys(BOOKS).map((k) => [k, esc(BOOKS[k].title)])) +
+      sel('f-kind', t('bank.f.kind'), 'kind', ['long', 'short', 'mcq', 'numeric'].map((k) => [k, t('qk.' + k)])) + sel('f-status', t('bank.f.status'), 'status', ['notstarted', 'attempted', 'completed', 'review'].map((k) => [k, t('st.' + k)])) +
+      '</div><div class="row" style="margin-top:14px;justify-content:space-between"><p id="bcount" role="status" aria-live="polite"></p><button type="button" class="btn sm" data-act="bankclear">' + icon('x', 'sm') + t('bank.clear') + '</button></div></section>' +
+      '<section class="card" aria-label="' + t('bank.title') + '" id="banklist"></section></div>';
+  },
+  after() { fillBank(); },
+};
+function fillBank() { const l = $('#banklist'); if (!l) return; l.innerHTML = bankList(); $('#bcount').textContent = tp('bank.count', BANK.filter(matches).length); }
+inputs.bfilter = (el) => { BF[el.dataset.k] = el.value; fillBank(); };
+actions.bankclear = () => { BF.subj = BF.src = BF.kind = BF.status = 'all'; render(false); const b = $('#f-subj'); if (b) b.focus(); };
+inputs.bstatus = (el) => { const r = BANK.find((x) => String(x.id) === el.dataset.id); r.status = el.value; const f = el.id; fillBank(); const e = $('#' + f); if (e) e.focus(); };
 
 route = parseRoute();
 render(false);
