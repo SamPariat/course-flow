@@ -149,6 +149,29 @@ class SqlUserRepository:
             raise EmailTakenError from error
         return to_user(row)
 
+    def restart_as_pending(
+        self, user_id: int, display_name: str, password_hash: str, now: datetime
+    ) -> None:
+        """Turn a rejected account back into a pending one with the new request's details.
+
+        Args:
+            user_id: The rejected user.
+            display_name: Name from the new request.
+            password_hash: Hash of the password from the new request.
+            now: Time of the change.
+        """
+        row = self._row(user_id, lock=True)
+        if row is None:
+            return
+        row.display_name = display_name
+        row.password_hash = password_hash
+        row.token_version += 1
+        row.status = AccountStatus.PENDING.value
+        row.status_reason = None
+        row.status_changed_at = to_db(now)
+        row.status_changed_by = None
+        self._session.flush()
+
     def set_status(
         self,
         user_id: int,

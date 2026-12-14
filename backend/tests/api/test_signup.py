@@ -8,7 +8,7 @@ from http import HTTPStatus
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
-from app.domain.accounts.models import Role
+from app.domain.accounts.models import AccountStatus, Role
 from tests.api.conftest import PASSWORD, ApiWorld
 from tests.support import as_object, as_page, error_code, error_fields
 
@@ -466,3 +466,121 @@ def test_request_access_refuses_unknown_and_repeated_form_fields(
     assert bot.status_code == HTTPStatus.ACCEPTED  # the honeypot still wins
     assert error_fields(text_proof) == [("proof", "file_expected")]
     assert world.sql("SELECT COUNT(*) FROM users WHERE email = 'new@example.org'") == [(0,)]
+
+
+def reject_pending(admin: TestClient, world: ApiWorld) -> int:
+    """Reject the only pending request and return its id."""
+    request_id = int(
+        str(world.sql("SELECT id FROM access_requests WHERE status = 'pending'")[0][0])
+    )
+    rejected = admin.post(f"{API}/admin/access-requests/{request_id}/reject", json={"note": "no"})
+    assert rejected.status_code == HTTPStatus.OK
+    return request_id
+
+
+def test_a_rejected_person_can_ask_again_with_the_same_email(
+    world: ApiWorld, admin: TestClient
+) -> None:
+    """Same user row, new pending request, new details, history kept, audited, then approvable."""
+    open_requests(admin)
+    with world.client() as client:
+        client.post(f"{API}/auth/request-access", data={**FORM, "upi_reference": "UTR111111111"})
+    first_id = reject_pending(admin, world)
+    user_id, version = world.sql(
+        "SELECT id, token_version FROM users WHERE email = 'new@example.org'"
+    )[0]
+    again = {
+        **FORM,
+        "display_name": "New Name",
+        "password": "a different password",
+        "upi_reference": "UTR222222222",
+    }
+    with world.client() as client:
+        sent = client.post(f"{API}/auth/request-access", data=again)
+        old = client.post(
+            f"{API}/auth/sign-in", json={"email": FORM["email"], "password": PASSWORD}
+        )
+        new = client.post(
+            f"{API}/auth/sign-in",
+            json={"email": FORM["email"], "password": "a different password"},
+        )
+    assert sent.status_code == HTTPStatus.ACCEPTED
+    assert error_code(old) == "invalid_credentials"
+    assert error_code(new) == "account_pending"
+    assert world.sql("SELECT COUNT(*) FROM users") == [(2,)]  # the admin and this person
+    row = world.sql(
+        "SELECT id, status, display_name, token_version FROM users WHERE email = 'new@example.org'"
+    )[0]
+    assert (row[0], row[1], row[2], row[3]) == (
+        user_id,
+        "pending",
+        "New Name",
+        int(str(version)) + 1,
+    )
+    pending = as_page(admin.get(f"{API}/admin/access-requests?status=pending")).items
+    assert len(pending) == 1
+    assert pending[0]["upi_reference"] == "UTR222222222"
+    assert pending[0]["id"] != first_id
+    rejected = as_page(admin.get(f"{API}/admin/access-requests?status=rejected")).items
+    assert [r["id"] for r in rejected] == [first_id]
+    entries = as_page(admin.get(f"{API}/admin/audit?entity=access_request")).items
+    assert entries[0]["action"] == "create"
+    assert entries[0]["changes"] == {"resubmitted_after": "rejected"}
+    assert entries[0]["actor"] == "New Name"
+    assert "different password" not in admin.get(f"{API}/admin/audit").text
+    approved = admin.post(
+        f"{API}/admin/access-requests/{pending[0]['id']}/approve", json={"role": "student"}
+    )
+    assert approved.status_code == HTTPStatus.OK
+    with world.client() as client:
+        signed = client.post(
+            f"{API}/auth/sign-in",
+            json={"email": FORM["email"], "password": "a different password"},
+        )
+    assert signed.status_code == HTTPStatus.OK
+
+
+def test_only_rejected_accounts_can_ask_again(world: ApiWorld, admin: TestClient) -> None:
+    """Pending, active and deactivated emails still get 409 email_taken."""
+    open_requests(admin)
+    world.make_user("p@example.org", status=AccountStatus.PENDING)
+    world.make_user("a@example.org")
+    world.make_user("d@example.org", status=AccountStatus.DEACTIVATED)
+    with world.client() as client:
+        for email in ("p@example.org", "a@example.org", "d@example.org"):
+            response = client.post(f"{API}/auth/request-access", data={**FORM, "email": email})
+            assert (response.status_code, error_code(response)) == (
+                HTTPStatus.CONFLICT,
+                "email_taken",
+            )
+    assert world.sql("SELECT COUNT(*) FROM access_requests") == [(0,)]
+
+
+def test_asking_again_still_counts_against_the_address_limit(
+    world: ApiWorld, admin: TestClient
+) -> None:
+    """The rejected person is limited like anyone else: three requests an hour per address."""
+    open_requests(admin)
+    with world.client() as client:
+        for n in range(2):
+            client.post(f"{API}/auth/request-access", data={**FORM, "email": f"r{n}@example.org"})
+        client.post(f"{API}/auth/request-access", data=FORM)
+    for _ in range(3):
+        reject_one(admin, world)
+    with world.client() as client:
+        blocked = client.post(f"{API}/auth/request-access", data=FORM)
+        world.clock.advance(timedelta(hours=1, minutes=1))
+        allowed = client.post(f"{API}/auth/request-access", data=FORM)
+    assert (blocked.status_code, error_code(blocked)) == (
+        HTTPStatus.TOO_MANY_REQUESTS,
+        "rate_limited",
+    )
+    assert allowed.status_code == HTTPStatus.ACCEPTED
+
+
+def reject_one(admin: TestClient, world: ApiWorld) -> None:
+    """Reject the oldest pending request."""
+    request_id = int(
+        str(world.sql("SELECT MIN(id) FROM access_requests WHERE status = 'pending'")[0][0])
+    )
+    admin.post(f"{API}/admin/access-requests/{request_id}/reject", json={})

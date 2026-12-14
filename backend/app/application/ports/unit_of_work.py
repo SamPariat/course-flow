@@ -75,6 +75,21 @@ class IUserRepository(Protocol):
         """
         ...
 
+    def restart_as_pending(
+        self, user_id: int, display_name: str, password_hash: str, now: datetime
+    ) -> None:
+        """Turn a rejected account back into a pending one with the new request's details.
+
+        Revokes every token (``token_version`` goes up).
+
+        Args:
+            user_id: The rejected user.
+            display_name: Name from the new request.
+            password_hash: Hash of the password from the new request.
+            now: Time of the change.
+        """
+        ...
+
     def set_status(
         self,
         user_id: int,
