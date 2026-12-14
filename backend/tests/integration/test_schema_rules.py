@@ -62,6 +62,19 @@ def test_emails_differing_only_by_accent_are_different_rows(conn: Connection) ->
     assert found == [plain]
 
 
+def test_display_names_with_hidden_characters_are_refused(conn: Connection) -> None:
+    """Newlines, zero-width spaces and bidi overrides are refused; real names (Hindi too) pass."""
+    for n, bad in enumerate(("Asha\nRao", "As\u200bha", "\u202eevil", "\u0301")):
+        refused(
+            conn,
+            "INSERT INTO users (email, display_name, password_hash) VALUES (:e, :n, 'x')",
+            e=f"n{n}@example.org",
+            n=bad,
+        )
+    seed.user(conn, display_name="\u0906\u0936\u093e \u0930\u093e\u0935")
+    seed.user(conn, display_name="J\u00fcrgen O'Neil-Smith")
+
+
 def test_external_ids_compare_case_sensitively(conn: Connection) -> None:
     """Two YouTube video IDs that differ only by case are different lectures."""
     pid = seed.playlist(conn, seed.subject(conn, seed.user(conn)))

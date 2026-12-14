@@ -1,9 +1,12 @@
 # Copyright Semester Garden contributors
-"""Compare emails and external IDs exactly instead of case- and accent-insensitively.
+"""Exact comparison for emails and external IDs; printable display names.
 
 The server default collation (utf8mb4_0900_ai_ci) made ``asha@example.org`` equal to
 ``äsha@example.org`` for UNIQUE and lookups. Emails are lower-cased and NFC-normalised by the
 application, so exact comparison is right. YouTube playlist and video IDs are case-sensitive.
+
+Display names may not hold control, format (zero-width, bidi override) or separator characters
+and need at least one visible character.
 
 Revision ID: 0004
 Revises: 0003
@@ -26,6 +29,12 @@ _COLUMNS: list[tuple[str, str, int]] = [
 ]
 
 
+_DISPLAY_NAME_PRINTABLE = (
+    r"display_name NOT REGEXP '[\\p{Cc}\\p{Cf}\\p{Co}\\p{Zl}\\p{Zp}]'"
+    r" AND display_name REGEXP '[\\p{L}\\p{N}\\p{P}\\p{S}]'"
+)
+
+
 def _alter(collation: str) -> None:
     """Change the collation of every listed column (all are NOT NULL VARCHAR).
 
@@ -44,9 +53,11 @@ def upgrade() -> None:
     _alter("utf8mb4_bin")
     # Exact comparison no longer folds case, so refuse upper case at the database as well.
     op.create_check_constraint(op.f("ck_users_email_lower"), "users", "email = LOWER(email)")
+    op.create_check_constraint(op.f("ck_users_name_printable"), "users", _DISPLAY_NAME_PRINTABLE)
 
 
 def downgrade() -> None:
     """Return the columns to the server default collation."""
+    op.drop_constraint(op.f("ck_users_name_printable"), "users", type_="check")
     op.drop_constraint(op.f("ck_users_email_lower"), "users", type_="check")
     _alter("utf8mb4_0900_ai_ci")

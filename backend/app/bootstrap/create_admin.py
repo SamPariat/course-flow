@@ -42,7 +42,8 @@ def main() -> int:
             settings.admin_email, name, password
         )
     except DomainError as error:
-        sys.stderr.write(f"Not created: {error.code}\n")
+        problems = ", ".join(f"{f.path}: {f.code}" for f in error.fields)
+        sys.stderr.write(f"Not created: {error.code} {problems}\n".rstrip() + "\n")
         return 1
     sys.stdout.write(f"Admin {settings.admin_email} created.\n")
     return 0

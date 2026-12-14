@@ -406,3 +406,34 @@ def test_approval_role_cannot_be_admin_and_unknown_requests_are_404(
         admin.post(f"{API}/admin/access-requests/9999/reject", json={}).status_code
         == HTTPStatus.NOT_FOUND
     )
+
+
+def test_names_and_passwords_are_checked_on_sign_up_and_request_access(
+    world: ApiWorld, admin: TestClient
+) -> None:
+    """Hidden characters and blank passwords are 422 on both routes, on the right fields."""
+    open_requests(admin)
+    code = invite(admin)
+    with world.client() as client:
+        signup = client.post(
+            f"{API}/auth/sign-up",
+            json={
+                "invite_code": code,
+                "email": "n@example.org",
+                "display_name": "As\u200bha\u202e",
+                "password": " " * 12,
+            },
+        )
+        request = client.post(
+            f"{API}/auth/request-access",
+            data={**FORM, "display_name": "Asha\nRao", "password": "\t" * 10},
+        )
+        fine = client.post(
+            f"{API}/auth/request-access",
+            data={**FORM, "display_name": "\u0906\u0936\u093e \u0930\u093e\u0935"},
+        )
+    expected = [("display_name", "invalid_display_name"), ("password", "password_blank")]
+    assert signup.status_code == request.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    assert error_fields(signup) == expected
+    assert error_fields(request) == expected
+    assert fine.status_code == HTTPStatus.ACCEPTED
