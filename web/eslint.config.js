@@ -81,7 +81,13 @@ export default defineConfig(
       "@typescript-eslint/naming-convention": [
         "error",
         { selector: "typeAlias", format: null, custom: { regex: "^T[A-Z]", match: true } },
-        { selector: "interface", format: null, custom: { regex: "^I[A-Z]", match: true } },
+        {
+          // Names owned by the libraries we extend through module augmentation.
+          selector: "interface",
+          format: null,
+          custom: { regex: "^I[A-Z]", match: true },
+          filter: { regex: "^(Register|StaticDataRouteOption|CustomTypeOptions)$", match: false },
+        },
         { selector: "class", format: ["PascalCase"] },
       ],
       "no-restricted-syntax": [

@@ -9,6 +9,8 @@ export interface ISegmentedOption {
   readonly value: string;
   /** Visible, already translated label. */
   readonly label: string;
+  /** Longer accessible name when the visible label is short, such as "EN". */
+  readonly ariaLabel?: string;
 }
 
 /** Props for `SegmentedControl`. */
@@ -44,7 +46,12 @@ export function SegmentedControl(props: ISegmentedControlProps): JSX.Element {
       className="inline-flex gap-0.5 rounded-full border border-control-line bg-raised p-0.5 max-md:min-h-target max-md:items-center"
     >
       {options.map((option: ISegmentedOption): JSX.Element => (
-        <RadioGroup.Item key={option.value} value={option.value} className={ITEM}>
+        <RadioGroup.Item
+          key={option.value}
+          value={option.value}
+          aria-label={option.ariaLabel}
+          className={ITEM}
+        >
           {option.label}
         </RadioGroup.Item>
       ))}

@@ -22,3 +22,15 @@ class ResizeObserverStub implements ResizeObserver {
   }
 }
 globalThis.ResizeObserver = ResizeObserverStub;
+
+// jsdom does not implement these; cmdk and Radix call them while moving through lists.
+Element.prototype.scrollIntoView = (): void => {
+  // Nothing to scroll in jsdom.
+};
+Element.prototype.hasPointerCapture = (): boolean => false;
+Element.prototype.releasePointerCapture = (): void => {
+  // Pointer capture does not exist in jsdom.
+};
+window.scrollTo = (): void => {
+  // The router restores scroll; jsdom has nothing to scroll.
+};

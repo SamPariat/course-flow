@@ -57,3 +57,10 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* The status bar is taller on a phone so its timer button is a 44 px target. */
+@media (width <= 47.99rem) {
+  :root {
+    --spacing-statusbar: 44px;
+  }
+}

@@ -1,5 +1,138 @@
 {
   "app": {
-    "name": "Semester Garden"
+    "name": "Semester Garden",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "breadcrumb": "Breadcrumb",
+    "groups": {
+      "plan": "Plan",
+      "study": "Study",
+      "track": "Track",
+      "admin": "Admin"
+    },
+    "dashboard": "Dashboard",
+    "planner": "Study Planner",
+    "newPlan": "New plan",
+    "subjects": "Subjects",
+    "subject": "Subject",
+    "topics": "Topics",
+    "resources": "Learning Resources",
+    "classroom": "Course Classroom",
+    "questions": "Question Bank",
+    "tests": "Tests",
+    "progress": "Progress",
+    "settings": "Settings",
+    "admin": "Admin",
+    "tabs": "Main tabs",
+    "tabToday": "Today",
+    "tabPlanner": "Planner",
+    "tabStudy": "Study",
+    "tabQuestions": "Questions",
+    "tabMore": "More",
+    "moreTitle": "More",
+    "moreDescription": "The rest of the screens and the language.",
+    "close": "Close"
+  },
+  "screens": {
+    "planner": {
+      "title": "Study Planner",
+      "description": "Your plans and their dated sessions will be listed here."
+    },
+    "newPlan": {
+      "title": "New study plan",
+      "description": "Choose the work, the dates and the time you have. This screen is not built yet."
+    },
+    "subjects": {
+      "title": "Subjects",
+      "description": "Your subjects and their syllabus will be listed here."
+    },
+    "subject": {
+      "title": "Subject",
+      "description": "The units, topics and books of one subject will be shown here."
+    },
+    "topics": {
+      "title": "Topics",
+      "description": "Topics and how they depend on each other will be shown here."
+    },
+    "resources": {
+      "title": "Learning Resources",
+      "description": "Books, links and bookmarks will be kept here."
+    },
+    "classroom": {
+      "title": "Course Classroom",
+      "description": "Lectures, notes and recall checkpoints will be shown here."
+    },
+    "questions": {
+      "title": "Question Bank",
+      "description": "Questions by subject, book, chapter and section will be listed here."
+    },
+    "tests": {
+      "title": "Tests",
+      "description": "Past-paper tests and your results will be shown here."
+    },
+    "progress": {
+      "title": "Progress",
+      "description": "Charts of your study over time will be shown here."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Your language and preferences will be changed here."
+    },
+    "admin": {
+      "title": "Admin",
+      "description": "The shared catalog and sign-up requests will be managed here."
+    },
+    "notBuilt": "This screen is not built yet."
+  },
+  "search": {
+    "title": "Command palette",
+    "open": "Search or run a command",
+    "placeholder": "Search topics, lectures, questions, plans…",
+    "empty": "Nothing matches that.",
+    "goTo": "Go to",
+    "actions": "Actions"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "Press G, then a letter, to go to a screen.",
+    "help": "Keyboard shortcuts",
+    "openPalette": "Search or run a command",
+    "showHelp": "Show this list",
+    "then": "then",
+    "close": "Close"
+  },
+  "status": {
+    "bar": "Status",
+    "saved": "Saved to the server",
+    "noBackup": "No backup yet",
+    "sample": "Sample data",
+    "sampleHint": "This app shows sample data and does not save anything yet."
+  },
+  "timer": {
+    "label": "Study timer",
+    "start": "Start timer",
+    "pause": "Pause timer",
+    "resume": "Resume timer",
+    "reset": "Reset timer",
+    "started": "Timer started",
+    "paused": "Timer paused",
+    "closeNotice": "Close notice"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी",
+    "shortEn": "EN",
+    "shortHi": "हिं"
+  },
+  "errors": {
+    "notFoundTitle": "That page does not exist",
+    "notFoundDescription": "Check the address, or go back to the dashboard.",
+    "goHome": "Go to the dashboard",
+    "title": "Something went wrong",
+    "description": "This screen could not be shown.",
+    "retry": "Try again"
   }
 }
