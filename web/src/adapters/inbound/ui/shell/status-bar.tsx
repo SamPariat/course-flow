@@ -35,7 +35,7 @@ export function StatusBar(props: IStatusBarProps): JSX.Element {
       className="fixed inset-x-0 bottom-0 z-30 flex h-statusbar items-center justify-between gap-2 border-t border-line bg-bg px-3 text-xs text-ink-2 md:left-sidebar"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <HardDrive aria-hidden="true" className="size-3.5 shrink-0" />
+        <HardDrive aria-hidden="true" className="hidden size-3.5 shrink-0 sm:block" />
         <span className="truncate">{t("status.saved")}</span>
         <span
           title={t("status.sampleHint")}
