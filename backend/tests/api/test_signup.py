@@ -430,7 +430,7 @@ def test_names_and_passwords_are_checked_on_sign_up_and_request_access(
         )
         fine = client.post(
             f"{API}/auth/request-access",
-            data={**FORM, "display_name": "\u0906\u0936\u093e \u0930\u093e\u0935"},
+            data={**FORM, "display_name": "\u0915\u094d\u200d\u0937 \u0930\u093e\u0935"},
         )
     expected = [("display_name", "invalid_display_name"), ("password", "password_blank")]
     assert signup.status_code == request.status_code == HTTPStatus.UNPROCESSABLE_CONTENT

@@ -64,7 +64,18 @@ def test_emails_differing_only_by_accent_are_different_rows(conn: Connection) ->
 
 def test_display_names_with_hidden_characters_are_refused(conn: Connection) -> None:
     """Newlines, zero-width spaces and bidi overrides are refused; real names (Hindi too) pass."""
-    for n, bad in enumerate(("Asha\nRao", "As\u200bha", "\u202eevil", "\u0301")):
+    hidden = (
+        "Asha\nRao",
+        "As\u200bha",
+        "\u202eevil",
+        "\u0301",
+        "\u200d",  # only a joiner
+        "\u200c\u200d",
+        "As\u2066ha",
+        "As\ufeffha",
+        "As\u200b\u200dha",  # a joiner does not excuse a zero-width space beside it
+    )
+    for n, bad in enumerate(hidden):
         refused(
             conn,
             "INSERT INTO users (email, display_name, password_hash) VALUES (:e, :n, 'x')",
@@ -73,6 +84,9 @@ def test_display_names_with_hidden_characters_are_refused(conn: Connection) -> N
         )
     seed.user(conn, display_name="\u0906\u0936\u093e \u0930\u093e\u0935")
     seed.user(conn, display_name="J\u00fcrgen O'Neil-Smith")
+    # Joiners shape Indic conjuncts, so they are allowed inside a name.
+    seed.user(conn, display_name="\u0915\u094d\u200d\u0937")
+    seed.user(conn, display_name="\u0915\u094d\u200c\u0937 Rao")
 
 
 def test_external_ids_compare_case_sensitively(conn: Connection) -> None:
