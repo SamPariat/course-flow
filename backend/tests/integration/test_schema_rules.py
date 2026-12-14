@@ -35,13 +35,63 @@ def test_new_users_default_to_pending_with_version_zero(conn: Connection) -> Non
 
 
 def test_duplicate_email_is_refused(conn: Connection) -> None:
-    """Emails are unique, case-insensitively under the default collation."""
+    """The same address twice is refused; upper case is refused by the lower-case CHECK."""
     seed.user(conn, email="same@example.org")
     refused(
         conn,
-        "INSERT INTO users (email, display_name, password_hash) "
-        "VALUES ('SAME@example.org','D','x')",
+        "INSERT INTO users (email, display_name, password_hash)"
+        " VALUES ('same@example.org','D','x')",
     )
+    refused(
+        conn,
+        "INSERT INTO users (email, display_name, password_hash)"
+        " VALUES ('SAME@example.org','D','x')",
+    )
+
+
+def test_emails_differing_only_by_accent_are_different_rows(conn: Connection) -> None:
+    """Exact collation: ``asha`` and ``\u00e4sha`` are two accounts; a lookup finds one."""
+    plain = seed.user(conn, email="asha@example.org")
+    accented = seed.user(conn, email="\u00e4sha@example.org")
+    assert plain != accented
+    found = (
+        conn.execute(text("SELECT id FROM users WHERE email = :e"), {"e": "asha@example.org"})
+        .scalars()
+        .all()
+    )
+    assert found == [plain]
+
+
+def test_external_ids_compare_case_sensitively(conn: Connection) -> None:
+    """Two YouTube video IDs that differ only by case are different lectures."""
+    pid = seed.playlist(conn, seed.subject(conn, seed.user(conn)))
+    for position, video_id in enumerate(("abcdefghijk", "ABCDEFGHIJK"), start=1):
+        insert(
+            conn,
+            "lectures",
+            playlist_id=pid,
+            source_video_id=video_id,
+            title="L",
+            position=position,
+        )
+
+
+def test_email_columns_use_exact_collation(conn: Connection) -> None:
+    """The collation sticks on every column that is looked up by value."""
+    rows = conn.execute(
+        text(
+            "SELECT table_name, column_name, collation_name FROM information_schema.columns"
+            " WHERE table_schema = DATABASE() AND column_name IN"
+            " ('email', 'source_playlist_id', 'source_video_id')"
+        )
+    ).all()
+    assert {(r[0], r[1]) for r in rows} == {
+        ("users", "email"),
+        ("login_attempts", "email"),
+        ("playlists", "source_playlist_id"),
+        ("lectures", "source_video_id"),
+    }
+    assert {r[2] for r in rows} == {"utf8mb4_bin"}
 
 
 def test_composite_unique_topic_position(conn: Connection) -> None:

@@ -17,6 +17,7 @@ from app.adapters.outbound.persistence.tables.base import (
     UINT,
     SgTable,
     ck,
+    exact_string,
     nonblank,
 )
 
@@ -35,12 +36,14 @@ class User(SgTable, table=True):
     __table_args__ = (
         UniqueConstraint("email"),
         ck("email_shape", "email LIKE '%_@_%._%'"),
+        # The column compares exactly, so lower case is enforced here instead of by the collation.
+        ck("email_lower", "email = LOWER(email)"),
         ck("name_nonblank", nonblank("display_name")),
         Index(None, "status"),
     )
 
     id: int | None = Field(default=None, sa_type=UBIGINT, primary_key=True)
-    email: str = Field(max_length=254)
+    email: str = Field(sa_type=exact_string(254))
     display_name: str = Field(max_length=80)
     password_hash: str = Field(max_length=255)
     token_version: int = Field(default=0, sa_type=UINT, sa_column_kwargs={"server_default": "0"})
@@ -149,7 +152,7 @@ class LoginAttempt(SgTable, table=True):
     __table_args__ = (Index(None, "email", "attempted_at"), Index(None, "ip", "attempted_at"))
 
     id: int | None = Field(default=None, sa_type=UBIGINT, primary_key=True)
-    email: str = Field(max_length=254)
+    email: str = Field(sa_type=exact_string(254))
     ip: bytes = Field(sa_type=VARBINARY(16))
     succeeded: bool
     attempted_at: datetime = Field(sa_type=DT6, sa_column_kwargs=NOW)

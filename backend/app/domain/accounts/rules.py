@@ -4,6 +4,7 @@
 import hashlib
 import re
 import secrets
+import unicodedata
 from decimal import Decimal
 from urllib.parse import quote, urlencode
 
@@ -16,7 +17,11 @@ _PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 
 def normalize_email(email: str) -> str:
-    """Lower-case and trim an email so lookups are case-insensitive.
+    """Trim, Unicode-normalise (NFC) and lower-case an email.
+
+    The database compares emails exactly, so this is where "the same address" is decided: NFC makes
+    composed and decomposed accents equal, lower-casing makes case irrelevant. Accents still
+    distinguish addresses.
 
     Args:
         email: Email as typed.
@@ -24,7 +29,7 @@ def normalize_email(email: str) -> str:
     Returns:
         The normalised email.
     """
-    return email.strip().lower()
+    return unicodedata.normalize("NFC", email.strip()).lower()
 
 
 def is_valid_upi_id(value: str) -> bool:

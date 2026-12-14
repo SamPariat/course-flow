@@ -19,6 +19,7 @@ from app.domain.accounts.rules import (
     hash_invite_code,
     is_valid_upi_id,
     new_invite_code,
+    normalize_email,
     sniff_image_type,
 )
 from tests.support import TEST_SECRET, FakeClock
@@ -132,3 +133,11 @@ def test_cursors_round_trip_and_reject_junk() -> None:
         decode_cursor("not-base64!!")
     with pytest.raises(InvalidCursorError):
         decode_cursor(encode_cursor(1)[:-3])
+
+
+def test_email_normalisation_unifies_composed_and_decomposed_but_keeps_accents() -> None:
+    """NFC and case are folded; an accent still makes a different address."""
+    composed = "\u00e4sha@Example.org"
+    decomposed = "a\u0308sha@example.org "
+    assert normalize_email(composed) == normalize_email(decomposed) == "\u00e4sha@example.org"
+    assert normalize_email("asha@example.org") != normalize_email(composed)
