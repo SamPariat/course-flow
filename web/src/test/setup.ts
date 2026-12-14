@@ -6,3 +6,19 @@ import { afterEach } from "vitest";
 afterEach((): void => {
   cleanup();
 });
+
+/** jsdom has no ResizeObserver; Radix measures some controls with one. */
+class ResizeObserverStub implements ResizeObserver {
+  public observe(): void {
+    // Nothing to measure in jsdom.
+  }
+
+  public unobserve(): void {
+    // Nothing to measure in jsdom.
+  }
+
+  public disconnect(): void {
+    // Nothing to measure in jsdom.
+  }
+}
+globalThis.ResizeObserver = ResizeObserverStub;
