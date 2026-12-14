@@ -5,7 +5,8 @@ from app.application.ports.services import IClock, IPasswordHasher
 from app.application.ports.unit_of_work import TUnitOfWorkFactory
 from app.domain.accounts.errors import AdminExistsError, EmailTakenError
 from app.domain.accounts.models import AccountStatus, Role
-from app.domain.accounts.rules import normalize_email
+from app.domain.accounts.rules import is_valid_display_name, is_valid_password, normalize_email
+from app.domain.errors import ErrorField, ValidationFailedError
 
 
 class CreateFirstAdmin:
@@ -39,7 +40,18 @@ class CreateFirstAdmin:
         Raises:
             AdminExistsError: If an active admin already exists.
             EmailTakenError: If the email is registered.
+            ValidationFailedError: If the name has hidden characters or the password is blank.
         """
+        problems = [
+            ErrorField(path, code)
+            for path, code, ok in (
+                ("display_name", "invalid_display_name", is_valid_display_name(display_name)),
+                ("password", "password_blank", is_valid_password(password)),
+            )
+            if not ok
+        ]
+        if problems:
+            raise ValidationFailedError(fields=tuple(problems))
         normalized = normalize_email(email)
         password_hash = self._hasher.hash(password)
         with self._uow_factory() as uow:
@@ -48,7 +60,11 @@ class CreateFirstAdmin:
             if uow.users.get_by_email(normalized) is not None:
                 raise EmailTakenError
             user = uow.users.add(
-                normalized, display_name, password_hash, AccountStatus.ACTIVE, self._clock.now()
+                normalized,
+                display_name.strip(),
+                password_hash,
+                AccountStatus.ACTIVE,
+                self._clock.now(),
             )
             uow.roles.set(user.id, Role.ADMIN)
             uow.preferences.get(user.id)

@@ -3,9 +3,11 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, StringConstraints
+from pydantic_core import PydanticCustomError
 
 from app.application.accounts.dto import Page as PageDto
+from app.domain.accounts.rules import is_valid_display_name, is_valid_password
 
 
 class StrictModel(BaseModel):
@@ -15,10 +17,52 @@ class StrictModel(BaseModel):
 
 
 type TEmail = Annotated[EmailStr, StringConstraints(max_length=254)]
+
+
+def _check_display_name(value: str) -> str:
+    """Refuse hidden characters and names with nothing visible.
+
+    Args:
+        value: The stripped name.
+
+    Returns:
+        The name.
+
+    Raises:
+        PydanticCustomError: ``invalid_display_name``.
+    """
+    if not is_valid_display_name(value):
+        code = "invalid_display_name"
+        raise PydanticCustomError(code, code)
+    return value
+
+
+def _check_password(value: str) -> str:
+    """Refuse a password that is only whitespace.
+
+    Args:
+        value: The password.
+
+    Returns:
+        The password.
+
+    Raises:
+        PydanticCustomError: ``password_blank``.
+    """
+    if not is_valid_password(value):
+        code = "password_blank"
+        raise PydanticCustomError(code, code)
+    return value
+
+
 type TDisplayName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=80),
+    AfterValidator(_check_display_name),
 ]
-type TPassword = Annotated[str, StringConstraints(min_length=8, max_length=128)]
+type TPassword = Annotated[
+    str, StringConstraints(min_length=8, max_length=128), AfterValidator(_check_password)
+]
 type TReason = Annotated[str, StringConstraints(max_length=500)]
 
 

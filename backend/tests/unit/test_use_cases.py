@@ -299,3 +299,22 @@ def test_first_admin_is_created_once(world: World) -> None:
     assert world.store.roles.get(uid) == Role.ADMIN
     with pytest.raises(AdminExistsError):
         create.execute("other@example.org", "Other", "long enough pw")
+
+
+@pytest.mark.parametrize(
+    ("name", "password", "bad_fields"),
+    [
+        ("Bo\u200bss", "long enough pw", ["display_name"]),
+        ("Boss", " " * 12, ["password"]),
+        ("\n", " " * 12, ["display_name", "password"]),
+    ],
+)
+def test_first_admin_needs_a_printable_name_and_a_real_password(
+    world: World, name: str, password: str, bad_fields: list[str]
+) -> None:
+    """The command applies the same name and password rules as the API."""
+    create = CreateFirstAdmin(world.store.open, world.hasher, world.clock)
+    with pytest.raises(ValidationFailedError) as caught:
+        create.execute("boss@example.org", name, password)
+    assert [f.path for f in caught.value.fields] == bad_fields
+    assert world.store.users.rows == {}

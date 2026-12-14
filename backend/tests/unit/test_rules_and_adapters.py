@@ -17,6 +17,8 @@ from app.domain.accounts.models import PaymentSettings, SignupMode
 from app.domain.accounts.rules import (
     build_upi_link,
     hash_invite_code,
+    is_valid_display_name,
+    is_valid_password,
     is_valid_upi_id,
     new_invite_code,
     normalize_email,
@@ -141,3 +143,36 @@ def test_email_normalisation_unifies_composed_and_decomposed_but_keeps_accents()
     decomposed = "a\u0308sha@example.org "
     assert normalize_email(composed) == normalize_email(decomposed) == "\u00e4sha@example.org"
     assert normalize_email("asha@example.org") != normalize_email(composed)
+
+
+@pytest.mark.parametrize(
+    ("name", "valid"),
+    [
+        ("Asha Rao", True),
+        ("  Asha  ", True),
+        ("\u0906\u0936\u093e \u0930\u093e\u0935", True),  # Hindi
+        ("J\u00fcrgen", True),
+        ("O'Neil-Smith Jr.", True),
+        ("", False),
+        ("   ", False),
+        ("Asha\nRao", False),  # newline (Cc)
+        ("Asha\tRao", False),
+        ("As\u200bha", False),  # zero-width space (Cf)
+        ("\u202eevil", False),  # right-to-left override (Cf)
+        ("Asha\u2028Rao", False),  # line separator
+        ("\ue000", False),  # private use
+        ("\u0301", False),  # a combining mark alone is nothing visible
+        ("x" * 81, False),
+        ("x" * 80, True),
+    ],
+)
+def test_display_name_rules(name: str, valid: bool) -> None:  # noqa: FBT001
+    """Hidden characters and names with nothing visible are refused."""
+    assert is_valid_display_name(name) is valid
+
+
+def test_whitespace_only_passwords_are_refused() -> None:
+    """Spaces, tabs and newlines alone are not a password; spaces inside one are fine."""
+    assert not is_valid_password(" " * 12)
+    assert not is_valid_password("\t\n \u00a0 " * 3)
+    assert is_valid_password("correct horse battery")

@@ -32,6 +32,44 @@ def normalize_email(email: str) -> str:
     return unicodedata.normalize("NFC", email.strip()).lower()
 
 
+# Control, format (zero-width, bidi overrides), private-use and surrogate characters, and line or
+# paragraph separators, would let a name hide itself or reorder the text around it.
+_HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Co", "Zl", "Zp"})
+_VISIBLE_CATEGORY_PREFIXES = ("L", "N", "P", "S")
+MAX_DISPLAY_NAME_LENGTH = 80
+
+
+def is_valid_display_name(value: str) -> bool:
+    """Check that a name is printable and has something visible in it.
+
+    Args:
+        value: The name as typed (surrounding spaces are ignored).
+
+    Returns:
+        True when it is 1 to 80 characters, has no control, format or separator characters and
+        at least one letter, number, punctuation mark or symbol.
+    """
+    name = value.strip()
+    if not 0 < len(name) <= MAX_DISPLAY_NAME_LENGTH:
+        return False
+    categories = [unicodedata.category(char) for char in name]
+    if any(category in _HIDDEN_CATEGORIES for category in categories):
+        return False
+    return any(category.startswith(_VISIBLE_CATEGORY_PREFIXES) for category in categories)
+
+
+def is_valid_password(value: str) -> bool:
+    """Refuse a password made only of whitespace (length rules are checked by the schemas).
+
+    Args:
+        value: The password as typed.
+
+    Returns:
+        True when at least one character is not whitespace.
+    """
+    return bool(value.strip())
+
+
 def is_valid_upi_id(value: str) -> bool:
     """Check a UPI ID against the plan's pattern.
 
