@@ -7,6 +7,7 @@ from http import HTTPStatus
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
+from sqlalchemy import text
 
 from app.domain.accounts.models import AccountStatus, Role
 from tests.api.conftest import PASSWORD, ApiWorld
@@ -232,3 +233,15 @@ def test_role_change_applies_to_the_next_request(world: ApiWorld, admin: TestCli
     changed = admin.patch(f"{API}/admin/users/{student_id}", json={"role": "editor"})
     assert changed.status_code == HTTPStatus.OK
     assert "catalog:write" in as_object(student.get(f"{API}/auth/me"))["permissions"]  # type: ignore[operator]
+
+
+def test_role_changed_by_another_process_is_seen_without_a_restart(world: ApiWorld) -> None:
+    """A role row written by another process takes effect on the next request."""
+    client = world.signed_in("ann@example.org")
+    user_id = world.sql("SELECT id FROM users WHERE email = 'ann@example.org'")[0][0]
+    with world.engine.begin() as connection:
+        connection.execute(
+            text("UPDATE casbin_rule SET v1 = 'editor' WHERE ptype = 'g' AND v0 = :subject"),
+            {"subject": f"user:{user_id}"},
+        )
+    assert as_object(client.get(f"{API}/auth/me"))["role"] == "editor"
