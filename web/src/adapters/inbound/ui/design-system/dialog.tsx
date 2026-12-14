@@ -2,7 +2,11 @@ import { X } from "lucide-react";
 import { Dialog as RadixDialog } from "radix-ui";
 import type { JSX, ReactNode } from "react";
 
+import { cx, tw } from "./cx";
 import { IconButton } from "./icon-button";
+
+/** Where a dialog sits: centred, or as a sheet from the bottom on phones. */
+export type TDialogPlacement = "center" | "bottom";
 
 /** Props for `Dialog`. */
 export interface IDialogProps {
@@ -16,9 +20,20 @@ export interface IDialogProps {
   readonly closeLabel: string;
   /** Optional translated description under the title. */
   readonly description?: string;
+  /** `bottom` makes a sheet that hugs the bottom edge; centred by default. */
+  readonly placement?: TDialogPlacement;
   /** Dialog body. */
   readonly children: ReactNode;
 }
+
+const PLACEMENTS: Record<TDialogPlacement, string> = {
+  center: tw(
+    "top-1/2 left-1/2 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl",
+  ),
+  bottom: tw(
+    "inset-x-0 bottom-0 w-full rounded-t-2xl pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+  ),
+};
 
 /**
  * Modal dialog with focus trap, Escape to close and a labelled close button.
@@ -27,14 +42,25 @@ export interface IDialogProps {
  * @returns The rendered dialog.
  */
 export function Dialog(props: IDialogProps): JSX.Element {
-  const { open, onOpenChange, title, closeLabel, description, children } = props;
+  const {
+    open,
+    onOpenChange,
+    title,
+    closeLabel,
+    description,
+    placement = "center",
+    children,
+  } = props;
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="bg-black/60 fixed inset-0 z-40 animate-fade-in" />
         <RadixDialog.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 animate-fade-in overflow-y-auto rounded-xl border border-line-strong bg-panel p-5"
+          className={cx(
+            "fixed z-50 max-h-[85dvh] animate-fade-in overflow-y-auto border border-line-strong bg-panel p-5",
+            PLACEMENTS[placement],
+          )}
         >
           <div className="flex items-start justify-between gap-4">
             <RadixDialog.Title className="font-serif text-lg text-ink">{title}</RadixDialog.Title>
