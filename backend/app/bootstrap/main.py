@@ -3,12 +3,16 @@
 
 from fastapi import APIRouter, FastAPI
 
+from app.adapters.inbound.http.admin_controller import AdminController
+from app.adapters.inbound.http.auth_controller import AuthController
 from app.adapters.inbound.http.errors import register_error_handlers
 from app.adapters.inbound.http.health_controller import HealthController
 from app.adapters.inbound.http.middleware import OriginCheckMiddleware, RequestContextMiddleware
+from app.adapters.inbound.http.preferences_controller import PreferencesController
+from app.adapters.inbound.http.support import AuthGuard, SessionCookie
 from app.adapters.logging.config import configure_logging
 from app.bootstrap.container import Container
-from app.bootstrap.settings import Settings
+from app.bootstrap.settings import TOKEN_TTL_DAYS, Settings
 
 COOKIE_NAME = "sg_session"
 API_PREFIX = "/api/v1"
@@ -37,6 +41,40 @@ def create_app(container: Container | None = None) -> FastAPI:
     root = APIRouter()
     HealthController(wiring.check_health).register(root)
     app.include_router(root)
+    cookie = SessionCookie(
+        COOKIE_NAME, secure=settings.cookie_secure, max_age_seconds=TOKEN_TTL_DAYS * 86400
+    )
+    guard = AuthGuard(wiring.authenticate, wiring.authorizer, cookie)
     api = APIRouter(prefix=API_PREFIX)
+    AuthController(
+        signup_info=wiring.signup_info,
+        request_access=wiring.request_access,
+        sign_up=wiring.sign_up,
+        sign_in=wiring.sign_in,
+        sign_out_everywhere=wiring.sign_out_everywhere,
+        get_me=wiring.get_me,
+        change_password=wiring.change_password,
+        guard=guard,
+        cookie=cookie,
+        trusted_proxy=settings.trusted_proxy,
+    ).register(api)
+    PreferencesController(wiring.get_preferences, wiring.update_preferences, guard).register(api)
+    AdminController(
+        guard=guard,
+        create_invite=wiring.create_invite,
+        list_invites=wiring.list_invites,
+        delete_invite=wiring.delete_invite,
+        list_users=wiring.list_users,
+        change_role=wiring.change_role,
+        deactivate=wiring.deactivate,
+        activate=wiring.activate,
+        list_requests=wiring.list_requests,
+        get_proof=wiring.get_proof,
+        approve=wiring.approve,
+        reject=wiring.reject,
+        get_settings=wiring.get_settings,
+        update_settings=wiring.update_settings,
+        list_audit=wiring.list_audit,
+    ).register(api)
     app.include_router(api)
     return app

@@ -5,10 +5,11 @@ from http import HTTPStatus
 
 from fastapi.testclient import TestClient
 
-from app.bootstrap.container import Container
+from app.adapters.outbound.persistence.database import SqlHealthProbe, build_engine
+from app.application.system.check_health import CheckHealth
 from app.bootstrap.main import create_app
-from app.bootstrap.settings import Settings
-from tests.support import PUBLIC_URL, TEST_SECRET, as_object
+from tests.api.conftest import ApiWorld
+from tests.support import PUBLIC_URL, as_object
 
 
 def test_healthz_is_ok_and_every_response_is_no_store(client: TestClient) -> None:
@@ -19,14 +20,11 @@ def test_healthz_is_ok_and_every_response_is_no_store(client: TestClient) -> Non
     assert response.headers["x-request-id"]
 
 
-def test_healthz_reports_unavailable_when_the_database_is_down() -> None:
+def test_healthz_reports_unavailable_when_the_database_is_down(world: ApiWorld) -> None:
     """A dead database gives 503 with the shared error shape."""
-    settings = Settings(
-        database_url="mysql+pymysql://u:p@127.0.0.1:1/none",
-        public_url=PUBLIC_URL,
-        jwt_secret=TEST_SECRET,
-    )
-    with TestClient(create_app(Container(settings)), base_url=PUBLIC_URL) as client:
+    dead = build_engine("mysql+pymysql://u:p@127.0.0.1:1/none")
+    world.container.check_health = CheckHealth(SqlHealthProbe(dead))
+    with TestClient(create_app(world.container), base_url=PUBLIC_URL) as client:
         response = client.get("/healthz")
     body = as_object(response)
     assert response.status_code == HTTPStatus.SERVICE_UNAVAILABLE
@@ -71,13 +69,13 @@ def test_safe_methods_ignore_origin(client: TestClient) -> None:
     assert response.status_code == HTTPStatus.OK
 
 
-def test_missing_origin_with_a_session_cookie_is_rejected(client: TestClient) -> None:
+def test_missing_origin_with_a_session_cookie_is_rejected(bare_client: TestClient) -> None:
     """A cookie-bearing write without Origin is refused."""
-    client.cookies.set("sg_session", "x")
-    assert client.post("/api/v1/nope").status_code == HTTPStatus.FORBIDDEN
+    bare_client.cookies.set("sg_session", "x")
+    assert bare_client.post("/api/v1/nope").status_code == HTTPStatus.FORBIDDEN
 
 
-def test_cross_site_fetch_metadata_is_rejected(client: TestClient) -> None:
+def test_cross_site_fetch_metadata_is_rejected(bare_client: TestClient) -> None:
     """Browsers that omit Origin still announce Sec-Fetch-Site."""
-    response = client.post("/api/v1/nope", headers={"Sec-Fetch-Site": "cross-site"})
+    response = bare_client.post("/api/v1/nope", headers={"Sec-Fetch-Site": "cross-site"})
     assert response.status_code == HTTPStatus.FORBIDDEN
