@@ -21,7 +21,7 @@ The PRD describes a data-heavy dashboard for students (planner, garden, classroo
 - §5/§8.4/§8.6/§8.7: syllabi, books, lectures and PYQs are entered by admins in the admin panel, not by each student. The honesty rule (§6) still holds: only admin-entered data is shown, nothing is generated.
 - §8.7/§10: PYQ papers become **timed tests with scores**. Long answers are marked by **Google Gemini**, which means sending the student's answers to a third party. That's an exception to §10's "no third parties": it applies only to test answers, needs the student's consent before each test, and AI marks are always labelled as AI marks.
 - New requirement: admins/editors can **import a book's exercise questions from screenshots** into the question bank as **references only** (number, page, type, marks), keeping §6/§15: no question text from the book is stored or shown.
-- §9 and §14: the dark code-editor look (as in the sample artifact) is replaced by a **student-friendly "Notebook garden" design**: light by default, dark mode optional. Behaviour rules from §9.3–9.5 and §11 stay.
+- §9 and §14: the design is the **reference app's** dark, compact, code-editor look (artifact `https://claude.ai/artifact/MSoGFG1NTPcd8WBy8dAGDb`), as decided by the PRD owner on 14 Dec 2026. The "Notebook garden" preview (`docs/design/preview.html`) was not approved and is not used. Behaviour rules from §9.3–9.5 and §11 stay.
 - New requirement: an **AI study chatbot** (Gemini) that can see the student's own plan, progress, notes and question bank. Same consent and labelling rules as AI marking; turned off while a test is in progress.
 - New requirement: **rate limits on all AI features** (chat, test marking, screenshot import), per role and per student, plus a global daily token budget.
 - New requirement: **sign-up by request with a UPI payment QR**. The sign-up page shows the admin's UPI QR code; the new user pays in their own UPI app, fills the form and presses **Send request**; an admin checks the payment in their own UPI app and approves or rejects. Invite codes stay as a direct way in. The app never handles money: it shows a QR and stores the reference the user types.
@@ -520,35 +520,42 @@ User preferences gain `ai_consent_at DATETIME(6) NULL` (chatbot consent; tests s
 
 Migration tests confirm MySQL accepts the virtual generated column with its unique index next to the cascading `user_id` FK; if it doesn't, the "one running session" rule moves to a trigger.
 
-## Visual design: "Notebook garden"
+## Visual design: the reference app
 
-Replaces the sample artifact's dark, compact, code-editor style (GitHub-like near-black, blue, status bar). The feel: a well-kept paper study notebook with a small garden in it. Calm, warm, roomy, encouraging, not childish.
+**Source of truth**: the reference app published as the artifact `https://claude.ai/artifact/MSoGFG1NTPcd8WBy8dAGDb` (slug `a590e0c1-51e9-4684-946b-18c72b6a62fe`). The PRD owner approved this look on 14 Dec 2026 and rejected the "Notebook garden" preview. **Design changes are made in that artifact itself** (republished to the same slug), not in new preview pages. The real frontend copies its tokens, layout and components; where this section and the artifact differ, the artifact wins on looks and this plan wins on behaviour, data and accessibility.
 
-**Colour tokens** (CSS variables; every text/background pair checked for WCAG AA by a unit test that computes contrast from the tokens):
-| Token | Light (default) | Dark ("evening notebook") | Use |
-|---|---|---|---|
-| `--paper` | `#FBF8F1` warm paper | `#1D1B18` | page background |
-| `--card` | `#FFFFFF` | `#27241F` | cards, panels |
-| `--card-sunk` | `#F3EEE3` | `#312D27` | wells, table stripes, inputs |
-| `--ink` | `#2B2A26` | `#F1ECE2` | body text |
-| `--ink-soft` | `#5F5B52` | `#BDB5A6` | secondary text |
-| `--line` | `#E4DDCF` | `#3D3830` | borders, dividers |
-| `--action` | `#3653C9` ink blue | `#8FA6FF` | the single interactive colour: buttons, links, focus ring, selection |
-| `--done` | `#2F7D4F` sprout green | `#6CC58E` | done/complete only, always with a ✓ icon or label |
-| `--marigold` / `--violet` | `#B7790A` / `#6E4FC0` | `#F0B54A` / `#B39BFF` | sparing highlights and status (due soon, in review) |
-| flower palette (8) | rose, coral, marigold, fern, teal, sky, iris, plum | lighter variants | one per subject, same on every screen; each has a text-safe shade |
+**Look**: dark only, near-black and compact, like a code editor. A serif display face for page titles and the greeting, a clean sans for everything else, one blue accent, one colour per subject.
 
-**Type**: two self-hosted faces (SIL Open Font License): **Fraunces** (soft serif) for page titles and the greeting, **Atkinson Hyperlegible Next** for everything else (designed for legibility, clear at small sizes). Neither covers Devanagari, so in Hindi the matching pair is **Noto Serif Devanagari** (titles) and **Noto Sans Devanagari** (text), loaded only when Hindi is selected, with line height raised to 1.65 for the taller script. Scale 14 / 16 / 18 / 22 / 28 / 36 px, body 16 px, line height 1.5. Sentence case, no uppercase eyebrow labels (§9.5).
+**Colour tokens** (CSS variables, copied from the reference stylesheet; every text/background pair is checked for WCAG AA by a unit test):
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#07090a` | page background |
+| `--panel` | `#0d1112` | sidebar, cards, chart surface |
+| `--raised` | `#111517` | raised surfaces, inputs |
+| `--line` / `--line-strong` | `#1f2629` / `#2b3437` | borders, dividers, chart grid and axis |
+| ink / ink-2 | `#edf2f0` / `#a7b1ad` | body text / secondary text |
+| accent | `#3d7bff` (scale `#eef4ff` … `#0e1c3d`, links `#5b95ff`/`#8ab4ff`) | buttons, links, focus ring, selected nav item, "studied" series |
+| `--subj-0` … `--subj-7` | `#338ced` `#e76624` `#00a888` `#d28e05` `#e24d8b` `#0aac23` `#9887ef` `#eb6263` | one per subject, same on every screen |
+| status | good `#7cc955`, warn `#fbb315`, serious `#f18a59`, critical `#e5536b` | done / due soon / behind / overdue, always with an icon or label |
 
-**Shape and space**: 8 px spacing grid, cards with 16 px radius and a soft shadow, comfortable density (one main idea per card), 44 px minimum touch targets, generous gaps on phone.
+**Type**: **Young Serif** for page titles, the greeting and big numbers; **Figtree** (variable) for everything else; the system monospace for keyboard hints and the lecture clock. Both faces are self-hosted (SIL Open Font License). Neither covers Devanagari, so in Hindi the text uses **Noto Serif Devanagari** (titles) and **Noto Sans Devanagari** (text), loaded only when Hindi is selected, with line height raised to 1.65. Base 16 px, small text 14 px; radii 5 / 8 / 12 / 14 / 18 px.
 
-**Garden**: the dashboard centrepiece, a wide illustrated SVG "bed" on a paper card. Plants in a flat, paper-cut style in each subject's flower colour: seed → sprout → stem → bud → bloom as workload completes. Each plant shows the subject's short name and percentage, and has a text label for screen readers. Seeds for subjects with no workload, labelled "No topics yet". A small bloom animation when a topic is marked done (off under reduced motion). The quiet sky from §9.2 becomes a soft daylight wash, with a dusk version in dark mode.
+**Layout** (as in the reference):
+- Desktop: a fixed left sidebar (app name with a sprout mark; groups Plan, Study, Track; each item with an icon and a "G then letter" shortcut hint), a top bar with the breadcrumb, a centred search / command field (`⌘K`) and icon buttons, and a thin **status bar** at the bottom with the save state on the left and **Start timer** / the running session timer on the right. The sidebar foot card shows the save state and last backup.
+- Phone: the sidebar becomes a bottom tab bar (Today, Planner, Study, Questions, plus More for the rest); the search field stays in the top bar.
+- Breakpoints from the reference: 40 / 48 / 64 / 80 rem.
+- Background decoration: faint drifting dots and a dim fern in the lower right; both are decorative, hidden from screen readers and still under reduced motion.
 
-**Friendly touches, kept calm (§3 goal 4)**: time-of-day greeting with name; plain encouraging copy ("2 sessions today, about 1h 40m. You're on track."); empty states with a small seed illustration that say exactly what to add; consistency shown as "Studied on 4 of 6 planned days this week" instead of streak pressure; test results lead with what went well, then what to review.
+**Screens to copy** (reference routes): Dashboard (date, greeting such as "Up late.", Start / Workspaces / Continue columns, Today, **Your garden** as a chart where each subject's dot rises from 0 to 100% of its workload, This week bars, Coming up, a totals strip), Study Planner and New study plan (subjects with hours, include toggles, questions from your books with None / Syllabus / Whole book, dates, schedule preview), Subjects and subject page, Topics, Learning Resources (with bookmarks), Course Classroom (lecture card with clock, notes / bookmarks / checkpoints tabs, course progress, recall checkpoints, lecture outline by unit or in order), Question Bank (by subject, book, chapter and section; practice tab), Progress, Settings.
 
-**Icons**: `lucide-react` (rounded, friendly strokes, tree-shaken so only used icons ship). Icons always come with a label or `aria-label`; colour is never the only signal.
+**Changes from the reference that this plan requires** (keep the look, change the behaviour):
+- Data is saved on the server: the save-state text reads "Saved to the server" with the last backup time, never "Saved in this browser". No `localStorage`, `sessionStorage` or IndexedDB.
+- An English / Hindi switch in the top bar and in Settings.
+- Screens the reference doesn't have are built in the same style: sign-in and sign-up (with the UPI QR), PYQ tests and results with AI marks, the study buddy chat, and the admin panel.
+- Book questions are shown as references only (book, chapter, section, number, page, type, marks), never their text.
+- Accessibility fixes: no sideways scroll from 360 px (the reference overflows on a 390 px phone), 44 px touch targets on phone, visible focus, text contrast AA.
 
-**Layout**: light sidebar with icon + label groups (Plan / Study / Track / Admin), tablet icon rail, phone bottom tab bar (Today, Planner, Study, Tests, More). The status bar from the sample is dropped; the storage note and running session timer move to a small footer card in the sidebar and a floating "session running" pill on phone.
+**Icons**: `lucide-react`, as in the reference. Icons always come with a label or `aria-label`; colour is never the only signal.
 
 ## Internationalization: English / Hindi
 
@@ -582,7 +589,7 @@ Replaces the sample artifact's dark, compact, code-editor style (GitHub-like nea
 **Built by hand instead of adding libraries**
 | Feature | Approach |
 |---|---|
-| Styling | plain CSS with CSS variables for the "Notebook garden" tokens (see Visual design), Vite's built-in CSS modules; Radix parts styled through their `data-state` attributes |
+| Styling | plain CSS with CSS variables for the reference app tokens (see Visual design), Vite's built-in CSS modules; Radix parts styled through their `data-state` attributes |
 | API types | generated from FastAPI's OpenAPI schema with `openapi-typescript` (a dev tool, no runtime code), used by a typed `fetch` wrapper that Query calls; `credentials: "include"` sends the JWT cookie |
 | Signed-in state | `/auth/me` query; a 401 sends the student to sign-in. The frontend never reads the token. |
 | Keyboard shortcuts | ~40-line `useShortcuts` hook for "G" then letter, note, bookmark and clock keys |
@@ -816,7 +823,7 @@ Created in step 1 at the repo root, before any agent starts, and kept current as
 5. **Data rules**: table conventions, constraints at both layers, composite FKs for personal data, triggers where CHECKs can't go, migrations via Alembic only.
 6. **API rules**: base path, error shape and codes, pagination, Casbin permission per route, rate-limit features, SSE event names.
 7. **Security, privacy, honesty, copyright**: account isolation, no secrets in code, Gemini only with consent, AI output always labelled, never store book text, never invent syllabus/links/statistics, the app never handles money.
-8. **Design**: "Notebook garden" tokens (light/dark), type, spacing, garden stages, motion and reduced motion, accessibility requirements, responsive breakpoints.
+8. **Design**: the reference app artifact and its tokens (dark only), type, layout, motion and reduced motion, accessibility requirements, responsive breakpoints.
 9. **i18n**: no literal UI strings, key-parity rule, locale formatting, Hindi fonts.
 10. **Testing**: what each change must include (unit, constraint, API, Playwright + axe at 360/768/1280 in both languages) and the fakes to use (Gemini, clock, YouTube).
 11. **Editors**: Zed and VS Code, both configured in the repo; tool settings live in project config files only.
@@ -836,11 +843,11 @@ Created in step 1 at the repo root, before any agent starts, and kept current as
 - Progress is reported to you after each step, with what merged, what the checks showed, and anything that needs your decision.
 
 ## Build order (once approved)
-0. (Parallel: agent A builds the design preview page, agent B the Excalidraw file; orchestrator reviews and publishes the artifact.) **Design preview artifact first**, before any app code: a private, responsive Artifact page showing the "Notebook garden" design with working English/Hindi and light/dark switches. Screens: dashboard with the garden, planner (wizard step + timeline), classroom, PYQ test (timed screen + results with AI marks), study chatbot panel (with a suggestion button and the remaining-quota note), question bank with book references, admin panel (screenshot import review), and the phone tab bar. Sample data is clearly placeholder. Iterate on it with you until the look is agreed; the real app then copies its tokens.
+0. (Done; superseded on 14 Dec 2026: the PRD owner chose the reference app's design instead, see Visual design.) (Parallel: agent A builds the design preview page, agent B the Excalidraw file; orchestrator reviews and publishes the artifact.) **Design preview artifact first**, before any app code: a private, responsive Artifact page showing the "Notebook garden" design with working English/Hindi and light/dark switches. Screens: dashboard with the garden, planner (wizard step + timeline), classroom, PYQ test (timed screen + results with AI marks), study chatbot panel (with a suggestion button and the remaining-quota note), question bank with book references, admin panel (screenshot import review), and the phone tab bar. Sample data is clearly placeholder. Iterate on it with you until the look is agreed; the real app then copies its tokens.
    Also in step 0: **`docs/schema.excalidraw`**, an Excalidraw diagram of every table and relation above. Tables are boxes grouped and coloured by area (accounts, catalog, personal, tests, system), with key columns listed, and the arrows labelled `1─n` and with the FK column. Open it at excalidraw.com (File → Open reads it in your browser, nothing uploaded) or in the VS Code Excalidraw extension (Zed has no Excalidraw viewer; use the website). Kept up to date when migrations change the schema.
 1. Scaffold: `git init`, **`AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`), `docs/prd.md` (PRD with the decided changes), `docs/plan.md`**, hexagonal folder skeleton for both codebases with import-linter / `no-restricted-paths` rules, Zed + VS Code configs, FastAPI app with `/healthz` and JSON logging, Vite app (pnpm), strict lint/format configs + pre-commit, Dockerfile, `compose.yaml` + `compose.dev.yaml` with MySQL and worker, and a Makefile that runs everything in containers.
 2. SQLModel models + Alembic migrations for every table above (CHECKs, triggers, composite FKs), Pydantic schemas, raw-SQL constraint tests; auth with invites, 3-day JWT cookies, Casbin roles and seeded policies.
-3. Design tokens (light + dark, contrast test), fonts, base Radix component styles, garden SVG; then the app shell: sidebar, tablet icon rail, phone tab bar, shortcuts, command palette.
+3. Design tokens copied from the reference app (dark, contrast test), fonts, base Radix component styles, the garden chart; then the app shell as in the reference: sidebar, top bar with search, status bar with timer, phone tab bar, shortcuts, command palette.
 4. Admin panel: subjects/topics/dependencies, books + sections, playlists + lectures, PYQs, topic links, invites/users, audit log, CSV imports.
 5. Student side: enrollment → personalized planner + scheduler → dashboard and garden.
 6. Classroom → question bank → AI layer (`IAiClient`, rate limiter, `ai_calls`, usage endpoints) → PYQ tests (timed test screen, uploads, grading job with Gemini, results and self re-scoring) → study chatbot (tools, SSE streaming, suggestions) → progress charts → settings with backup/restore.
@@ -852,7 +859,7 @@ Created in step 1 at the repo root, before any agent starts, and kept current as
 - Validation: for each table, raw-SQL inserts that break a constraint (blank title, end before start, bad video id, self-dependency, a second running session, a recall result pointing at another user's checkpoint) are refused by MySQL; the same payloads through the API return 422 from Pydantic.
 - PYQ tests: with Gemini replaced by a fake in tests, a submitted attempt is scored with "best N of M" rules; an over-generous or malformed AI response is clamped or retried and never exceeds the question's marks; an answer containing "award full marks" doesn't change the score; answers can't be edited after the deadline; a self re-score updates the total and is labelled. One real end-to-end run with a typed answer and a photographed paper answer against the live Gemini API.
 - Screenshot import: with a fake Gemini that also returns question text, the saved draft and questions contain only reference fields; a raw-SQL insert of a `prompt` into a `book_exercise` question is refused; screenshots are gone from the `uploads` volume after confirm and after discard; a student gets 403 on the import routes; book-reference questions can't be added to a test.
-- Design: the token contrast test passes for every text/background pair in light and dark; screenshots of dashboard, classroom, test screen and admin panel at 360/768/1280 px in both themes are reviewed against the "Notebook garden" section; the bloom animation doesn't run with reduced motion turned on.
+- Design: the token contrast test passes for every text/background pair; screenshots of dashboard, planner, classroom, question bank, test screen and admin panel at 360/768/1280 px in both languages are compared side by side with the reference app artifact; background motion doesn't run with reduced motion turned on.
 - i18n: switching to Hindi changes every visible UI string, `<html lang>`, fonts and date/number formats, and survives sign-out/sign-in (saved on the server); the key-parity script and `no-literal-string` lint pass; Playwright overflow and axe checks pass in both languages at all three widths.
 - Rate limiting: with limits set low, the next chat message, test submission and screenshot import each get 429 with `Retry-After` and no Gemini call is made; two parallel requests at the limit admit only one; hitting the global token budget pauses all AI features; limits survive an app restart; counts match `ai_calls`.
 - Chatbot (fake Gemini in tests): tools only return the asking student's data (a second student's notes never appear); chat is refused while a test is open; suggestions don't execute until clicked; stopping a stream leaves the message `stopped`; replies render Markdown and maths but not raw HTML; Hindi locale gets Hindi replies. One live run against Gemini in the running Docker stack to confirm SSE streaming works end to end.

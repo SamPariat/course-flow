@@ -45,7 +45,7 @@ A study planner for university students: subjects, lectures, books and past pape
 - The app never handles money. It shows a UPI QR (admin-configurable amount) and stores the reference the user types.
 
 ## Design and languages
-"Notebook garden" tokens, type and garden stages are in the plan's "Visual design". WCAG AA, visible focus, 44 px targets, reduced motion, no sideways scroll from 360 px. No literal UI strings: every key exists in `en.json` and `hi.json`.
+The look is the reference app at `https://claude.ai/artifact/MSoGFG1NTPcd8WBy8dAGDb` (dark, compact, code-editor style); its tokens, type and layout are in the plan's "Visual design". Design changes are made in that artifact, not in new preview pages. The "Notebook garden" preview was rejected: don't use it. Keep the reference's look, but follow this file and the plan for behaviour: data on the server, English and Hindi, references only for book questions. WCAG AA, visible focus, 44 px targets, reduced motion, no sideways scroll from 360 px. No literal UI strings: every key exists in `en.json` and `hi.json`.
 
 ## Tests
 Unit tests for domain and use cases with fakes; integration tests against real MySQL, including raw SQL that must be refused; API tests for permissions and account isolation. Never call live external services in tests.
