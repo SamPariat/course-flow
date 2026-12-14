@@ -9,7 +9,12 @@ from app.application.accounts.authenticate import AuthenticateUser
 from app.application.accounts.create_admin import CreateFirstAdmin
 from app.application.accounts.sessions import ChangePassword
 from app.application.accounts.sign_in import SignIn
-from app.application.accounts.sign_up import SignUpCommand, SignUpWithInvite
+from app.application.accounts.sign_up import (
+    RequestAccess,
+    RequestAccessCommand,
+    SignUpCommand,
+    SignUpWithInvite,
+)
 from app.application.accounts.signup_info import PaymentViewBuilder
 from app.application.accounts.throttle import AttemptThrottle
 from app.application.admin.invites import CreateInvite
@@ -28,11 +33,13 @@ from app.domain.accounts.errors import (
     LastAdminError,
     LoginRateLimitedError,
     NotSignedInError,
+    SignupClosedError,
+    TooManyRequestsError,
 )
 from app.domain.accounts.models import AccountStatus, PaymentSettings, Role, SignupMode
 from app.domain.errors import DomainError, ValidationFailedError
 from tests.support import FakeClock
-from tests.unit.fakes import FakeAuthorizer, FakeHasher, FakeStore, FakeTokens
+from tests.unit.fakes import FakeAuthorizer, FakeFiles, FakeHasher, FakeStore, FakeTokens
 
 IP = bytes([10, 0, 0, 1])
 
@@ -318,3 +325,55 @@ def test_first_admin_needs_a_printable_name_and_a_real_password(
         create.execute("boss@example.org", name, password)
     assert [f.path for f in caught.value.fields] == bad_fields
     assert world.store.users.rows == {}
+
+
+def _access_command(email: str = "new@example.org", website: str = "") -> RequestAccessCommand:
+    """Build a request-access command."""
+    return RequestAccessCommand(
+        email=email,
+        display_name="New",
+        password="long enough pw",
+        upi_reference=None,
+        message=None,
+        website=website,
+        proof=None,
+        ip=IP,
+    )
+
+
+def test_sign_up_hashes_the_password_only_when_it_will_be_stored(world: World) -> None:
+    """Rate limit, bad code and taken email are refused before the slow hash."""
+    admin = world.user("admin@example.org", role=Role.ADMIN)
+    code = CreateInvite(world.store.open, world.clock).execute(admin, Role.STUDENT, 7).code
+    with pytest.raises(InviteInvalidError):
+        world.sign_up().execute(SignUpCommand("bad", "x@example.org", "X", "long enough pw", IP))
+    with pytest.raises(EmailTakenError):
+        world.sign_up().execute(SignUpCommand(code, "admin@example.org", "X", "long enough pw", IP))
+    for n in range(20):
+        world.store.attempts.record(f"z{n}@example.org", IP, succeeded=False, now=world.clock.now())
+    with pytest.raises(LoginRateLimitedError):
+        world.sign_up().execute(SignUpCommand(code, "x@example.org", "X", "long enough pw", IP))
+    assert world.hasher.hash_calls == 0
+    other_ip = bytes([10, 0, 0, 2])
+    world.sign_up().execute(SignUpCommand(code, "x@example.org", "X", "long enough pw", other_ip))
+    assert world.hasher.hash_calls == 1
+
+
+def test_request_access_hashes_the_password_only_when_it_will_be_stored(world: World) -> None:
+    """Closed sign-up, honeypot, rate limit and taken email never reach the hasher."""
+    access = RequestAccess(world.store.open, world.hasher, FakeFiles(), world.clock)
+    with pytest.raises(SignupClosedError):
+        access.execute(_access_command())
+    world.store.settings.value = PaymentSettings(None, None, None, None, SignupMode.REQUEST_ONLY)
+    access.execute(_access_command(website="http://spam.example"))
+    world.store.access_requests.recent = 99
+    with pytest.raises(TooManyRequestsError):
+        access.execute(_access_command())
+    world.store.access_requests.recent = 0
+    world.user("new@example.org")
+    with pytest.raises(EmailTakenError):
+        access.execute(_access_command())
+    assert world.hasher.hash_calls == 0
+    access.execute(_access_command("fresh@example.org"))
+    assert world.hasher.hash_calls == 1
+    assert world.store.access_requests.added == 1
