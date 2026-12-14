@@ -162,3 +162,52 @@ def test_upload_route_has_its_own_larger_limit(world: ApiWorld, admin: TestClien
         "params": {"max_bytes": 6 * MIB},
         "fields": [],
     }
+
+
+SECURITY_HEADERS = {
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "x-frame-options": "DENY",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "cross-origin-opener-policy": "same-origin",
+    "cache-control": "no-store",
+}
+
+
+def test_security_headers_are_on_every_kind_of_response(world: ApiWorld, admin: TestClient) -> None:
+    """Success, 404, 401, 403 (origin), 413, 422 and a file response all carry the headers."""
+    png = b"\x89PNG\r\n\x1a\n" + bytes(32)
+    admin.put(
+        "/api/v1/admin/settings/payment",
+        json={
+            "upi_id": "shop@okbank",
+            "payee_name": "Fern Co",
+            "amount_inr": None,
+            "payment_note": None,
+            "signup_mode": "both",
+        },
+    )
+    with world.client() as visitor:
+        visitor.post(
+            "/api/v1/auth/request-access",
+            data={
+                "email": "n@example.org",
+                "display_name": "N",
+                "password": "correct horse battery",
+            },
+            files={"proof": ("s.png", png, "image/png")},
+        )
+    request_id = world.sql("SELECT id FROM access_requests")[0][0]
+    responses = {
+        "ok": admin.get("/healthz"),
+        "not found": admin.get("/nope"),
+        "unauthorised": visitor.get("/api/v1/auth/me"),
+        "origin": admin.post("/api/v1/auth/sign-out", headers={"Origin": "https://evil.example"}),
+        "too large": admin.post(SIGN_IN, content=_json_body(MIB + 1), headers=JSON_HEADERS),
+        "invalid": admin.post(SIGN_IN, json={}),
+        "file": admin.get(f"/api/v1/admin/access-requests/{request_id}/proof"),
+    }
+    assert responses["file"].headers["content-type"] == "image/png"
+    for name, response in responses.items():
+        for header, value in SECURITY_HEADERS.items():
+            assert response.headers.get(header) == value, (name, header)
