@@ -583,13 +583,15 @@ Migration tests confirm MySQL accepts the virtual generated column with its uniq
 | `radix-ui` (Radix Primitives) | accessible UI pieces, unstyled: Dialog (confirmations, restore warning), DropdownMenu, Tabs, Tooltip (shortcut hints), Popover, Toast (live announcements), Slider (classroom timeline range, §8.5), Progress, Switch, Checkbox, RadioGroup, Select, VisuallyHidden |
 | `i18next`, `react-i18next` | English/Hindi interface (see Internationalization) |
 | `lucide-react` | icons (see Visual design) |
+| `tailwindcss` (v4) + `@tailwindcss/vite` | styling (decided 15 Dec 2026, replacing plain CSS): tokens defined once in `@theme`, utilities in components |
+| `@fontsource-variable/figtree`, `@fontsource/young-serif`, `@fontsource/noto-sans-devanagari`, `@fontsource/noto-serif-devanagari` | self-hosted fonts; the Devanagari faces load only when Hindi is active |
 | `react-markdown`, `remark-gfm`, `rehype-katex`, `katex` | chatbot replies: Markdown, tables, maths formulas; raw HTML never rendered |
 | `cmdk` | command palette + global search (§8.10). Small, built on Radix Dialog, gives the keyboard and screen-reader behaviour of a proper combobox. |
 
 **Built by hand instead of adding libraries**
 | Feature | Approach |
 |---|---|
-| Styling | plain CSS with CSS variables for the reference app tokens (see Visual design), Vite's built-in CSS modules; Radix parts styled through their `data-state` attributes |
+| Styling | Tailwind CSS v4 with the reference app tokens in one `@theme` file (`web/src/styles/theme.css`, also read by the contrast test); Radix Primitives wrapped in design-system components and styled with Tailwind `data-[state=…]` variants; no class-merging libraries |
 | API types | generated from FastAPI's OpenAPI schema with `openapi-typescript` (a dev tool, no runtime code), used by a typed `fetch` wrapper that Query calls; `credentials: "include"` sends the JWT cookie |
 | Signed-in state | `/auth/me` query; a 401 sends the student to sign-in. The frontend never reads the token. |
 | Keyboard shortcuts | ~40-line `useShortcuts` hook for "G" then letter, note, bookmark and clock keys |
@@ -599,9 +601,9 @@ Migration tests confirm MySQL accepts the virtual generated column with its uniq
 | Motion | CSS transitions/keyframes, turned off under `prefers-reduced-motion` |
 | Lecture player | YouTube IFrame Player API loaded directly; `getCurrentTime()` drives the lecture clock, with a manual clock when embedding is blocked |
 | Dates | `Intl.DateTimeFormat` + a few helpers (date math lives on the server) |
-| Fonts | font files self-hosted in `web/public/fonts` |
+| Fonts | self-hosted through the `@fontsource` packages above (bundled by Vite, no external requests) |
 
-**Dev-only tooling** (doesn't ship to users): vite, typescript, @vitejs/plugin-react, openapi-typescript, eslint + `eslint-plugin-jsx-a11y`, vitest + @testing-library/react, playwright + `@axe-core/playwright`.
+**Dev-only tooling** (doesn't ship to users): vite, typescript, @vitejs/plugin-react, prettier-plugin-tailwindcss, openapi-typescript, eslint + `eslint-plugin-jsx-a11y`, vitest + @testing-library/react, playwright + `@axe-core/playwright`.
 
 Trade-off to know: the hand-built charts and topic explorer take more time up front than Recharts/React Flow would, in exchange for no chart/graph dependencies and full control over accessibility.
 
