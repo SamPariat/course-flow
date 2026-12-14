@@ -91,7 +91,6 @@ class SignUpWithInvite:
         """
         email = normalize_email(command.email)
         now = self._clock.now()
-        password_hash = self._hasher.hash(command.password)  # slow, so before locking anything
         with self._uow_factory() as uow:
             self._throttle.check(uow, email, command.ip, now)
             # Locks the invite row, so a concurrent sign-up with the same code waits and then
@@ -103,6 +102,8 @@ class SignUpWithInvite:
                 raise InviteInvalidError
             if uow.users.get_by_email(email) is not None:
                 raise EmailTakenError
+            # Hashing is slow on purpose, so it waits until the request will really be stored.
+            password_hash = self._hasher.hash(command.password)
             user = uow.users.add(
                 email, command.display_name.strip(), password_hash, AccountStatus.ACTIVE, now
             )
@@ -174,7 +175,6 @@ class RequestAccess:
                 raise UnsupportedFileTypeError
         email = normalize_email(command.email)
         now = self._clock.now()
-        password_hash = self._hasher.hash(command.password)
         with self._uow_factory() as uow:
             settings = uow.settings.get()
             if settings.signup_mode == SignupMode.INVITE_ONLY:
@@ -182,6 +182,8 @@ class RequestAccess:
             self._limit(uow, command.ip, now)
             if uow.users.get_by_email(email) is not None:
                 raise EmailTakenError
+            # Hashing is slow on purpose, so it waits until the request will really be stored.
+            password_hash = self._hasher.hash(command.password)
             key = self._files.save(command.proof) if command.proof is not None else None
             try:
                 user = uow.users.add(

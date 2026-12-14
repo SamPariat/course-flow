@@ -165,7 +165,12 @@ class FakeInvites:
 
 
 class FakeAccessRequests:
-    """Access requests are not exercised by the unit tests."""
+    """Access requests: only what the sign-up tests need."""
+
+    def __init__(self) -> None:
+        """Start with no recent requests."""
+        self.recent = 0
+        self.added = 0
 
     def add(  # noqa: PLR0913
         self,
@@ -179,6 +184,7 @@ class FakeAccessRequests:
         now: datetime,
     ) -> AccessRequest:
         """Create a request value."""
+        self.added += 1
         return AccessRequest(
             1,
             user_id,
@@ -218,8 +224,8 @@ class FakeAccessRequests:
         return []
 
     def count_since(self, ip: bytes, since: datetime) -> int:  # noqa: ARG002
-        """Nothing stored."""
-        return 0
+        """Return the preset number of recent requests."""
+        return self.recent
 
 
 class FakeSettings:
@@ -365,14 +371,16 @@ class FakeUnitOfWork:
 
 
 class FakeHasher:
-    """Reversible fake hashing that counts verifications."""
+    """Reversible fake hashing that counts calls."""
 
     def __init__(self) -> None:
         """Start with no calls."""
         self.verify_calls = 0
+        self.hash_calls = 0
 
     def hash(self, password: str) -> str:
-        """Fake hash."""
+        """Fake hash, counted."""
+        self.hash_calls += 1
         return f"hashed:{password}"
 
     def verify(self, password: str, password_hash: str) -> bool:
@@ -421,3 +429,25 @@ class FakeTokens:
             if user.isdecimal() and version.isdecimal()
             else None
         )
+
+
+class FakeFiles:
+    """File store in a dict."""
+
+    def __init__(self) -> None:
+        """Start empty."""
+        self.saved: dict[str, bytes] = {}
+
+    def save(self, data: bytes) -> str:
+        """Store bytes under a new key."""
+        key = f"{len(self.saved):036d}"
+        self.saved[key] = data
+        return key
+
+    def read(self, key: str) -> bytes | None:
+        """Return stored bytes."""
+        return self.saved.get(key)
+
+    def delete(self, key: str) -> None:
+        """Remove stored bytes."""
+        self.saved.pop(key, None)
