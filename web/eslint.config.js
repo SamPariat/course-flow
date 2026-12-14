@@ -216,6 +216,7 @@ export default defineConfig(
         document: "readonly",
         window: "readonly",
         setTimeout: "readonly",
+        fetch: "readonly",
       },
     },
   },
