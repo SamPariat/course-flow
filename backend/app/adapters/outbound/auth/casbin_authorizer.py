@@ -7,7 +7,7 @@ from typing import Protocol
 
 import casbin  # pyright: ignore[reportMissingTypeStubs] -- casbin ships no type information
 import casbin_sqlalchemy_adapter  # pyright: ignore[reportMissingTypeStubs] -- no type information either
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from app.adapters.outbound.persistence.tables.accounts import CasbinRule
 from app.domain.accounts.models import Role
@@ -48,8 +48,19 @@ def _build_enforcer(engine: Engine) -> _IEnforcer:
     return casbin.Enforcer(str(MODEL_PATH), adapter)  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType, reportUnknownArgumentType, reportReturnType] -- untyped library
 
 
+_FINGERPRINT = text(
+    "SELECT CONCAT_WS('|', COUNT(*), COALESCE(MAX(id), 0),"
+    " COALESCE(SUM(CRC32(CONCAT_WS('|', ptype, v0, v1, v2))), 0)) FROM casbin_rule"
+)
+
+
 class CasbinAuthorizer:
-    """Implements ``IAuthorizer``; one enforcer per process, reloaded after role changes."""
+    """Implements ``IAuthorizer``.
+
+    One enforcer per process. Other processes (the admin command, a worker, a second app
+    replica) can change roles, so a cheap fingerprint of ``casbin_rule`` is compared before
+    each check and the policy is reloaded when it differs.
+    """
 
     def __init__(self, engine: Engine) -> None:
         """Load the policies.
@@ -57,8 +68,26 @@ class CasbinAuthorizer:
         Args:
             engine: Engine for the database that holds ``casbin_rule``.
         """
+        self._engine = engine
         self._enforcer = _build_enforcer(engine)
         self._lock = threading.RLock()
+        self._seen = self._fingerprint()
+
+    def _fingerprint(self) -> str:
+        """Summarise the stored rules.
+
+        Returns:
+            Values that change whenever a rule is added, removed or edited.
+        """
+        with self._engine.connect() as connection:
+            return str(connection.execute(_FINGERPRINT).scalar_one())  # pyright: ignore[reportAny] -- SQLAlchemy scalar is Any
+
+    def _refresh(self) -> None:
+        """Reload the policy when another process has changed it. Call with the lock held."""
+        current = self._fingerprint()
+        if current != self._seen:
+            self._enforcer.load_policy()
+            self._seen = current
 
     def is_allowed(self, user_id: int, obj: str, act: str) -> bool:
         """Check a permission.
@@ -72,6 +101,7 @@ class CasbinAuthorizer:
             True when the user's role allows it.
         """
         with self._lock:
+            self._refresh()
             return self._enforcer.enforce(_subject(user_id), obj, act)
 
     def role_of(self, user_id: int) -> Role | None:
@@ -84,6 +114,7 @@ class CasbinAuthorizer:
             The role, or None.
         """
         with self._lock:
+            self._refresh()
             roles = self._enforcer.get_roles_for_user(_subject(user_id))
         for role in Role:
             if role.value in roles:
@@ -100,6 +131,7 @@ class CasbinAuthorizer:
             Sorted permissions.
         """
         with self._lock:
+            self._refresh()
             rules = self._enforcer.get_implicit_permissions_for_user(_subject(user_id))
         return sorted({f"{rule[1]}:{rule[2]}" for rule in rules})
 
@@ -107,6 +139,7 @@ class CasbinAuthorizer:
         """Reload policies and role assignments from the database."""
         with self._lock:
             self._enforcer.load_policy()
+            self._seen = self._fingerprint()
 
 
 def _subject(user_id: int) -> str:
