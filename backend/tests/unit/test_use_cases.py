@@ -134,7 +134,7 @@ def test_status_is_revealed_only_after_the_right_password(
 
 
 def test_sixth_failure_in_fifteen_minutes_is_throttled_then_recovers(world: World) -> None:
-    """Five failures per email per window; the window then slides."""
+    """Five failures per email and address per window; the window then slides."""
     world.user("a@example.org")
     sign_in = world.sign_in()
     for _ in range(5):
@@ -145,6 +145,32 @@ def test_sixth_failure_in_fifteen_minutes_is_throttled_then_recovers(world: Worl
     assert caught.value.retry_after_seconds == 900
     world.clock.advance(timedelta(minutes=16))
     assert sign_in.execute("a@example.org", "correct horse", IP).user.email == "a@example.org"
+
+
+def test_strangers_cannot_lock_the_owner_out_from_another_address(world: World) -> None:
+    """Failures from one address do not block the same email from another address."""
+    world.user("a@example.org")
+    sign_in = world.sign_in()
+    attacker = bytes([10, 9, 9, 9])
+    for _ in range(5):
+        with pytest.raises(InvalidCredentialsError):
+            sign_in.execute("a@example.org", "wrong password", attacker)
+    with pytest.raises(LoginRateLimitedError):
+        sign_in.execute("a@example.org", "correct horse", attacker)
+    assert sign_in.execute("a@example.org", "correct horse", IP).user.email == "a@example.org"
+
+
+def test_email_ceiling_across_many_addresses_still_triggers(world: World) -> None:
+    """Fifty failures from different addresses are a brute force, whatever address comes next."""
+    world.user("a@example.org")
+    sign_in = world.sign_in()
+    for n in range(25):
+        address = bytes([10, 1, 0, n])
+        for _ in range(2):  # 25 addresses x 2 failures = 50, each far below its own limit
+            with pytest.raises(InvalidCredentialsError):
+                sign_in.execute("a@example.org", "wrong password", address)
+    with pytest.raises(LoginRateLimitedError):
+        sign_in.execute("a@example.org", "correct horse", IP)
 
 
 def test_twenty_failures_from_one_address_are_throttled(world: World) -> None:

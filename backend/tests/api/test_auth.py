@@ -93,7 +93,7 @@ def test_status_codes_appear_only_after_the_correct_password(
 
 
 def test_sign_in_is_throttled_per_email_with_retry_after(world: ApiWorld) -> None:
-    """Five failures lock the email for the window, even for the right password."""
+    """Five failures from one address lock that address for the email, right password or not."""
     world.make_user("ann@example.org")
     with world.client() as client:
         for _ in range(5):
@@ -261,3 +261,22 @@ def test_accent_variant_emails_are_separate_accounts(world: ApiWorld) -> None:
     assert as_object(plain)["email"] == "asha@example.org"
     assert as_object(decomposed)["email"] == "\u00e4sha@example.org"
     assert world.sql("SELECT COUNT(*) FROM users") == [(2,)]
+
+
+def test_another_address_cannot_lock_the_owner_out(world: ApiWorld) -> None:
+    """Failures from one address do not stop the owner signing in from elsewhere."""
+    world.make_user("ann@example.org")
+    attacker_ip = {"X-Forwarded-For": "198.51.100.9"}
+    owner_ip = {"X-Forwarded-For": "203.0.113.7"}
+    with world.client() as client:
+        for _ in range(5):
+            client.post(
+                f"{API}/auth/sign-in",
+                json={"email": "ann@example.org", "password": "not the password"},
+                headers=attacker_ip,
+            )
+        credentials = {"email": "ann@example.org", "password": PASSWORD}
+        blocked = client.post(f"{API}/auth/sign-in", json=credentials, headers=attacker_ip)
+        owner = client.post(f"{API}/auth/sign-in", json=credentials, headers=owner_ip)
+    assert blocked.status_code == HTTPStatus.TOO_MANY_REQUESTS
+    assert owner.status_code == HTTPStatus.OK
