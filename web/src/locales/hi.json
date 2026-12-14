@@ -127,6 +127,97 @@
     "shortEn": "EN",
     "shortHi": "हिं"
   },
+  "format": {
+    "hours": "{{value}} घं"
+  },
+  "dashboard": {
+    "loading": "आपका डैशबोर्ड लोड हो रहा है…",
+    "loadError": {
+      "title": "डैशबोर्ड लोड नहीं हो सका",
+      "description": "कुछ भी खोया नहीं है। थोड़ी देर में फिर कोशिश करें।"
+    },
+    "greeting": {
+      "morning": "सुप्रभात।",
+      "afternoon": "नमस्कार।",
+      "evening": "शुभ संध्या।",
+      "late": "देर रात तक जाग रहे हैं।"
+    },
+    "introNoPlan": "अभी कोई पढ़ाई की योजना नहीं चल रही। अपना काम तय करने के लिए योजना बनाएँ, या आज के लिए कोई कार्य जोड़ें।",
+    "introPlan": "आपकी योजना चल रही है। आज के लिए यह तय है।",
+    "newPlan": "नई योजना",
+    "start": {
+      "title": "शुरू करें",
+      "newPlan": "नई पढ़ाई की योजना",
+      "newTask": "नया कार्य",
+      "logTime": "पढ़ाई का समय दर्ज करें",
+      "search": "खोजें या कमांड चलाएँ"
+    },
+    "workspaces": {
+      "title": "कार्यक्षेत्र",
+      "subjects_one": "{{formatted}} विषय",
+      "subjects_other": "{{formatted}} विषय",
+      "resources_one": "{{formatted}} सामग्री",
+      "resources_other": "{{formatted}} सामग्री",
+      "lectures": "{{total}} में से {{watched}} लेक्चर देखे",
+      "questions_one": "{{formatted}} प्रश्न",
+      "questions_other": "{{formatted}} प्रश्न"
+    },
+    "continue": {
+      "title": "जारी रखें",
+      "empty": "आप जो पढ़ेंगे वह यहाँ दिखेगा, ताकि आप वहीं से आगे बढ़ सकें जहाँ छोड़ा था।",
+      "resume": "फिर शुरू करें: {{title}}"
+    },
+    "today": {
+      "title": "आज",
+      "listLabel": "आज के सत्र",
+      "emptyTitle": "कोई चालू योजना नहीं",
+      "emptyDescription": "जब तक आप योजना नहीं बनाते या कार्य नहीं जोड़ते, कुछ तय नहीं होता।",
+      "createPlan": "अपनी पहली योजना बनाएँ",
+      "nothingToday": "आज के लिए कुछ तय नहीं है।",
+      "done": "हो गया",
+      "todo": "करना है"
+    },
+    "garden": {
+      "title": "आपका बगीचा",
+      "description": "हर विषय तब बढ़ता है जब उसका काम पूरा होता है।",
+      "chartLabel": "आपका बगीचा: हर विषय का एक बिंदु, जो उसका काम पूरा होने के हिस्से के साथ ऊपर उठता है।",
+      "noWorkload": "कोई काम नहीं",
+      "percentDone": "{{percent}} पूरा",
+      "tableCaption": "हर विषय का कितना काम पूरा हुआ",
+      "colSubject": "विषय",
+      "colCompleted": "पूरा"
+    },
+    "week": {
+      "title": "इस हफ़्ते",
+      "summary": "{{planned}} में से {{studied}}",
+      "planned": "तय काम",
+      "studied": "पढ़ा",
+      "chartLabel": "इस हफ़्ते के हर दिन का तय और पढ़ा हुआ समय।",
+      "tableCaption": "इस हफ़्ते के हर दिन के तय और पढ़े हुए घंटे",
+      "colDay": "दिन"
+    },
+    "comingUp": {
+      "title": "आगे आने वाला",
+      "empty": "आगे कोई अंतिम तिथि या छुट्टी नहीं है।",
+      "deadline": "अंतिम तिथि",
+      "break": "छुट्टी"
+    },
+    "totals": {
+      "label": "कुल",
+      "completed": "पूरा हुआ काम",
+      "completedNote": "{{total}} का {{percent}}",
+      "completedNone": "अभी कोई काम नहीं",
+      "remaining": "बचा हुआ काम",
+      "remainingNote_one": "{{count}} विषय में",
+      "remainingNote_other": "{{count}} विषयों में",
+      "studied": "इस हफ़्ते पढ़ा",
+      "studiedPlanned": "{{planned}} तय में से",
+      "studiedNothing": "इस हफ़्ते कुछ तय नहीं",
+      "needed": "हर पढ़ाई के दिन के लिए ज़रूरी",
+      "neededNote": "बचा काम समय पर पूरा करने के लिए",
+      "neededNone": "कोई योजना नहीं चल रही"
+    }
+  },
   "errors": {
     "notFoundTitle": "यह पेज मौजूद नहीं है",
     "notFoundDescription": "पता जाँच लें, या डैशबोर्ड पर लौट जाएँ।",

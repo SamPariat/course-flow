@@ -127,6 +127,97 @@
     "shortEn": "EN",
     "shortHi": "हिं"
   },
+  "format": {
+    "hours": "{{value}} h"
+  },
+  "dashboard": {
+    "loading": "Loading your dashboard…",
+    "loadError": {
+      "title": "The dashboard could not be loaded",
+      "description": "Nothing was lost. Try again in a moment."
+    },
+    "greeting": {
+      "morning": "Good morning.",
+      "afternoon": "Good afternoon.",
+      "evening": "Good evening.",
+      "late": "Up late."
+    },
+    "introNoPlan": "No study plan is running. Create one to schedule your workload, or add a task for today.",
+    "introPlan": "Your plan is running. Here is what is scheduled for today.",
+    "newPlan": "New plan",
+    "start": {
+      "title": "Start",
+      "newPlan": "New study plan",
+      "newTask": "New task",
+      "logTime": "Log study time",
+      "search": "Search or run a command"
+    },
+    "workspaces": {
+      "title": "Workspaces",
+      "subjects_one": "{{formatted}} subject",
+      "subjects_other": "{{formatted}} subjects",
+      "resources_one": "{{formatted}} resource",
+      "resources_other": "{{formatted}} resources",
+      "lectures": "{{watched}} of {{total}} lectures watched",
+      "questions_one": "{{formatted}} question",
+      "questions_other": "{{formatted}} questions"
+    },
+    "continue": {
+      "title": "Continue",
+      "empty": "What you study shows up here, so you can pick up where you left off.",
+      "resume": "Resume: {{title}}"
+    },
+    "today": {
+      "title": "Today",
+      "listLabel": "Today's sessions",
+      "emptyTitle": "No active study plan",
+      "emptyDescription": "Nothing is scheduled until you create a plan or add a task.",
+      "createPlan": "Create your first study plan",
+      "nothingToday": "Nothing is scheduled for today.",
+      "done": "Done",
+      "todo": "To do"
+    },
+    "garden": {
+      "title": "Your garden",
+      "description": "Each subject grows as its workload is finished.",
+      "chartLabel": "Your garden: one dot per subject, rising with the share of its workload that is finished.",
+      "noWorkload": "no workload",
+      "percentDone": "{{percent}} done",
+      "tableCaption": "Share of each subject's workload that is finished",
+      "colSubject": "Subject",
+      "colCompleted": "Completed"
+    },
+    "week": {
+      "title": "This week",
+      "summary": "{{studied}} of {{planned}}",
+      "planned": "Planned workload",
+      "studied": "Studied",
+      "chartLabel": "Planned and studied time for each day of this week.",
+      "tableCaption": "Planned and studied hours for each day of this week",
+      "colDay": "Day"
+    },
+    "comingUp": {
+      "title": "Coming up",
+      "empty": "No deadlines or breaks ahead.",
+      "deadline": "Deadline",
+      "break": "Break"
+    },
+    "totals": {
+      "label": "Totals",
+      "completed": "Workload completed",
+      "completedNote": "{{percent}} of {{total}}",
+      "completedNone": "No workload yet",
+      "remaining": "Workload remaining",
+      "remainingNote_one": "Across {{count}} subject",
+      "remainingNote_other": "Across {{count}} subjects",
+      "studied": "Studied this week",
+      "studiedPlanned": "of {{planned}} planned",
+      "studiedNothing": "Nothing planned this week",
+      "needed": "Needed per study day",
+      "neededNote": "To finish what is left in time",
+      "neededNone": "No plan running"
+    }
+  },
   "errors": {
     "notFoundTitle": "That page does not exist",
     "notFoundDescription": "Check the address, or go back to the dashboard.",

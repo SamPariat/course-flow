@@ -23,7 +23,7 @@ export function PlaceholderScreen(props: IPlaceholderScreenProps): JSX.Element {
   const { t } = useTranslation();
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 pt-2 md:mx-0">
-      <h1 className="font-serif text-2xl text-ink md:text-3xl">{t(titleKey)}</h1>
+      <h1 className="font-serif text-xl text-ink md:text-2xl">{t(titleKey)}</h1>
       <EmptyState title={t("screens.notBuilt")} description={t(descriptionKey)} />
     </div>
   );
