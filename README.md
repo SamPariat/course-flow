@@ -61,7 +61,15 @@ It uses `ADMIN_EMAIL` from `.env` and asks for the password twice (nothing is ec
 | `make fix` | format and apply safe lint fixes |
 | `make migrate` | apply database migrations by hand |
 | `make logs` | follow the API's JSON logs |
+| `make lock` | re-resolve `backend/uv.lock` with the pinned uv |
+| `make check-users` | fail if any running service, or the tools container, runs as root |
 | `make down` | stop everything (the database volume is kept) |
+
+### No container runs as root
+
+- The API (`make up`) runs as the unprivileged user `sg` (uid 10001, no login shell) with no Linux capabilities, `no-new-privileges`, a read-only filesystem, and writable space only in `/tmp` and the uploads volume.
+- The database runs as the `mysql` user (uid 999) with no capabilities.
+- The development containers (`make dev`, `make check`, `make test`, `make fix`, `make lock`) run as **your** user, so files they write into `backend/` are yours. `make` reads your uid and gid with `id`, which works on macOS and Linux. If you call `docker compose` yourself on Linux, set `SG_UID=$(id -u) SG_GID=$(id -g)` first; without them the containers use 10001 and cannot write to your checkout.
 
 ## Frontend
 
