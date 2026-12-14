@@ -437,3 +437,32 @@ def test_names_and_passwords_are_checked_on_sign_up_and_request_access(
     assert error_fields(signup) == expected
     assert error_fields(request) == expected
     assert fine.status_code == HTTPStatus.ACCEPTED
+
+
+def test_request_access_refuses_unknown_and_repeated_form_fields(
+    world: ApiWorld, admin: TestClient
+) -> None:
+    """Like the JSON routes: unknown fields are 422 extra_forbidden and nothing is created."""
+    open_requests(admin)
+    with world.client() as client:
+        unknown = client.post(f"{API}/auth/request-access", data={**FORM, "role": "admin"})
+        repeated = client.post(
+            f"{API}/auth/request-access",
+            content=(
+                b'--b\r\nContent-Disposition: form-data; name="email"\r\n\r\na@example.org\r\n'
+                b'--b\r\nContent-Disposition: form-data; name="email"\r\n\r\nb@example.org\r\n'
+                b"--b--\r\n"
+            ),
+            headers={"Content-Type": "multipart/form-data; boundary=b"},
+        )
+        bot = client.post(
+            f"{API}/auth/request-access", data={**FORM, "role": "admin", "website": "x"}
+        )
+        text_proof = client.post(f"{API}/auth/request-access", data={**FORM, "proof": "not a file"})
+    assert unknown.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    assert error_fields(unknown) == [("role", "extra_forbidden")]
+    assert repeated.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    assert ("email", "multiple_values") in error_fields(repeated)
+    assert bot.status_code == HTTPStatus.ACCEPTED  # the honeypot still wins
+    assert error_fields(text_proof) == [("proof", "file_expected")]
+    assert world.sql("SELECT COUNT(*) FROM users WHERE email = 'new@example.org'") == [(0,)]
