@@ -5,6 +5,7 @@ from fastapi import APIRouter, FastAPI
 
 from app.adapters.inbound.http.admin_controller import AdminController
 from app.adapters.inbound.http.auth_controller import AuthController
+from app.adapters.inbound.http.body_limit import BodyLimitMiddleware
 from app.adapters.inbound.http.errors import register_error_handlers
 from app.adapters.inbound.http.health_controller import HealthController
 from app.adapters.inbound.http.middleware import OriginCheckMiddleware, RequestContextMiddleware
@@ -32,9 +33,17 @@ def create_app(container: Container | None = None) -> FastAPI:
     configure_logging(settings.log_level, dev=settings.app_env == "dev")
     app = FastAPI(title="Semester Garden API", docs_url=None, redoc_url=None)
     register_error_handlers(app)
-    # Added first so it sits inside the request-context middleware and its rejections get an id.
+    # Middleware added first sits innermost: origin check, then body limit, then request context,
+    # so every rejection still carries a request id.
     app.add_middleware(
         OriginCheckMiddleware, allowed_origin=settings.allowed_origin, cookie_name=COOKIE_NAME
+    )
+    app.add_middleware(
+        BodyLimitMiddleware,
+        default_limit=settings.max_body_bytes,
+        route_limits={
+            ("POST", f"{API_PREFIX}/auth/request-access"): settings.max_upload_body_bytes
+        },
     )
     app.add_middleware(RequestContextMiddleware)
 

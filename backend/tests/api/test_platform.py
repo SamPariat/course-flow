@@ -79,3 +79,86 @@ def test_cross_site_fetch_metadata_is_rejected(bare_client: TestClient) -> None:
     """Browsers that omit Origin still announce Sec-Fetch-Site."""
     response = bare_client.post("/api/v1/nope", headers={"Sec-Fetch-Site": "cross-site"})
     assert response.status_code == HTTPStatus.FORBIDDEN
+
+
+MIB = 1024 * 1024
+SIGN_IN = "/api/v1/auth/sign-in"
+JSON_HEADERS = {"Content-Type": "application/json"}
+
+
+def _json_body(size: int) -> bytes:
+    """Build a JSON sign-in body of exactly ``size`` bytes."""
+    prefix = b'{"email":"a@example.org","password":"'
+    suffix = b'"}'
+    return prefix + b"x" * (size - len(prefix) - len(suffix)) + suffix
+
+
+def test_body_over_the_limit_with_content_length_is_413(client: TestClient) -> None:
+    """A declared length over 1 MiB is refused with the shared error shape."""
+    response = client.post(SIGN_IN, content=_json_body(MIB + 1), headers=JSON_HEADERS)
+    body = as_object(response)
+    assert response.status_code == HTTPStatus.CONTENT_TOO_LARGE
+    assert body["error"] == {
+        "code": "payload_too_large",
+        "params": {"max_bytes": MIB},
+        "fields": [],
+    }
+    assert body["request_id"] == response.headers["x-request-id"]
+    assert response.headers["cache-control"] == "no-store"
+
+
+def test_streamed_body_without_content_length_is_stopped_at_the_limit(client: TestClient) -> None:
+    """A chunked body is counted as it arrives and refused once past the limit."""
+    data = _json_body(MIB + 1)
+    chunks = (data[i : i + 65536] for i in range(0, len(data), 65536))
+    response = client.post(SIGN_IN, content=chunks, headers=JSON_HEADERS)
+    assert "content-length" not in response.request.headers
+    assert response.status_code == HTTPStatus.CONTENT_TOO_LARGE
+    assert as_object(response)["error"] == {
+        "code": "payload_too_large",
+        "params": {"max_bytes": MIB},
+        "fields": [],
+    }
+
+
+def test_body_exactly_at_the_limit_passes_the_middleware(client: TestClient) -> None:
+    """At 1 MiB the request reaches validation (422), not the limit; streamed too."""
+    data = _json_body(MIB)
+    sized = client.post(SIGN_IN, content=data, headers=JSON_HEADERS)
+    chunks = (data[i : i + 65536] for i in range(0, len(data), 65536))
+    streamed = client.post(SIGN_IN, content=chunks, headers=JSON_HEADERS)
+    assert sized.status_code == streamed.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+
+
+def test_upload_route_has_its_own_larger_limit(world: ApiWorld, admin: TestClient) -> None:
+    """A 5 MB screenshot is accepted; the route refuses bodies past 6 MiB."""
+    admin.put(
+        "/api/v1/admin/settings/payment",
+        json={
+            "upi_id": "shop@okbank",
+            "payee_name": "Fern Co",
+            "amount_inr": None,
+            "payment_note": None,
+            "signup_mode": "both",
+        },
+    )
+    png = b"\x89PNG\r\n\x1a\n"
+    form = {"email": "new@example.org", "display_name": "New", "password": "correct horse battery"}
+    with world.client() as client:
+        ok = client.post(
+            "/api/v1/auth/request-access",
+            data=form,
+            files={"proof": ("s.png", png + bytes(5 * MIB - len(png)), "image/png")},
+        )
+        too_big = client.post(
+            "/api/v1/auth/request-access",
+            data={**form, "email": "other@example.org"},
+            files={"proof": ("s.png", png + bytes(7 * MIB), "image/png")},
+        )
+    assert ok.status_code == HTTPStatus.ACCEPTED
+    assert too_big.status_code == HTTPStatus.CONTENT_TOO_LARGE
+    assert as_object(too_big)["error"] == {
+        "code": "payload_too_large",
+        "params": {"max_bytes": 6 * MIB},
+        "fields": [],
+    }
