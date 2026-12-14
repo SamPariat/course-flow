@@ -59,8 +59,8 @@ class UserPreferences(SgTable, table=True):
         decimal_places=1,
         sa_column_kwargs={"server_default": "3.0"},
     )
-    study_days: str = Field(
-        default="mon,tue,wed,thu,fri",
+    study_days: set[str] = Field(
+        default_factory=lambda: {"mon", "tue", "wed", "thu", "fri"},
         sa_type=STUDY_DAYS,
         sa_column_kwargs={"server_default": "mon,tue,wed,thu,fri"},
     )
@@ -140,7 +140,7 @@ class Plan(SgTable, table=True):
     start_date: date
     end_date: date
     hours_per_day: Decimal = Field(max_digits=3, decimal_places=1)
-    study_days: str = Field(sa_type=STUDY_DAYS)
+    study_days: set[str] = Field(sa_type=STUDY_DAYS)
     status: str = Field(
         default="draft", sa_type=PLAN_STATUS, sa_column_kwargs={"server_default": "draft"}
     )
