@@ -283,6 +283,12 @@ class FakeAttempts:
         """Count failures for an email."""
         return sum(1 for e, _, ok, at in self.rows if e == email and not ok and at >= since)
 
+    def failures_for_email_and_ip(self, email: str, ip: bytes, since: datetime) -> int:
+        """Count failures for an email from one address."""
+        return sum(
+            1 for e, i, ok, at in self.rows if e == email and i == ip and not ok and at >= since
+        )
+
     def failures_for_ip(self, ip: bytes, since: datetime) -> int:
         """Count failures for an address."""
         return sum(1 for _, i, ok, at in self.rows if i == ip and not ok and at >= since)

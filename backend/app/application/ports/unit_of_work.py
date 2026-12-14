@@ -436,6 +436,19 @@ class ILoginAttemptRepository(Protocol):
         """
         ...
 
+    def failures_for_email_and_ip(self, email: str, ip: bytes, since: datetime) -> int:
+        """Count failures for one email from one address.
+
+        Args:
+            email: Normalised email.
+            ip: Packed client address.
+            since: Start of the window.
+
+        Returns:
+            The count.
+        """
+        ...
+
     def failures_for_ip(self, ip: bytes, since: datetime) -> int:
         """Count failures from an address.
 

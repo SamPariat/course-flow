@@ -55,6 +55,7 @@ class ApiWorld:
             app_env="dev",
             upload_dir=uploads,
             log_level="WARNING",
+            trusted_proxy=True,
         )
         self.engine = build_engine(url)
         self.container = Container(self.settings, self.engine, self.clock)

@@ -4,7 +4,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import func
+from sqlalchemy import and_, func
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, delete, select
 
@@ -372,6 +372,21 @@ class SqlLoginAttemptRepository:
             The count.
         """
         return self._count(col(acc.LoginAttempt.email) == email, since)
+
+    def failures_for_email_and_ip(self, email: str, ip: bytes, since: datetime) -> int:
+        """Count failures for one email from one address.
+
+        Args:
+            email: Normalised email.
+            ip: Packed client address.
+            since: Start of the window.
+
+        Returns:
+            The count.
+        """
+        return self._count(
+            and_(col(acc.LoginAttempt.email) == email, col(acc.LoginAttempt.ip) == ip), since
+        )
 
     def failures_for_ip(self, ip: bytes, since: datetime) -> int:
         """Count failures from an address.
