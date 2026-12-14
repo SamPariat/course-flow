@@ -1,10 +1,10 @@
 # Copyright Semester Garden contributors
 """Sign-up info, access requests, sign-in/out, the current user and password change."""
 
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import FormData, UploadFile
 
 from app.adapters.inbound.http.errors import validation_error
 from app.adapters.inbound.http.schemas.auth import (
@@ -28,6 +28,18 @@ from app.application.accounts.sign_up import (
 )
 from app.application.accounts.signup_info import GetSignupInfo
 from app.domain.accounts.rules import MAX_PROOF_BYTES
+from app.domain.errors import ErrorField, ValidationFailedError
+
+_TEXT_FIELDS = (
+    "email",
+    "display_name",
+    "password",
+    "upi_reference",
+    "message",
+    "website",
+)
+_FORM_FIELDS = (*_TEXT_FIELDS, "proof")
+_MAX_FORM_FIELDS = 12
 
 
 class AuthController:
@@ -108,64 +120,71 @@ class AuthController:
         """
         return SignupInfo.from_view(self._signup_info.execute())
 
-    def request_access(  # noqa: PLR0913 -- one parameter per form field
-        self,
-        request: Request,
-        *,
-        email: Annotated[str, Form()],
-        display_name: Annotated[str, Form()],
-        password: Annotated[str, Form()],
-        upi_reference: Annotated[str | None, Form()] = None,
-        message: Annotated[str | None, Form()] = None,
-        website: Annotated[str, Form()] = "",
-        proof: Annotated[UploadFile | None, File()] = None,
-    ) -> AccessRequestAccepted:
+    async def request_access(self, request: Request) -> AccessRequestAccepted:
         """Send a pay-to-join request (multipart form).
 
+        The form is read by hand so that unknown fields are refused with 422, like the JSON
+        routes do. Fields: ``email``, ``display_name``, ``password``, ``upi_reference``,
+        ``message``, the honeypot ``website`` and the optional ``proof`` image.
+
         Args:
-            request: The request (for the client address).
-            email: Email.
-            display_name: Name.
-            password: Password.
-            upi_reference: UTR typed by the user.
-            message: Optional message.
-            website: Honeypot; must stay empty.
-            proof: Optional payment screenshot.
+            request: The request.
 
         Returns:
             ``{"status": "pending"}``.
 
         Raises:
-            ValidationFailedError: If a field is invalid.
+            ValidationFailedError: If a field is invalid, unknown or repeated.
         """
-        if website:
+        # The context manager closes the temporary file that holds the upload.
+        async with request.form(max_files=2, max_fields=_MAX_FORM_FIELDS) as form:
+            return await self._request_access_from(request, form)
+
+    async def _request_access_from(self, request: Request, form: FormData) -> AccessRequestAccepted:
+        """Validate the parsed form and run the use case.
+
+        Args:
+            request: The request (for the client address).
+            form: The parsed multipart form.
+
+        Returns:
+            ``{"status": "pending"}``.
+
+        Raises:
+            ValidationFailedError: If a field is invalid, unknown or repeated.
+        """
+        if form.get("website"):
             return AccessRequestAccepted()  # a bot filled the hidden field; pretend success
+        problems = [
+            ErrorField(name, "extra_forbidden") for name in form if name not in _FORM_FIELDS
+        ] + [
+            ErrorField(name, "multiple_values")
+            for name in _FORM_FIELDS
+            if len(form.getlist(name)) > 1
+        ]
+        if problems:
+            raise ValidationFailedError(fields=tuple(problems))
         try:
-            form = AccessRequestCreate.model_validate(
-                {
-                    "email": email,
-                    "display_name": display_name,
-                    "password": password,
-                    "upi_reference": upi_reference,
-                    "message": message,
-                    "website": website,
-                }
+            parsed = AccessRequestCreate.model_validate(
+                {name: form[name] for name in _TEXT_FIELDS if name in form}
             )
         except ValidationError as error:
             raise validation_error(error) from error
-        content = proof.file.read(MAX_PROOF_BYTES + 1) if proof is not None else b""
-        self._request_access.execute(
-            RequestAccessCommand(
-                email=form.email,
-                display_name=form.display_name,
-                password=form.password,
-                upi_reference=form.upi_reference,
-                message=form.message,
-                website=form.website,
-                proof=content or None,
-                ip=client_ip(request, trusted_proxy=self._trusted_proxy),
-            )
+        proof = form.get("proof")
+        if proof is not None and not isinstance(proof, UploadFile):
+            raise ValidationFailedError(fields=(ErrorField("proof", "file_expected"),))
+        content = await proof.read(MAX_PROOF_BYTES + 1) if proof is not None else b""
+        command = RequestAccessCommand(
+            email=parsed.email,
+            display_name=parsed.display_name,
+            password=parsed.password,
+            upi_reference=parsed.upi_reference,
+            message=parsed.message,
+            website=parsed.website,
+            proof=content or None,
+            ip=client_ip(request, trusted_proxy=self._trusted_proxy),
         )
+        await run_in_threadpool(self._request_access.execute, command)
         return AccessRequestAccepted()
 
     def sign_up(self, body: SignUpRequest, request: Request, response: Response) -> UserMe:
