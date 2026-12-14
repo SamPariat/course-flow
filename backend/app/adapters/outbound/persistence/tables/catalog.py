@@ -20,6 +20,7 @@ from app.adapters.outbound.persistence.tables.base import (
     SgTable,
     between,
     ck,
+    exact_string,
     nonblank,
 )
 
@@ -172,7 +173,7 @@ class Playlist(SgTable, table=True):
     subject_id: int = Field(sa_type=UBIGINT, foreign_key="subjects.id", ondelete="CASCADE")
     title: str = Field(max_length=255)
     source: str = Field(sa_type=PLAYLIST_SOURCE)
-    source_playlist_id: str = Field(max_length=64)
+    source_playlist_id: str = Field(sa_type=exact_string(64))
     url: str = Field(max_length=500)
     imported_at: datetime | None = Field(default=None, sa_type=DT6)
     archived_at: datetime | None = Field(default=None, sa_type=DT6)
@@ -195,7 +196,7 @@ class Lecture(SgTable, table=True):
     id: int | None = Field(default=None, sa_type=UBIGINT, primary_key=True)
     public_id: str = Field(sa_type=CHAR(36), sa_column_kwargs=NEW_UUID)
     playlist_id: int = Field(sa_type=UBIGINT, foreign_key="playlists.id", ondelete="CASCADE")
-    source_video_id: str = Field(max_length=16)
+    source_video_id: str = Field(sa_type=exact_string(16))
     title: str = Field(max_length=255)
     position: int = Field(sa_type=USMALLINT)
     duration_seconds: int | None = Field(default=None, sa_type=UINT)

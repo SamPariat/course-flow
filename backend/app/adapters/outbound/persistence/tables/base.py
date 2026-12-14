@@ -3,7 +3,7 @@
 
 from typing import ClassVar
 
-from sqlalchemy import CheckConstraint, Enum, text
+from sqlalchemy import CheckConstraint, Enum, String, text
 from sqlalchemy.dialects.mysql import BIGINT, DATETIME, INTEGER, SMALLINT, TINYINT
 from sqlalchemy.orm import declared_attr
 from sqlmodel import SQLModel
@@ -21,6 +21,23 @@ UINT = INTEGER(unsigned=True)
 USMALLINT = SMALLINT(unsigned=True)
 UTINYINT = TINYINT(unsigned=True)
 DT6 = DATETIME(fsp=6)
+EXACT_COLLATION = "utf8mb4_bin"
+
+
+def exact_string(length: int) -> String:
+    """A VARCHAR that compares byte for byte (no case or accent folding).
+
+    The server default ``utf8mb4_0900_ai_ci`` treats ``asha`` and ``\u00e4sha`` as equal, which is
+    wrong for emails and for case-sensitive identifiers such as YouTube IDs.
+
+    Args:
+        length: Maximum characters.
+
+    Returns:
+        The column type.
+    """
+    return String(length, collation=EXACT_COLLATION)
+
 
 NOW = {"server_default": text("CURRENT_TIMESTAMP(6)")}
 NOW_ON_UPDATE = {

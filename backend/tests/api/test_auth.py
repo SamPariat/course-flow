@@ -245,3 +245,19 @@ def test_role_changed_by_another_process_is_seen_without_a_restart(world: ApiWor
             {"subject": f"user:{user_id}"},
         )
     assert as_object(client.get(f"{API}/auth/me"))["role"] == "editor"
+
+
+def test_accent_variant_emails_are_separate_accounts(world: ApiWorld) -> None:
+    """Sign-in never crosses accounts; NFC and NFD input reach the same one."""
+    world.make_user("asha@example.org", password="plain account pw")
+    world.make_user("\u00e4sha@example.org", password="accent account pw")
+    with world.client() as client:
+        plain = sign_in(client, "asha@example.org", "plain account pw")
+        crossed = sign_in(client, "asha@example.org", "accent account pw")
+        composed = sign_in(client, "\u00e4sha@example.org", "accent account pw")
+        decomposed = sign_in(client, "a\u0308sha@Example.org", "accent account pw")
+    assert plain.status_code == composed.status_code == decomposed.status_code == HTTPStatus.OK
+    assert crossed.status_code == HTTPStatus.UNAUTHORIZED
+    assert as_object(plain)["email"] == "asha@example.org"
+    assert as_object(decomposed)["email"] == "\u00e4sha@example.org"
+    assert world.sql("SELECT COUNT(*) FROM users") == [(2,)]
