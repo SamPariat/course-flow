@@ -10,6 +10,7 @@ from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 TOKEN_TTL_DAYS = 3
+MIB = 1024 * 1024
 MIN_SECRET_LENGTH = 32
 _PLACEHOLDER_MARKERS = ("change", "placeholder", "replace", "example", "your", "secret", "todo")
 
@@ -45,6 +46,9 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "prod"] = "prod"
     upload_dir: Path = Path("/var/lib/sg/uploads")
     admin_email: str = ""
+    # Largest request body. Uploads get their own, larger limit: the 5 MB screenshot plus fields.
+    max_body_bytes: int = MIB
+    max_upload_body_bytes: int = 6 * MIB
 
     @field_validator("jwt_secret")
     @classmethod
