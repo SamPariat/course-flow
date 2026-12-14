@@ -162,6 +162,15 @@ def test_email_normalisation_unifies_composed_and_decomposed_but_keeps_accents()
         ("Asha\u2028Rao", False),  # line separator
         ("\ue000", False),  # private use
         ("\u0301", False),  # a combining mark alone is nothing visible
+        ("\u0915\u094d\u200d\u0937", True),  # Hindi conjunct with a joiner (ZWJ)
+        ("\u0915\u094d\u200c\u0937", True),  # with a non-joiner (ZWNJ)
+        ("Asha\u200dRao", True),
+        ("\u200d", False),  # only a joiner: nothing visible
+        ("\u200c\u200d", False),
+        ("\u200b", False),  # zero-width space stays refused
+        ("As\u2066ha", False),  # left-to-right isolate
+        ("As\u2069ha", False),  # pop directional isolate
+        ("As\ufeffha", False),  # byte-order mark
         ("x" * 81, False),
         ("x" * 80, True),
     ],

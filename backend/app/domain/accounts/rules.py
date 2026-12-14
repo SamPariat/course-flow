@@ -35,6 +35,9 @@ def normalize_email(email: str) -> str:
 # Control, format (zero-width, bidi overrides), private-use and surrogate characters, and line or
 # paragraph separators, would let a name hide itself or reorder the text around it.
 _HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Co", "Zl", "Zp"})
+# Zero-width non-joiner and joiner shape conjuncts in Hindi and other Indic scripts, so they are
+# allowed (they do not count as visible). Every other format character stays refused.
+_ALLOWED_JOINERS = frozenset({"\u200c", "\u200d"})
 _VISIBLE_CATEGORY_PREFIXES = ("L", "N", "P", "S")
 MAX_DISPLAY_NAME_LENGTH = 80
 
@@ -46,13 +49,14 @@ def is_valid_display_name(value: str) -> bool:
         value: The name as typed (surrounding spaces are ignored).
 
     Returns:
-        True when it is 1 to 80 characters, has no control, format or separator characters and
-        at least one letter, number, punctuation mark or symbol.
+        True when it is 1 to 80 characters, has no control, format (other than the joiners
+        U+200C and U+200D) or separator characters, and at least one letter, number,
+        punctuation mark or symbol.
     """
     name = value.strip()
     if not 0 < len(name) <= MAX_DISPLAY_NAME_LENGTH:
         return False
-    categories = [unicodedata.category(char) for char in name]
+    categories = [unicodedata.category(char) for char in name if char not in _ALLOWED_JOINERS]
     if any(category in _HIDDEN_CATEGORIES for category in categories):
         return False
     return any(category.startswith(_VISIBLE_CATEGORY_PREFIXES) for category in categories)

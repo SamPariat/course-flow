@@ -27,9 +27,12 @@ SIGNUP_MODE = Enum("invite_only", "request_only", "both", name="signup_mode")
 AUDIT_ACTION = Enum("create", "update", "delete", "role_change", name="audit_action")
 UPI_ID_REGEX = "^[A-Za-z0-9._-]{2,256}@[A-Za-z]{2,64}$"
 # No control, format (zero-width, bidi), private-use or separator characters, and something
-# visible: a letter, number, punctuation mark or symbol. Mirrors ``is_valid_display_name``.
+# visible: a letter, number, punctuation mark or symbol. The joiners U+200C and U+200D are
+# allowed (Indic conjuncts): they are removed before the format-character test.
+# Mirrors ``is_valid_display_name`` and migration 0005.
 DISPLAY_NAME_PRINTABLE = (
-    r"display_name NOT REGEXP '[\\p{Cc}\\p{Cf}\\p{Co}\\p{Zl}\\p{Zp}]'"
+    r"REGEXP_REPLACE(display_name, '[\\x{200C}\\x{200D}]', '')"
+    r" NOT REGEXP '[\\p{Cc}\\p{Cf}\\p{Co}\\p{Zl}\\p{Zp}]'"
     r" AND display_name REGEXP '[\\p{L}\\p{N}\\p{P}\\p{S}]'"
 )
 UTR_REGEX = "^[A-Za-z0-9]{6,35}$"
