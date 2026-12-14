@@ -54,6 +54,24 @@ class FakeUsers:
         self.rows[user.id] = user
         return user
 
+    def restart_as_pending(
+        self,
+        user_id: int,
+        display_name: str,
+        password_hash: str,
+        now: datetime,  # noqa: ARG002
+    ) -> None:
+        """Back to pending with new details and a bumped token version."""
+        user = self.rows[user_id]
+        self.rows[user_id] = replace(
+            user,
+            display_name=display_name,
+            password_hash=password_hash,
+            status=AccountStatus.PENDING,
+            status_reason=None,
+            token_version=user.token_version + 1,
+        )
+
     def set_status(
         self,
         user_id: int,

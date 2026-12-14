@@ -4,7 +4,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import JSON, Enum, Index, UniqueConstraint
+from sqlalchemy import JSON, Column, Computed, Enum, Index, UniqueConstraint
 from sqlalchemy.dialects.mysql import CHAR, TINYINT, VARBINARY
 from sqlmodel import Field
 
@@ -71,18 +71,28 @@ class AccessRequest(SgTable, table=True):
 
     table_name = "access_requests"
     __table_args__ = (
-        UniqueConstraint("user_id"),
         ck("utr_shape", f"upi_reference IS NULL OR upi_reference REGEXP '{UTR_REGEX}'"),
         ck(
             "decision_consistent",
             "(status = 'pending') = (decided_by IS NULL AND decided_at IS NULL)",
         ),
+        Index(None, "user_id"),
         Index(None, "status", "created_at"),
         Index(None, "ip", "created_at"),
     )
 
     id: int | None = Field(default=None, sa_type=UBIGINT, primary_key=True)
     user_id: int = Field(sa_type=UBIGINT, foreign_key="users.id", ondelete="RESTRICT")
+    # A rejected person may ask again: many requests per user, but only one pending at a time.
+    pending_user_id: int | None = Field(
+        default=None,
+        sa_column=Column(
+            "pending_user_id",
+            UBIGINT,
+            Computed("IF(status = 'pending', user_id, NULL)", persisted=False),
+            unique=True,
+        ),
+    )
     upi_reference: str | None = Field(default=None, max_length=35)
     amount_inr: Decimal | None = Field(default=None, max_digits=8, decimal_places=2)
     message: str | None = Field(default=None, max_length=500)

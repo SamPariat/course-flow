@@ -695,3 +695,26 @@ def test_seeded_policies_exist(conn: Connection) -> None:
     assert ("student", "catalog", "read") in rows
     assert ("student", "catalog", "write") not in rows
     assert len(rows) == 11
+
+
+def _access_request(conn: Connection, user_id: int, status: str) -> int:
+    """Insert an access request in the given status."""
+    decided = {} if status == "pending" else {"decided_by": user_id, "decided_at": "2026-01-01"}
+    return insert(
+        conn, "access_requests", user_id=user_id, status=status, ip=b"\x7f\x00\x00\x01", **decided
+    )
+
+
+def test_a_user_may_have_many_requests_but_only_one_pending(conn: Connection) -> None:
+    """History is kept (rejected and approved rows pile up); a second pending row is refused."""
+    uid = seed.user(conn)
+    _access_request(conn, uid, "rejected")
+    _access_request(conn, uid, "rejected")
+    _access_request(conn, uid, "pending")
+    refused(
+        conn,
+        "INSERT INTO access_requests (user_id, status, ip) VALUES (:u, 'pending', 0x7f000001)",
+        u=uid,
+    )
+    other = seed.user(conn)
+    _access_request(conn, other, "pending")

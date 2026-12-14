@@ -23,7 +23,7 @@ from app.domain.accounts.errors import (
     TooManyRequestsError,
     UnsupportedFileTypeError,
 )
-from app.domain.accounts.models import AccountStatus, SignupMode
+from app.domain.accounts.models import AccountStatus, AuditAction, SignupMode, User
 from app.domain.accounts.rules import (
     MAX_PROOF_BYTES,
     hash_invite_code,
@@ -131,7 +131,11 @@ class RequestAccessCommand:
 
 
 class RequestAccess:
-    """Creates a pending account and its access request."""
+    """Creates a pending account and its access request.
+
+    A rejected person may ask again with the same email: their account goes back to pending with
+    the new password and name, and a new request is added; the rejected one stays in the history.
+    """
 
     def __init__(
         self,
@@ -164,7 +168,7 @@ class RequestAccess:
             FileTooLargeError: If the screenshot is over 5 MB.
             UnsupportedFileTypeError: If the screenshot is not a JPEG or PNG.
             TooManyRequestsError: If the address sent too many requests.
-            EmailTakenError: If the email is registered.
+            EmailTakenError: If the email is registered and the account is not rejected.
         """
         if command.website:
             return
@@ -180,29 +184,71 @@ class RequestAccess:
             if settings.signup_mode == SignupMode.INVITE_ONLY:
                 raise SignupClosedError
             self._limit(uow, command.ip, now)
-            if uow.users.get_by_email(email) is not None:
-                raise EmailTakenError
+            existing = uow.users.get_by_email(email)
+            if existing is not None:
+                # Only a rejected person may ask again. The row is locked and read again, so two
+                # simultaneous requests cannot both pass.
+                locked = uow.users.get(existing.id, lock=True)
+                if locked is None or locked.status != AccountStatus.REJECTED:
+                    raise EmailTakenError
             # Hashing is slow on purpose, so it waits until the request will really be stored.
             password_hash = self._hasher.hash(command.password)
             key = self._files.save(command.proof) if command.proof is not None else None
             try:
-                user = uow.users.add(
-                    email, command.display_name.strip(), password_hash, AccountStatus.PENDING, now
-                )
-                uow.access_requests.add(
-                    user_id=user.id,
-                    upi_reference=command.upi_reference,
-                    amount_inr=settings.amount_inr,
-                    message=command.message,
-                    proof_storage_key=key,
-                    ip=command.ip,
-                    now=now,
+                self._store(
+                    uow, command, email, existing=existing, password_hash=password_hash, key=key
                 )
                 uow.commit()
             except Exception:
                 if key is not None:
                     self._files.delete(key)  # no row points at the file any more
                 raise
+
+    def _store(  # noqa: PLR0913 -- the pieces of one request
+        self,
+        uow: IUnitOfWork,
+        command: RequestAccessCommand,
+        email: str,
+        *,
+        existing: User | None,
+        password_hash: str,
+        key: str | None,
+    ) -> None:
+        """Write the user (new, or a rejected one restarted) and the access request.
+
+        Args:
+            uow: Open unit of work.
+            command: The request data.
+            email: Normalised email.
+            existing: The rejected user who asks again, or None for a new person.
+            password_hash: Hash of the chosen password.
+            key: Storage key of the screenshot, if any.
+        """
+        now = self._clock.now()
+        name = command.display_name.strip()
+        if existing is None:
+            user_id = uow.users.add(email, name, password_hash, AccountStatus.PENDING, now).id
+        else:
+            user_id = existing.id
+            uow.users.restart_as_pending(user_id, name, password_hash, now)
+        request = uow.access_requests.add(
+            user_id=user_id,
+            upi_reference=command.upi_reference,
+            amount_inr=uow.settings.get().amount_inr,
+            message=command.message,
+            proof_storage_key=key,
+            ip=command.ip,
+            now=now,
+        )
+        if existing is not None:
+            uow.audit.add(
+                actor_id=user_id,
+                action=AuditAction.CREATE,
+                entity="access_request",
+                entity_id=request.id,
+                changes={"resubmitted_after": "rejected"},
+                now=now,
+            )
 
     @staticmethod
     def _limit(uow: IUnitOfWork, ip: bytes, now: datetime) -> None:
