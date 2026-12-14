@@ -6,7 +6,7 @@ export COMPOSE_PROJECT_NAME
 WEB_COMPOSE := docker compose -f compose.web.yaml
 WEB_TOOLS := $(WEB_COMPOSE) run --rm web-tools
 
-.PHONY: web-image web-install web-dev web-check web-fix web-test web-lock web-shots web-down
+.PHONY: web-image web-install web-dev web-check web-fix web-test web-lock web-shots web-down web-types web-types-check web-e2e
 
 web-image: ## Build (or reuse the cached) web tool image
 	$(WEB_COMPOSE) --profile tools build web-tools
@@ -35,3 +35,27 @@ web-shots: web-install ## Screenshots of the dashboard and shell into web/screen
 
 web-down: ## Stop and remove this project's web containers and volumes
 	$(WEB_COMPOSE) --profile tools down --volumes --remove-orphans
+
+# ---- API types ---------------------------------------------------------------
+# The OpenAPI document comes from the backend's own tools container, which needs the backend's
+# `.env` and starts its database (compose `depends_on`) but not the API. `env -u` makes compose use
+# the backend's project name from .env, not the web one. Nothing is installed on the host.
+API_TYPES := src/adapters/outbound/http/api-types.d.ts
+OPENAPI_DUMP := env -u COMPOSE_PROJECT_NAME docker compose -f compose.yaml -f compose.dev.yaml \
+	run --rm -T api-tools \
+	python -c "import json; from app.bootstrap.main import create_app; print(json.dumps(create_app().openapi(), indent=2, sort_keys=True))"
+
+web-types: web-install ## Regenerate the API types from the backend's OpenAPI document (needs .env)
+	$(OPENAPI_DUMP) > web/.openapi.tmp.json
+	$(WEB_TOOLS) pnpm exec openapi-typescript .openapi.tmp.json -o $(API_TYPES)
+	rm -f web/.openapi.tmp.json
+
+web-types-check: web-install ## Fail when the committed API types differ from the backend's OpenAPI document
+	$(OPENAPI_DUMP) > web/.openapi.tmp.json
+	$(WEB_TOOLS) pnpm exec openapi-typescript .openapi.tmp.json -o $(API_TYPES).check
+	rm -f web/.openapi.tmp.json
+	@if diff -q web/$(API_TYPES) web/$(API_TYPES).check >/dev/null; then \
+		rm -f web/$(API_TYPES).check; echo "API types are up to date"; \
+	else \
+		rm -f web/$(API_TYPES).check; echo "API types are stale: run make -f make/web.mk web-types" >&2; exit 1; \
+	fi
