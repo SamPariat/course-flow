@@ -1,9 +1,12 @@
 # Every target wraps docker compose; nothing runs on the host.
+# Development containers run as you (not root), so files they write to the mounted source are yours.
+export SG_UID ?= $(shell id -u)
+export SG_GID ?= $(shell id -g)
 COMPOSE := docker compose
 DEV := docker compose -f compose.yaml -f compose.dev.yaml
 TOOLS := $(DEV) run --rm api-tools
 
-.PHONY: up down dev check fix test migrate create-admin logs lock
+.PHONY: up down dev check fix test migrate create-admin logs lock check-users
 
 up: ## Build and start the app as friends use it, wait until healthy
 	$(COMPOSE) up -d --build --wait
@@ -32,5 +35,12 @@ create-admin: ## Create the first admin from ADMIN_EMAIL; prompts for the passwo
 logs: ## Follow the app logs
 	$(COMPOSE) logs -f --tail=100 app
 
-lock: ## Re-resolve backend/uv.lock
-	docker run --rm -v "$(CURDIR)/backend":/w -w /w python:3.13-slim sh -c "pip install -q --root-user-action=ignore uv==0.13.15 && uv lock"
+lock: ## Re-resolve backend/uv.lock (runs as you, with the pinned uv from the dev image)
+	$(DEV) run --rm --no-deps api-tools uv lock
+
+check-users: ## Fail if a running service or the tools container runs as root
+	@for service in $$($(DEV) ps --services --status running); do \
+		uid=$$($(DEV) exec -T $$service id -u); echo "$$service runs as uid $$uid"; \
+		[ "$$uid" != 0 ] || exit 1; \
+	done
+	@uid=$$($(TOOLS) id -u); echo "api-tools runs as uid $$uid"; [ "$$uid" != 0 ] || exit 1

@@ -16,6 +16,14 @@ services:
       MYSQL_DATABASE: semester_garden
       MYSQL_USER: sg
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    # The official image would start as root and drop to mysql itself. It is started as the
+    # mysql user (999) directly: a fresh volume takes its owner from the image, so nothing needs
+    # root or any capability.
+    user: "999:999"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -44,6 +52,15 @@ services:
     command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.bootstrap.main:create_app --factory --host 0.0.0.0 --port 8000 --no-access-log"]
     ports:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8000}:8000"
+    # Runs as sg (10001, set in the image) with nothing extra: no capabilities, no privilege
+    # gain, a read-only root filesystem, and writes only to /tmp and the uploads volume.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     volumes:
       - uploads:/var/lib/sg/uploads
     healthcheck:
