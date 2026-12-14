@@ -1,4 +1,6 @@
-import "./styles/base.css";
+import "@fontsource-variable/figtree";
+import "@fontsource/young-serif";
+import "./styles/index.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
