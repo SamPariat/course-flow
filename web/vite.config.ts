@@ -11,6 +11,8 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 5180,
     strictPort: true,
+    // The screenshots container reaches the dev server as http://web:5180.
+    allowedHosts: ["localhost", "127.0.0.1", "web"],
     // The server is the only source of truth: nothing may be cached by the browser.
     headers: { "Cache-Control": "no-store" },
     proxy: { "/api": { target: API_TARGET, changeOrigin: true } },

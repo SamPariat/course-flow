@@ -1,11 +1,21 @@
 # Frontend tooling and dev server. Run through `make -f make/web.mk <target>`.
-# Everything runs in containers; nothing is installed on the host.
+# Everything runs in containers; nothing is installed on the host, and nothing
+# runs as root: the Node services run as the image's `node` user (uid 1000) and
+# the browser as Playwright's `pwuser`, with every capability dropped.
 x-web-base: &web-base
   build:
     context: ./web
     target: web-dev
   image: semester-garden-web-dev:local
   working_dir: /app
+  # Files the tools write into the bind-mounted web/ (formatted sources,
+  # pnpm-lock.yaml) are owned by this user. The node_modules volume is created
+  # owned by uid 1000, so only change these together with that volume.
+  user: "${WEB_UID:-1000}:${WEB_GID:-1000}"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
   environment:
     CI: "true"
   volumes:
@@ -32,12 +42,17 @@ services:
       - "127.0.0.1:5180:5180"
 
   # Headless browser for the screenshots in web/screenshots/. Uses the official
-  # Playwright image; the npm package is installed outside the project at run
-  # time, so package.json stays unchanged.
+  # Playwright image as its unprivileged `pwuser`; the npm package is installed
+  # outside the project at run time, so package.json stays unchanged.
   web-shots:
     image: mcr.microsoft.com/playwright:v1.66.0-noble
     profiles: ["tools"]
+    user: pwuser
     working_dir: /work
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
       TARGET_URL: http://web:5180
     volumes:
@@ -48,7 +63,7 @@ services:
     command:
       - sh
       - -c
-      - "mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-save --no-audit --no-fund playwright@1.66.0 >/dev/null && cd /work && NODE_PATH=/tmp/pw/node_modules node scripts/screenshots.mjs"
+      - "id -u && mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-save --no-audit --no-fund playwright@1.66.0 >/dev/null && cd /work && node scripts/screenshots.mjs"
 
 volumes:
   web_node_modules:
