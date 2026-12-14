@@ -21,6 +21,18 @@ from app.adapters.logging.log import get_logger
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 _STATE_CHANGING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SAME_SITE_VALUES = frozenset({"same-origin", "none"})
+# Content-Security-Policy for JSON and file responses: nothing may load or frame anything.
+# When the app serves the React frontend, the HTML pages need their own, looser policy: add it
+# here, chosen by path (everything under /api and /healthz keeps this one).
+API_CSP = "default-src 'none'; frame-ancestors 'none'"
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": API_CSP,
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cache-Control": "no-store",
+}
 type TCallNext = Callable[[Request], Awaitable[Response]]
 _log = get_logger("http")
 
@@ -36,7 +48,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             call_next: The rest of the stack.
 
         Returns:
-            The response, with ``X-Request-ID`` and ``Cache-Control: no-store`` set.
+            The response, with the request id, no-store and security headers set.
         """
         incoming = request.headers.get("x-request-id", "")
         request_id = incoming if _REQUEST_ID.fullmatch(incoming) else uuid.uuid4().hex
@@ -53,7 +65,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             _log.exception("unhandled_error")
             response = error_response(HTTPStatus.INTERNAL_SERVER_ERROR, "internal_error")
         response.headers["X-Request-ID"] = request_id
-        response.headers["Cache-Control"] = "no-store"
+        response.headers.update(SECURITY_HEADERS)
         route = request.scope.get("route")  # pyright: ignore[reportAny] -- Starlette scope values are untyped
         _log.info(
             "request",
