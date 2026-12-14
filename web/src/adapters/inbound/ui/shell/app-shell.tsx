@@ -14,6 +14,7 @@ import { TOKENS } from "../../../../application/services";
 import { DEFAULT_LANGUAGE, isLanguage, type TLanguage } from "../../../../domain/language/language";
 import { useService } from "../app/container-context";
 import { ErrorBoundary } from "../app/error-boundary";
+import { type IShellActions, ShellActionsProvider } from "../app/shell-actions";
 import { ToastRegion } from "../design-system/toast";
 import { isTypingTarget, useShortcuts } from "../hooks/use-shortcuts";
 import { useStudyTimer } from "../hooks/use-study-timer";
@@ -108,6 +109,15 @@ export function AppShell(): JSX.Element {
     }
   }, [pathname]);
 
+  const shellActions = useMemo(
+    (): IShellActions => ({
+      openPalette: (): void => {
+        setPaletteOpen(true);
+      },
+    }),
+    [],
+  );
+
   const startTimer = useCallback((): void => {
     timer.start();
     setToast({ open: true, key: "timer.started" });
@@ -178,7 +188,9 @@ export function AppShell(): JSX.Element {
           className="min-w-0 flex-1 px-4 pt-6 pb-[calc(var(--spacing-tabbar)+var(--spacing-statusbar)+2rem)] outline-none md:px-7 md:pb-[calc(var(--spacing-statusbar)+2rem)]"
         >
           <ErrorBoundary key={pathname}>
-            <Outlet />
+            <ShellActionsProvider actions={shellActions}>
+              <Outlet />
+            </ShellActionsProvider>
           </ErrorBoundary>
         </main>
       </div>
