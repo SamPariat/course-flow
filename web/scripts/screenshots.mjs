@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 const require = createRequire("/tmp/pw/package.json");
 const { chromium } = require("playwright");
 
-const TARGET = process.env.TARGET_URL ?? "http://web:5180";
+const TARGET = process.env.TARGET_URL ?? "http://devserver:5180";
 const OUT = "/work/screenshots";
 // 15 Dec 2026, 02:30 local: the reference screenshots' "Up late." greeting.
 const FIXED_TIME = new Date(2026, 11, 15, 2, 30);
@@ -14,10 +14,10 @@ const FIXED_TIME = new Date(2026, 11, 15, 2, 30);
 const SHOTS = [
   { name: "dashboard-1440-en", locale: "en-IN", width: 1440, height: 1300, fullPage: false },
   { name: "dashboard-1440-hi", locale: "hi-IN", width: 1440, height: 1300, fullPage: false },
-  { name: "dashboard-390-en", locale: "en-IN", width: 390, height: 844, fullPage: true },
+  { name: "dashboard-390-en", locale: "en-IN", width: 390, height: 2500, fullPage: false },
   { name: "shell-360-en", locale: "en-IN", width: 360, height: 780, fullPage: false },
   { name: "shell-360-hi", locale: "hi-IN", width: 360, height: 780, fullPage: false },
-  { name: "dashboard-360-hi", locale: "hi-IN", width: 360, height: 844, fullPage: true },
+  { name: "dashboard-360-hi", locale: "hi-IN", width: 360, height: 2700, fullPage: false },
 ];
 
 async function waitForServer() {
@@ -37,8 +37,11 @@ async function waitForServer() {
 
 await waitForServer();
 
-// Keep Chromium's sandbox on; Playwright turns it off unless asked.
-const browser = await chromium.launch({ chromiumSandbox: true });
+// Chromium's own sandbox needs user namespaces, which a container with every capability
+// dropped and the default seccomp profile cannot create (tried with chromiumSandbox: true:
+// "No usable sandbox"). The container itself is the boundary here: it runs as the unprivileged
+// pwuser, with no capabilities and no-new-privileges, and only loads our own dev server.
+const browser = await chromium.launch({ chromiumSandbox: false });
 let failed = false;
 for (const shot of SHOTS) {
   const context = await browser.newContext({

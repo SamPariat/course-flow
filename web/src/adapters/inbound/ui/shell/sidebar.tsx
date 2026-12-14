@@ -10,7 +10,7 @@ import { type INavGroup, type INavItem, NAV_GROUPS, NAV_ITEMS } from "../navigat
 import { SaveStateCard } from "./save-state";
 
 const LINK =
-  "group flex min-h-9 items-center gap-3 rounded-lg border border-transparent px-3 text-sm text-ink-2 no-underline hover:bg-raised hover:text-ink data-[status=active]:border-accent-500/60 data-[status=active]:bg-accent-900 data-[status=active]:text-ink data-[status=active]:shadow-[inset_3px_0_0_var(--color-accent-500)]";
+  "group flex min-h-8 items-center gap-3 rounded-lg border border-transparent px-3 text-sm text-ink-2 no-underline hover:bg-raised hover:text-ink data-[status=active]:border-accent-500/60 data-[status=active]:bg-accent-900 data-[status=active]:text-ink data-[status=active]:shadow-[inset_3px_0_0_var(--color-accent-500)]";
 
 /**
  * Fixed left sidebar (from the md breakpoint up): brand, grouped navigation and the save state.
@@ -28,7 +28,7 @@ export function Sidebar(): JSX.Element {
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-sidebar flex-col border-r border-line bg-panel md:flex">
       <div className="flex h-topbar items-center gap-2 px-6">
         <Sprout aria-hidden="true" className="size-5 text-good" />
-        <span className="font-serif text-xl text-ink">{t("app.name")}</span>
+        <span className="font-serif text-lg whitespace-nowrap text-ink">{t("app.name")}</span>
       </div>
       <nav aria-label={t("nav.primary")} className="flex-1 overflow-y-auto px-3 pb-4">
         {NAV_GROUPS.map((group: INavGroup): JSX.Element | null => {
