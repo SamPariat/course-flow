@@ -1,0 +1,54 @@
+# Frontend tooling and dev server. Run through `make -f make/web.mk <target>`.
+# Everything runs in containers; nothing is installed on the host.
+x-web-base: &web-base
+  build:
+    context: ./web
+    target: web-dev
+  image: semester-garden-web-dev:local
+  working_dir: /app
+  environment:
+    CI: "true"
+  volumes:
+    - ./web:/app
+    - web_node_modules:/app/node_modules
+
+services:
+  # One-off commands: install, check, fix, test, lock.
+  web-tools:
+    <<: *web-base
+    profiles: ["tools"]
+    command: ["pnpm", "run", "check"]
+
+  # Vite dev server, reachable only from this machine.
+  web:
+    <<: *web-base
+    command: ["pnpm", "run", "dev"]
+    environment:
+      CI: "true"
+      API_PROXY_TARGET: http://host.docker.internal:${APP_PORT:-8000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:5180:5180"
+
+  # Headless browser for the screenshots in web/screenshots/. Uses the official
+  # Playwright image; the npm package is installed outside the project at run
+  # time, so package.json stays unchanged.
+  web-shots:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    profiles: ["tools"]
+    working_dir: /work
+    environment:
+      TARGET_URL: http://web:5180
+    volumes:
+      - ./web/scripts:/work/scripts:ro
+      - ./web/screenshots:/work/screenshots
+    depends_on:
+      - web
+    command:
+      - sh
+      - -c
+      - "mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-save --no-audit --no-fund playwright@1.66.0 >/dev/null && cd /work && NODE_PATH=/tmp/pw/node_modules node scripts/screenshots.mjs"
+
+volumes:
+  web_node_modules:
