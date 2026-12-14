@@ -21,7 +21,7 @@ const FRAMEWORK_PATTERNS = [
 ];
 
 export default defineConfig(
-  { ignores: ["dist/**", "node_modules/**", "screenshots/**"] },
+  { ignores: ["dist/**", "node_modules/**", "screenshots/**", "**/api-types.d.ts"] },
 
   // ---- TypeScript source: the strict set -----------------------------------
   {
