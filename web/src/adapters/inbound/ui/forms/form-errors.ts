@@ -7,7 +7,7 @@ import {
 /** Errors to hand back to TanStack Form from a submit: one for the whole form, one per field. */
 export interface IFormErrors {
   /** Problem with the form as a whole, such as a wrong password. */
-  readonly form?: ApiError;
+  readonly form?: FormFailure;
   /** Problems by form field name. */
   readonly fields: Readonly<Record<string, IFieldProblem>>;
 }
@@ -56,6 +56,20 @@ export function firstFieldProblem(errors: readonly unknown[]): IFieldProblem | n
 }
 
 /**
+ * Carries a form-level `ApiError` through TanStack Form. The library treats any error object that
+ * has a `fields` property as its own "global validation result" and would drop the message, so
+ * the error is wrapped in an object without that property.
+ */
+export class FormFailure {
+  /**
+   * Wraps the error.
+   *
+   * @param error - The error to show above the form's button.
+   */
+  public constructor(public readonly error: ApiError) {}
+}
+
+/**
  * Picks the first form-level `ApiError` from a form's errors.
  *
  * @param errors - `form.state.errors`.
@@ -63,8 +77,8 @@ export function firstFieldProblem(errors: readonly unknown[]): IFieldProblem | n
  */
 export function firstFormError(errors: readonly unknown[]): ApiError | null {
   for (const entry of errors) {
-    if (ApiError.is(entry)) {
-      return entry;
+    if (entry instanceof FormFailure) {
+      return entry.error;
     }
   }
   return null;
@@ -80,7 +94,10 @@ export function firstFormError(errors: readonly unknown[]): ApiError | null {
  */
 export function toFormErrors(error: unknown, fieldNames: readonly string[]): IFormErrors {
   if (!ApiError.is(error)) {
-    return { form: new ApiError({ status: 0, code: "unexpected_response" }), fields: {} };
+    return {
+      form: new FormFailure(new ApiError({ status: 0, code: "unexpected_response" })),
+      fields: {},
+    };
   }
   const fields: Record<string, IFieldProblem> = {};
   let stray = false;
@@ -96,7 +113,7 @@ export function toFormErrors(error: unknown, fieldNames: readonly string[]): IFo
   if (error.code === VALIDATION_ERROR_CODE && hasFields && !stray) {
     return { fields };
   }
-  return { form: error, fields };
+  return { form: new FormFailure(error), fields };
 }
 
 /**
