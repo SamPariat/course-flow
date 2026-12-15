@@ -73,15 +73,15 @@ It uses `ADMIN_EMAIL` from `.env` and asks for the password twice (nothing is ec
 
 ## Frontend
 
-The frontend runs in its own container. Its commands live in `make/web.mk`:
+The frontend runs in its own containers, through `make` targets that start with `web-` (defined in `make/web.mk`):
 
 ```sh
-make -f make/web.mk web-dev      # Vite dev server on http://localhost:5180
+make web-dev      # Vite dev server on http://localhost:5180
 ```
 
 Open `http://localhost:5180`. The first run builds the image and installs dependencies, which takes a few minutes.
 
-Requests to `/api` are forwarded to the backend at `http://localhost:${APP_PORT}` (8000 by default), so start the backend first if you want real data. While the frontend is still being connected to the API, some screens show labelled sample data instead.
+Requests to `/api` are forwarded to the backend at `http://localhost:${APP_PORT}` (8000 by default), so start the backend first. Sign-in, sign-up, settings and the admin screens use the real API; the dashboard still shows labelled sample data until its API exists.
 
 **Using both together:** the backend only accepts changes from its own origin. When you use the dev server, set `PUBLIC_URL=http://localhost:5180` in `.env`, run `make up` (or `make dev`) again, and open the app at `http://localhost:5180` (not `127.0.0.1`).
 
@@ -89,11 +89,18 @@ Requests to `/api` are forwarded to the backend at `http://localhost:${APP_PORT}
 
 | Command | What it does |
 |---|---|
-| `make -f make/web.mk web-check` | Prettier, ESLint, Stylelint, TypeScript and the English/Hindi key check |
-| `make -f make/web.mk web-test` | Vitest |
-| `make -f make/web.mk web-fix` | format and apply lint fixes |
-| `make -f make/web.mk web-install` | install dependencies into the container volume |
-| `make -f make/web.mk web-down` | stop and remove the frontend containers and volumes |
+| `make web-check` | Prettier, ESLint, Stylelint, TypeScript and the English/Hindi key check |
+| `make web-test` | Vitest unit and component tests |
+| `make web-e2e` | Playwright and axe browser tests against the real backend. **Resets the backend dev database** and creates a throwaway admin |
+| `make web-shots` | screenshots into `web/screenshots/` (also resets the backend dev database) |
+| `make web-types` | regenerate the API types from the backend's OpenAPI document (needs `.env`; starts the database) |
+| `make web-types-check` | fail if the committed API types are out of date |
+| `make web-fix` | format and apply lint fixes |
+| `make web-install` | install dependencies into the container volume |
+| `make web-lock` | refresh `web/pnpm-lock.yaml` |
+| `make web-down` | stop and remove the frontend containers and volumes |
+
+The frontend containers run as unprivileged users too (`node`, and `pwuser` for the browser tests).
 
 ## Ports and running several copies
 
