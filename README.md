@@ -38,7 +38,7 @@ make up        # build and start the database and the app, wait until healthy
 
 `make up` serves the whole app, the website and the API, at `http://localhost:8000` (only on this machine; the port is `APP_PORT`). The image builds the frontend and the app serves it from `WEB_DIST_DIR` (set in the production image, read-only for the app's user). Check it with `curl http://localhost:8000/healthz`; the API is under `/api/v1`, and its OpenAPI document is at `/api/v1/openapi.json`. Database migrations run automatically on start.
 
-The pages carry a strict Content-Security-Policy (everything from the app's own address, no inline scripts or styles). `make dev` and `make web-dev` are for development: `make dev` runs the API with hot reload and no website (and adds the interactive API docs at `/api/v1/docs`), and `make web-dev` is the Vite dev server (below).
+The pages carry a strict Content-Security-Policy (everything from the app's own address, no inline scripts; the one exception is inline `<style>` elements, which the dialogs' library adds). `make dev` and `make web-dev` are for development: `make dev` runs the API with hot reload and no website (and adds the interactive API docs at `/api/v1/docs`), and `make web-dev` is the Vite dev server (below).
 
 For development with hot reload (source mounted into the container):
 
