@@ -1,5 +1,6 @@
 import type {
   IAccessRequest,
+  IAdminSummary,
   IAdminUser,
   IAuditEntry,
   ICreatedInvite,
@@ -10,6 +11,7 @@ import type {
 } from "../../../domain/account/types";
 import type {
   TWireAccessRequest,
+  TWireAdminSummary,
   TWireAdminUser,
   TWireAuditEntry,
   TWireInvite,
@@ -147,4 +149,14 @@ export function toAuditEntry(wire: TWireAuditEntry): IAuditEntry {
     changes: wire.changes,
     at: wire.at,
   };
+}
+
+/**
+ * Maps the admin summary.
+ *
+ * @param wire - Decoded summary.
+ * @returns The app's value.
+ */
+export function toAdminSummary(wire: TWireAdminSummary): IAdminSummary {
+  return { pendingRequests: wire.pending_requests };
 }

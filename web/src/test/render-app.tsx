@@ -19,6 +19,7 @@ import {
   ADMIN_ME,
   FakeAdminAccessGateway,
   FakeAdminInviteGateway,
+  FakeAdminSummaryGateway,
   FakeAdminUserGateway,
   FakeAuditGateway,
   FakeAuthGateway,
@@ -70,6 +71,8 @@ export interface IRenderedApp {
   readonly signup: FakeSignupGateway;
   /** Access requests. */
   readonly access: FakeAdminAccessGateway;
+  /** Navigation numbers. */
+  readonly summary: FakeAdminSummaryGateway;
   /** Invites. */
   readonly invites: FakeAdminInviteGateway;
   /** Accounts. */
@@ -95,10 +98,15 @@ export async function renderApp(path: string, options: IRenderOptions = {}): Pro
   const language = options.language ?? "en";
   const signedInAs =
     options.signedInAs === undefined ? { ...ADMIN_ME, locale: language } : options.signedInAs;
+  const access = new FakeAdminAccessGateway();
   const fakes = {
     auth: new FakeAuthGateway(signedInAs),
     signup: new FakeSignupGateway(),
-    access: new FakeAdminAccessGateway(),
+    access,
+    summary: new FakeAdminSummaryGateway(
+      access,
+      signedInAs?.permissions.includes("access_requests:manage") ?? false,
+    ),
     invites: new FakeAdminInviteGateway(),
     users: new FakeAdminUserGateway(),
     payment: new FakePaymentSettingsGateway(),
@@ -132,6 +140,7 @@ export async function renderApp(path: string, options: IRenderOptions = {}): Pro
     auth: fakes.auth,
     signup: fakes.signup,
     access: fakes.access,
+    summary: fakes.summary,
     invites: fakes.invites,
     users: fakes.users,
     payment: fakes.payment,

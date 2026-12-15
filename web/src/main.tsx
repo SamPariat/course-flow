@@ -15,6 +15,7 @@ import { SystemClock } from "./adapters/outbound/clock/system-clock";
 import { ApiClient } from "./adapters/outbound/http/api-client";
 import { HttpAdminAccessGateway } from "./adapters/outbound/http/http-admin-access-gateway";
 import { HttpAdminInviteGateway } from "./adapters/outbound/http/http-admin-invite-gateway";
+import { HttpAdminSummaryGateway } from "./adapters/outbound/http/http-admin-summary-gateway";
 import { HttpAdminUserGateway } from "./adapters/outbound/http/http-admin-user-gateway";
 import { HttpAuditGateway } from "./adapters/outbound/http/http-audit-gateway";
 import { HttpAuthGateway } from "./adapters/outbound/http/http-auth-gateway";
@@ -55,6 +56,7 @@ async function main(): Promise<void> {
       auth: new HttpAuthGateway(client),
       signup: new HttpSignupGateway(client),
       access: new HttpAdminAccessGateway(client),
+      summary: new HttpAdminSummaryGateway(client),
       invites: new HttpAdminInviteGateway(client),
       users: new HttpAdminUserGateway(client),
       payment: new HttpPaymentSettingsGateway(client),

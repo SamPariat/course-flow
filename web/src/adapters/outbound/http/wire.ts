@@ -1,4 +1,4 @@
-import type { components } from "./api-types";
+import type { components, paths } from "./api-types";
 
 type TSchemas = components["schemas"];
 
@@ -12,6 +12,11 @@ export type TWirePaymentWrite = TSchemas["PaymentSettingsWrite"];
 export type TWireAccessRequest = TSchemas["AccessRequestRead"];
 /** `RequestUser` as the server sends it. */
 export type TWireRequestUser = TSchemas["RequestUser"];
+/** `AdminSummaryRead` as the server sends it. */
+export type TWireAdminSummary = TSchemas["AdminSummaryRead"];
+/** The fields of the multipart request-access form, as the OpenAPI document describes them. */
+export type TWireRequestAccessForm =
+  paths["/api/v1/auth/request-access"]["post"]["requestBody"]["content"]["multipart/form-data"];
 /** `InviteRead` as the server sends it. */
 export type TWireInvite = TSchemas["InviteRead"];
 /** `InviteCreated` as the server sends it. */

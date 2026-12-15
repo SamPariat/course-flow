@@ -8,7 +8,7 @@ TOOLS := $(DEV) run --rm api-tools
 # Frontend targets live in make/web.mk. They run in a sub-make so its COMPOSE_PROJECT_NAME (sg_web)
 # never leaks into the backend targets above.
 WEB_TARGETS := web-image web-install web-dev web-check web-fix web-test web-lock web-shots web-down \
-	web-types web-types-check web-e2e
+	web-types web-types-check web-e2e web-e2e-prod
 
 .PHONY: up down dev check fix test migrate create-admin logs lock check-users $(WEB_TARGETS)
 
