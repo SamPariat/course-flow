@@ -1,12 +1,14 @@
 # Copyright Semester Garden contributors
 """The OpenAPI document: served, documented errors, the hand-parsed form, no database needed."""
 
+import json
 from http import HTTPStatus
 
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 
-from app.bootstrap.export_openapi import build_document
+from app.bootstrap.export_openapi import build_document, main
 from tests.api.conftest import ApiWorld
 from tests.support import PUBLIC_URL, as_object
 
@@ -125,3 +127,11 @@ def test_exported_document_needs_no_database() -> None:
     document = build_document()
     assert f"{API}/admin/summary" in keys(at(document, "paths"))
     assert "HTTPValidationError" not in str(document)
+
+
+def test_export_command_prints_the_document_as_json(capsys: pytest.CaptureFixture[str]) -> None:
+    """``python -m app.bootstrap.export_openapi`` writes exactly one JSON document to stdout."""
+    assert main() == 0
+    printed = _OBJECT.validate_python(json.loads(capsys.readouterr().out))  # pyright: ignore[reportAny] -- json.loads returns Any; validated here
+    assert at(printed, "info", "title") == "Semester Garden API"
+    assert f"{API}/auth/request-access" in keys(at(printed, "paths"))
