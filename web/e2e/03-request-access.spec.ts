@@ -4,6 +4,7 @@ import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
   BASE_URL,
+  expectVisibleOrExplain,
   type IPageAndBrowserFixture,
   signInThroughUi,
   STUDENT_PASSWORD,
@@ -47,8 +48,9 @@ test("pay, request access, an admin approves, the person signs in", async ({
   const adminPage = await browser.newPage({ baseURL: BASE_URL });
   await signInThroughUi(adminPage, ADMIN_EMAIL, ADMIN_PASSWORD);
   await adminPage.goto("/admin/access-requests");
+  // If the row is missing, the failure shows what the page did list.
   const row = adminPage.getByRole("row").filter({ hasText: email });
-  await expect(row).toBeVisible();
+  await expectVisibleOrExplain(adminPage, row);
   await expect(row).toContainText("UTR123456789");
   await row.getByRole("button", { name: "View screenshot" }).click();
   const proof = adminPage.getByRole("dialog").getByRole("img");
