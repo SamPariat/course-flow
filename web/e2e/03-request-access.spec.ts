@@ -5,6 +5,7 @@ import {
   ADMIN_PASSWORD,
   BASE_URL,
   expectVisibleOrExplain,
+  gotoSettled,
   type IPageAndBrowserFixture,
   signInThroughUi,
   STUDENT_PASSWORD,
@@ -19,7 +20,7 @@ test("pay, request access, an admin approves, the person signs in", async ({
   const email = uniqueEmail("requester");
 
   // The person asks to join.
-  await page.goto("/sign-up");
+  await gotoSettled(page, "/sign-up");
   await page.getByLabel("Your name").fill("Nia Requester");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(STUDENT_PASSWORD);
@@ -38,7 +39,7 @@ test("pay, request access, an admin approves, the person signs in", async ({
   await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
 
   // Until approval they cannot sign in, and are told why.
-  await page.goto("/sign-in");
+  await gotoSettled(page, "/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(STUDENT_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();

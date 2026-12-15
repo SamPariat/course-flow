@@ -5,6 +5,7 @@ import {
   ADMIN_PASSWORD,
   BASE_URL,
   expectImageLoaded,
+  gotoSettled,
   type IPageAndBrowserFixture,
   signInThroughUi,
 } from "./support";
@@ -30,7 +31,7 @@ test("the admin sets the UPI details and the sign-up page shows them with a QR",
   await expectImageLoaded(page.getByRole("img", { name: /UPI QR code/u }));
 
   const visitor = await browser.newPage({ baseURL: BASE_URL });
-  await visitor.goto("/sign-up");
+  await gotoSettled(visitor, "/sign-up");
   await expect(visitor.getByRole("img", { name: /UPI QR code/u })).toBeVisible();
   await expectImageLoaded(visitor.getByRole("img", { name: /UPI QR code/u }));
   await expect(visitor.getByText("garden@okbank")).toBeVisible();

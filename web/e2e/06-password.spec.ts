@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   BASE_URL,
   createStudentViaApi,
+  gotoSettled,
   type IPageAndBrowserFixture,
   type IPageFixture,
   signInThroughUi,
@@ -13,7 +14,7 @@ test("changing the password keeps this device signed in and replaces the old pas
 }: IPageFixture): Promise<void> => {
   const student = await createStudentViaApi("pw");
   await signInThroughUi(page, student.email, student.password);
-  await page.goto("/settings");
+  await gotoSettled(page, "/settings");
 
   await page.getByLabel("Current password").fill("wrong current password");
   await page.getByLabel("New password").fill("a brand new password 1");
@@ -47,7 +48,7 @@ test("sign out everywhere ends other sessions too", async ({
   const other = await browser.newPage({ baseURL: BASE_URL });
   await signInThroughUi(other, student.email, student.password);
 
-  await page.goto("/settings");
+  await gotoSettled(page, "/settings");
   await page.getByRole("button", { name: "Sign out everywhere" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sign out everywhere" }).click();
   await expect(page).toHaveURL(/\/sign-in/u);

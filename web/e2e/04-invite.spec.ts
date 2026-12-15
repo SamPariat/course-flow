@@ -4,6 +4,7 @@ import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
   BASE_URL,
+  gotoSettled,
   type IPageAndBrowserFixture,
   signInThroughUi,
   STUDENT_PASSWORD,
@@ -23,7 +24,7 @@ test("an admin creates an invite and someone signs up with it", async ({
 
   const visitor = await browser.newPage({ baseURL: BASE_URL });
   const email = uniqueEmail("invited");
-  await visitor.goto("/sign-up");
+  await gotoSettled(visitor, "/sign-up");
   await visitor.getByRole("tab", { name: "I have an invite code" }).click();
   await visitor.getByLabel("Invite code", { exact: true }).fill(code);
   await visitor.getByLabel("Your name").fill("Ira Invited");
@@ -36,7 +37,7 @@ test("an admin creates an invite and someone signs up with it", async ({
 
   // The code works once.
   const again = await browser.newPage({ baseURL: BASE_URL });
-  await again.goto("/sign-up");
+  await gotoSettled(again, "/sign-up");
   await again.getByRole("tab", { name: "I have an invite code" }).click();
   await again.getByLabel("Invite code", { exact: true }).fill(code);
   await again.getByLabel("Your name").fill("Second Person");
