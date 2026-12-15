@@ -1,0 +1,18 @@
+# Prints the backend's OpenAPI document. It needs no database and no .env, so it is its own compose
+# file (the main one refuses to load without the database passwords) and its container has no
+# network at all. Run through `make web-types`.
+services:
+  openapi:
+    build:
+      context: .
+      target: api-dev
+    image: semester-garden-openapi:local
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["python", "-m", "app.bootstrap.export_openapi"]

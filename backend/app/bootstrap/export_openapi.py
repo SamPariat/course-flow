@@ -40,7 +40,7 @@ def main() -> int:
     Returns:
         The process exit code.
     """
-    sys.stdout.write(json.dumps(build_document(), indent=2, sort_keys=True) + "\\n")
+    sys.stdout.write(json.dumps(build_document(), indent=2, sort_keys=True) + "\n")
     return 0
 
 
