@@ -1,12 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
+import { test } from "./fixtures";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
-  BASE_URL,
   expectVisibleOrExplain,
   gotoSettled,
-  type IPageAndBrowserFixture,
+  type IPageAndOpenFixture,
   signInThroughUi,
   STUDENT_PASSWORD,
   TINY_PNG,
@@ -15,8 +15,8 @@ import {
 
 test("pay, request access, an admin approves, the person signs in", async ({
   page,
-  browser,
-}: IPageAndBrowserFixture): Promise<void> => {
+  openPage,
+}: IPageAndOpenFixture): Promise<void> => {
   const email = uniqueEmail("requester");
 
   // The person asks to join.
@@ -46,13 +46,18 @@ test("pay, request access, an admin approves, the person signs in", async ({
   await expect(page.getByRole("alert")).toContainText("still waiting for an admin");
 
   // The admin sees the request with its screenshot and approves it.
-  const adminPage = await browser.newPage({ baseURL: BASE_URL });
+  const adminPage = await openPage();
   await signInThroughUi(adminPage, ADMIN_EMAIL, ADMIN_PASSWORD);
   await adminPage.goto("/admin/access-requests");
   // If the row is missing, the failure shows what the page did list.
   const row = adminPage.getByRole("row").filter({ hasText: email });
   await expectVisibleOrExplain(adminPage, row);
   await expect(row).toContainText("UTR123456789");
+  // The navigation badge comes from GET /admin/summary and counts this request.
+  const requestsLink = adminPage
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: /Access requests/u });
+  await expect(requestsLink).toContainText(/\d+ requests? waiting/u);
   await row.getByRole("button", { name: "View screenshot" }).click();
   const proof = adminPage.getByRole("dialog").getByRole("img");
   await expect(proof).toBeVisible();

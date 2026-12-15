@@ -1,20 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
+import { test } from "./fixtures";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
-  BASE_URL,
   expectImageLoaded,
   expectQrOnWhiteTile,
   gotoSettled,
-  type IPageAndBrowserFixture,
+  type IPageAndOpenFixture,
   signInThroughUi,
 } from "./support";
 
 test("the admin sets the UPI details and the sign-up page shows them with a QR", async ({
   page,
-  browser,
-}: IPageAndBrowserFixture): Promise<void> => {
+  openPage,
+}: IPageAndOpenFixture): Promise<void> => {
   await signInThroughUi(page, ADMIN_EMAIL, ADMIN_PASSWORD);
   await page.goto("/admin/payment");
   await page.getByLabel("UPI ID").fill("not a upi id");
@@ -32,7 +32,7 @@ test("the admin sets the UPI details and the sign-up page shows them with a QR",
   await expectImageLoaded(page.getByRole("img", { name: /UPI QR code/u }));
   await expectQrOnWhiteTile(page);
 
-  const visitor = await browser.newPage({ baseURL: BASE_URL });
+  const visitor = await openPage();
   await gotoSettled(visitor, "/sign-up");
   await expect(visitor.getByRole("img", { name: /UPI QR code/u })).toBeVisible();
   await expectImageLoaded(visitor.getByRole("img", { name: /UPI QR code/u }));

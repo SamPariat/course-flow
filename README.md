@@ -33,10 +33,12 @@ The rest can keep its defaults. `.env` is git-ignored: never commit it.
 ### 2. Run
 
 ```sh
-make up        # build and start the database and the API, wait until healthy
+make up        # build and start the database and the app, wait until healthy
 ```
 
-The API listens on `http://localhost:8000` (only on this machine). Check it with `curl http://localhost:8000/healthz`; the API itself is under `/api/v1`. Database migrations run automatically on start.
+`make up` serves the whole app, the website and the API, at `http://localhost:8000` (only on this machine; the port is `APP_PORT`). The image builds the frontend and the app serves it from `WEB_DIST_DIR` (set in the production image, read-only for the app's user). Check it with `curl http://localhost:8000/healthz`; the API is under `/api/v1`, and its OpenAPI document is at `/api/v1/openapi.json`. Database migrations run automatically on start.
+
+The pages carry a strict Content-Security-Policy (everything from the app's own address, no inline scripts or styles). `make dev` and `make web-dev` are for development: `make dev` runs the API with hot reload and no website (and adds the interactive API docs at `/api/v1/docs`), and `make web-dev` is the Vite dev server (below).
 
 For development with hot reload (source mounted into the container):
 
@@ -89,11 +91,12 @@ Requests to `/api` are forwarded to the backend at `http://localhost:${APP_PORT}
 
 | Command | What it does |
 |---|---|
-| `make web-check` | Prettier, ESLint, Stylelint, TypeScript and the English/Hindi key check |
+| `make web-check` | Prettier, ESLint, Stylelint, TypeScript, the English/Hindi key check and `web-types-check` |
 | `make web-test` | Vitest unit and component tests |
 | `make web-e2e` | Playwright and axe browser tests against the real backend. **Resets the backend dev database** and creates a throwaway admin |
+| `make web-e2e-prod` | the same browser tests against the production app (`make up`'s image, with its Content-Security-Policy: any violation fails a test). **Resets the `make up` database** of this project and creates a throwaway admin; leaves the app running |
 | `make web-shots` | screenshots into `web/screenshots/`, which git ignores (also resets the backend dev database) |
-| `make web-types` | regenerate the API types from the backend's OpenAPI document (needs `.env`; starts the database) |
+| `make web-types` | regenerate the API types from the backend's OpenAPI document (`python -m app.bootstrap.export_openapi` in a container with no network, no database and no `.env`) |
 | `make web-types-check` | fail if the committed API types are out of date |
 | `make web-fix` | format and apply lint fixes |
 | `make web-install` | install dependencies into the container volume |

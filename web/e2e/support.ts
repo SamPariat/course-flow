@@ -1,11 +1,4 @@
-import {
-  type APIResponse,
-  type Browser,
-  expect,
-  type Locator,
-  type Page,
-  request,
-} from "@playwright/test";
+import { type APIResponse, expect, type Locator, type Page, request } from "@playwright/test";
 
 /** Where the app is served. */
 export const BASE_URL: string = process.env["E2E_BASE_URL"] ?? "http://localhost:5180";
@@ -134,11 +127,11 @@ export interface IPageFixture {
 }
 
 /** What a test that also opens other people's pages receives. */
-export interface IPageAndBrowserFixture {
+export interface IPageAndOpenFixture {
   /** A fresh browser page. */
   readonly page: Page;
-  /** The browser, to open more pages for other people. */
-  readonly browser: Browser;
+  /** Opens one more page, in its own browser context, for another person. */
+  readonly openPage: () => Promise<Page>;
 }
 
 /**

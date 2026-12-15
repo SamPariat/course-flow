@@ -50,7 +50,7 @@ The PRD describes a data-heavy dashboard for students (planner, garden, classroo
 | The two textbook PDFs (§8.3) | `fpdf2`, generated server-side: syllabus-only plan and total plan |
 | AI marking of PYQ tests | `google-genai` (Gemini SDK), called only from the worker; `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env` (model name chosen from current docs at build time). See "PYQ tests and scoring". |
 | CSV import/export | stdlib `csv` (add polars later only if analytics outgrows SQL) |
-| Serving the frontend | FastAPI `StaticFiles` serves the built React app, with fallback to `index.html`. Same origin as the API, so one port and no CORS. |
+| Serving the frontend | An inbound HTTP adapter in FastAPI serves the built React app when `WEB_DIST_DIR` is set (the production image sets it; development leaves it unset and uses the Vite dev server): real files as they are, any other GET outside `/api/` as `index.html`, and unknown `/api/...` paths keep the JSON 404. Same origin as the API, so one port and no CORS. HTML responses carry a Content-Security-Policy with every source `'self'` (no inline script or style); JSON and files keep `default-src 'none'`. |
 
 Account isolation: every personal table has `user_id`; all personal queries go through one repository layer that always filters by the signed-in user, and child rows carry a composite FK `(parent_id, user_id)` so the database itself refuses a row that points at another user's parent. Catalog tables are read-only to students. Tests prove one account can't read or change another's data.
 
@@ -62,7 +62,7 @@ Domain logic lives in Python only:
 
 MySQL details: 8.4 LTS, InnoDB, `utf8mb4`, strict SQL mode (`STRICT_ALL_TABLES`, so bad values error instead of being silently truncated), times stored as UTC `DATETIME(6)`, foreign keys everywhere. Deleting never silently destroys student work: see the delete rules under "Table definitions" (this replaces §8.6's "removing a resource removes its notes", since resources are now shared).
 
-Python runtime deps: fastapi[standard], sqlmodel, alembic, pymysql, cryptography, pwdlib[argon2], pyjwt, casbin, casbin-sqlalchemy-adapter, google-genai, dependency-injector, pypdf, fpdf2, segno, structlog (httpx and uvicorn come with fastapi[standard]). Dev: pytest, ruff, basedpyright, import-linter, pre-commit. Managed with `uv`.
+Python runtime deps: fastapi[standard], sqlmodel, alembic, pymysql, cryptography, pwdlib[argon2], pyjwt, casbin, casbin-sqlalchemy-adapter, google-genai, pypdf, fpdf2, segno, structlog (httpx and uvicorn come with fastapi[standard]). No dependency-injection library: the composition root is hand-wired. Dev: pytest, ruff, basedpyright, import-linter, pre-commit. Managed with `uv`.
 
 ## Admin panel and permissions (Casbin)
 
@@ -377,7 +377,7 @@ AttemptResult { attempt_id, score, max_marks, percent, score_includes_self,
 | `GET /admin/access-requests/{id}/proof` | access_requests:manage | none | the image (`no-store`) |
 | `POST /admin/access-requests/{id}/approve` | access_requests:manage | `AccessDecision { role: student\|editor, note? }` | `AccessRequestRead` (user becomes active) |
 | `POST /admin/access-requests/{id}/reject` | access_requests:manage | `AccessDecision { note? }` | `AccessRequestRead` |
-| `GET /admin/summary` | admin or editor | none | `AdminSummary { pending_requests, failed_jobs_today, ai_budget_used_percent }` (sidebar badges) |
+| `GET /admin/summary` | summary:read (admin, editor) | none | `AdminSummary { pending_requests, failed_jobs_today, ai_budget_used_percent }` (sidebar badges). **Built so far:** only `pending_requests`, an integer when the caller holds `access_requests:manage` and null otherwise (an editor gets null); the other two fields arrive with jobs and the AI budget. The frontend reads it again on every page change and when the window regains focus. |
 | `GET /admin/settings/payment`, `PUT` | settings:manage | `PaymentSettings { upi_id, payee_name, amount_inr?, payment_note?, signup_mode }` | `PaymentSettings { …, qr_svg }` |
 | `GET /admin/audit?entity=` | audit:read | none | `Page[AuditEntry { id, actor, action, entity, entity_id, changes, at }]` |
 | `GET /admin/ai-usage?from=&to=&feature=` | users:manage | none | `AiUsageReport { by_feature: [{ feature, calls, failures, rate_limited, input_tokens, output_tokens }], by_day: [...], top_users: [{ user_id, display_name, calls, tokens }], budget: { daily_tokens, used_today } }` |
@@ -688,11 +688,11 @@ Both codebases use **hexagonal architecture (ports and adapters)**: the domain a
 | `application/` | one **use case class** per action (`CreatePlan`, `PreviewReschedule`, `SubmitTestAttempt`, `GradeAnswer`, `ImportQuestionReferences`, `ApproveAccessRequest`, `DeactivateUser`, `SendChatMessage`…), each implementing an inbound port (`ICreatePlanUseCase`); **outbound ports** in `application/ports/` (`IPlanRepository`, `IUnitOfWork`, `IAiClient`, `IRateLimiter`, `IAuthorizer`, `IVideoCatalog`, `IFileStore`, `IPdfRenderer`, `IPdfTextExtractor`, `IQrRenderer`, `IClock`, `IEventBus`); application DTOs as plain dataclasses. |
 | `adapters/inbound/` | `http/`: FastAPI **controller classes** (one per area; constructor-injected use cases; `register(router)` binds methods as routes; Casbin permission per method), Pydantic request/response schemas, error-code mapping. `worker/`: job consumer and `IJobHandler` classes that call use cases. |
 | `adapters/outbound/` | `persistence/`: SQLModel table models (separate from domain entities) + mapper classes + repository and unit-of-work classes; `ai/`: `GeminiClient`, `RateLimitedAiClient`; `auth/`: `CasbinAuthorizer`, JWT/password adapters; `youtube/`, `files/`, `pdf/`, `qr/`, `clock/`. |
-| `bootstrap/` | the composition root: `dependency-injector` `Container` classes for the API process and the worker. |
+| `bootstrap/` | the composition root, hand-wired (no DI library): plain `Container` classes that build each adapter and use case and pass them to their users, for the API process and the worker. |
 
 Validation sits at each boundary: Pydantic schemas validate HTTP input (inbound adapter), domain value objects and entities enforce invariants in their constructors, and MySQL constraints back both up.
 
-- DI: `dependency-injector` containers in `bootstrap/` bind each port to its adapter; tests build a container with fakes.
+- DI: hand-wired composition root, no DI library. The `Container` class in `bootstrap/` builds each adapter and passes it to the use case that needs it through its constructor; tests build use cases directly with fakes. `bootstrap/` also holds `export_openapi` (prints the OpenAPI document without a database or `.env`, for the frontend types) and `create_admin`.
 - Patterns used (each lives in the layer shown):
   | Pattern | Where |
   |---|---|
@@ -749,7 +749,7 @@ What runs where:
 
 The only things needed on the host are Docker Desktop, Git and an editor. No Python, uv, Node, pnpm or MySQL installs: running, testing, linting, formatting, migrations and code generation all happen in containers.
 
-- **Dockerfile**, multi-stage: `web-dev` (Node + pnpm via corepack) → `web-build` (`pnpm install --frozen-lockfile && pnpm build`) · `api-dev` (Python 3.13-slim + uv + dev tools) → `runtime` (Python 3.13-slim, production deps and the built app only, non-root).
+- **Dockerfile**, multi-stage: `web-dev` (Node + pnpm via corepack) → `web-build` (`pnpm install --frozen-lockfile && pnpm build`; the root Dockerfile has its own `web-build` stage with the same pinned Node and pnpm, whose `dist` is copied into `runtime` as root-owned, read-only files) · `api-dev` (Python 3.13-slim + uv + dev tools) → `runtime` (Python 3.13-slim, production deps and the built app only, non-root).
 - **`compose.yaml`** (the app as friends use it), three services:
   - `db`: `mysql:8.4`, named volume, healthcheck; not published to the host.
   - `app`: waits for a healthy `db`, runs `alembic upgrade head`, then **uvicorn** on 8000 (`--no-access-log`); `/healthz` healthcheck; published at `${APP_BIND}:${APP_PORT}`, default `127.0.0.1:8000`.
@@ -799,7 +799,7 @@ semester-garden/
       adapters/
         inbound/     http/ (controllers, schemas, errors)   worker/ (job consumer, IJobHandler classes)
         outbound/    persistence/ (SQLModel tables, mappers, repositories)  ai/  auth/  youtube/  files/  pdf/  qr/  clock/  logging/
-      bootstrap/     api_container.py  worker_container.py  main.py  worker.py
+      bootstrap/     container.py  main.py  settings.py  export_openapi.py  create_admin.py  worker.py
     alembic/  tests/{unit (domain + use cases with fakes), integration (adapters + MySQL), api}/
     pyproject.toml (ruff, basedpyright, import-linter contracts)
   web/

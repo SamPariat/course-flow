@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
+import { test } from "./fixtures";
 import { createStudentViaApi, gotoSettled, type IPageFixture, signInThroughUi } from "./support";
 
 test("the language chosen in the app is saved to the account and comes back after signing in", async ({

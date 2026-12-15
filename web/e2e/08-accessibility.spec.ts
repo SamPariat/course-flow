@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
+import { test } from "./fixtures";
 import type { IPageFixture, IViewport } from "./support";
 import {
   ADMIN_EMAIL,

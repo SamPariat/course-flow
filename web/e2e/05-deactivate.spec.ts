@@ -1,23 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
+import { test } from "./fixtures";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
-  BASE_URL,
   createStudentViaApi,
-  type IPageAndBrowserFixture,
+  type IPageAndOpenFixture,
   type IPageFixture,
   signInThroughUi,
 } from "./support";
 
 test("a deactivated person is signed out at once and cannot sign in", async ({
   page,
-  browser,
-}: IPageAndBrowserFixture): Promise<void> => {
+  openPage,
+}: IPageAndOpenFixture): Promise<void> => {
   const student = await createStudentViaApi("leaver");
-  const studentPage = await browser.newPage({
-    baseURL: BASE_URL,
-  });
+  const studentPage = await openPage();
   await signInThroughUi(studentPage, student.email, student.password);
 
   await signInThroughUi(page, ADMIN_EMAIL, ADMIN_PASSWORD);
