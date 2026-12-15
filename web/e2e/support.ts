@@ -1,4 +1,11 @@
-import { type APIResponse, type Browser, expect, type Page, request } from "@playwright/test";
+import {
+  type APIResponse,
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+  request,
+} from "@playwright/test";
 
 /** Where the app is served. */
 export const BASE_URL: string = process.env["E2E_BASE_URL"] ?? "http://localhost:5180";
@@ -153,4 +160,37 @@ export async function overflowingElements(page: Page): Promise<string[]> {
       .slice(0, 5)
       .map(([over, name]: [number, string]): string => `${name} (+${String(Math.round(over))}px)`);
   });
+}
+
+/**
+ * Checks that an `<img>` really decoded (a broken image is still "visible" but has no width).
+ *
+ * @param image - Locator for one image.
+ */
+export async function expectImageLoaded(image: Locator): Promise<void> {
+  await expect
+    .poll(async (): Promise<number> =>
+      image.evaluate((element: Element): number =>
+        element instanceof HTMLImageElement ? element.naturalWidth : 0,
+      ),
+    )
+    .toBeGreaterThan(0);
+}
+
+/**
+ * Waits for something to be visible and, when it is not, fails with what the page shows instead,
+ * so a rare failure explains itself.
+ *
+ * @param page - The browser page.
+ * @param target - What should become visible.
+ */
+export async function expectVisibleOrExplain(page: Page, target: Locator): Promise<void> {
+  try {
+    await expect(target).toBeVisible();
+  } catch (error: unknown) {
+    const shown = await page.locator("body").innerText();
+    throw new Error(`${page.url()} shows: ${shown.replace(/\s+/gu, " ").slice(0, 600)}`, {
+      cause: error,
+    });
+  }
 }

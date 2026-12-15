@@ -45,29 +45,34 @@ services:
     ports:
       - "127.0.0.1:5180:5180"
 
-  # Headless browser for the screenshots in web/screenshots/. Uses the official
-  # Playwright image as its unprivileged `pwuser`; the npm package is installed
-  # outside the project at run time, so package.json stays unchanged.
+  # Headless browser for the screenshots in web/screenshots/. The official Playwright image as its
+  # unprivileged `pwuser`; it shares the dev server's network namespace (so the browser opens
+  # http://localhost:5180, matching the backend's PUBLIC_URL) and uses the project's own
+  # @playwright/test from the read-only node_modules mount. Only web/screenshots is writable.
   web-shots:
     image: mcr.microsoft.com/playwright:v1.66.0-noble
     profiles: ["tools"]
     user: pwuser
     working_dir: /work
+    network_mode: "service:web"
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
     environment:
-      TARGET_URL: http://devserver:5180
+      TARGET_URL: http://localhost:5180
+      E2E_ADMIN_EMAIL: ${E2E_ADMIN_EMAIL:-}
+      E2E_ADMIN_PASSWORD: ${E2E_ADMIN_PASSWORD:-}
     volumes:
-      - ./web/scripts:/work/scripts:ro
+      - ./web:/work:ro
+      - web_node_modules:/work/node_modules:ro
       - ./web/screenshots:/work/screenshots
     depends_on:
       - web
     command:
       - sh
       - -c
-      - "id -u && mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-save --no-audit --no-fund playwright@1.66.0 >/dev/null && cd /work && node scripts/screenshots.mjs"
+      - "id -u && node scripts/screenshots.mjs"
 
   # End-to-end tests (Playwright + axe) in the official Playwright image, as its unprivileged
   # `pwuser`. It shares the dev server's network namespace, so the browser opens
@@ -87,6 +92,7 @@ services:
       E2E_BASE_URL: http://localhost:5180
       E2E_ADMIN_EMAIL: ${E2E_ADMIN_EMAIL:-}
       E2E_ADMIN_PASSWORD: ${E2E_ADMIN_PASSWORD:-}
+      E2E_ARGS: ${E2E_ARGS:-}
     volumes:
       - ./web:/work:ro
       - web_node_modules:/work/node_modules:ro
@@ -95,7 +101,7 @@ services:
     command:
       - sh
       - -c
-      - "id -u && node node_modules/@playwright/test/cli.js test"
+      - "id -u && node node_modules/@playwright/test/cli.js test $$E2E_ARGS"
 
 volumes:
   web_node_modules:

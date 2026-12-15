@@ -5,6 +5,7 @@ import type { IPageFixture, IViewport } from "./support";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
+  expectVisibleOrExplain,
   overflowingElements,
   sidewaysOverflow,
   signInThroughUi,
@@ -48,7 +49,7 @@ const ADMIN_SCREENS: readonly IScreen[] = [
 ].map((path: string): IScreen => ({
   path,
   ready: async (page: Page): Promise<void> => {
-    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+    await expectVisibleOrExplain(page, page.getByRole("main").getByRole("heading", { level: 1 }));
     await page.waitForLoadState("networkidle");
   },
 }));

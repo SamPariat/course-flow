@@ -21,10 +21,19 @@ describe("safeNextPath", (): void => {
 
 describe("svgDataUrl", (): void => {
   it("encodes the markup so it cannot leave the attribute", (): void => {
-    const url = svgDataUrl("<svg a=\"1\" b='2'>#</svg>");
+    const url = svgDataUrl('<svg xmlns="http://www.w3.org/2000/svg" a="1" b=\'2\'>#</svg>');
     expect(url.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true);
     expect(url).not.toMatch(/["<> #]/u);
-    expect(decodeURIComponent(url.split(",")[1] ?? "")).toBe("<svg a=\"1\" b='2'>#</svg>");
+    expect(decodeURIComponent(url.split(",")[1] ?? "")).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" a="1" b=\'2\'>#</svg>',
+    );
+  });
+
+  it("adds the namespace the server leaves out, once", (): void => {
+    const bare = decodeURIComponent(svgDataUrl(`<svg width="1"></svg>`).split(",")[1] ?? "");
+    expect(bare).toBe(`<svg xmlns="http://www.w3.org/2000/svg" width="1"></svg>`);
+    const full = `<svg xmlns="http://www.w3.org/2000/svg"></svg>`;
+    expect(decodeURIComponent(svgDataUrl(full).split(",")[1] ?? "")).toBe(full);
   });
 
   it("recognises a UPI payment link", (): void => {
