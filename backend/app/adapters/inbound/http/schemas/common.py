@@ -3,9 +3,10 @@
 
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 from pydantic_core import PydanticCustomError
 
+from app.adapters.validation.emails import InvalidEmailError, validated_email
 from app.application.accounts.dto import Page as PageDto
 from app.domain.accounts.rules import is_valid_display_name, is_valid_password
 
@@ -16,7 +17,26 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
 
 
-type TEmail = Annotated[EmailStr, StringConstraints(max_length=254)]
+def _check_email(value: str) -> str:
+    """Validate and normalise an email with the shared validator.
+
+    Args:
+        value: The address as typed.
+
+    Returns:
+        The normalised address.
+
+    Raises:
+        PydanticCustomError: ``invalid_email``.
+    """
+    try:
+        return validated_email(value)
+    except InvalidEmailError as error:
+        code = "invalid_email"
+        raise PydanticCustomError(code, code) from error
+
+
+type TEmail = Annotated[str, StringConstraints(max_length=254), AfterValidator(_check_email)]
 
 
 def _check_display_name(value: str) -> str:
