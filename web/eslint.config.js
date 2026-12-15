@@ -221,6 +221,7 @@ export default defineConfig(
       globals: {
         console: "readonly",
         process: "readonly",
+        Buffer: "readonly",
         URL: "readonly",
         document: "readonly",
         window: "readonly",
