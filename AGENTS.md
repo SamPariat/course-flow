@@ -16,7 +16,7 @@ A study planner for university students: subjects, lectures, books and past pape
 - No ngrok or other tunnel. The app binds to `127.0.0.1` by default.
 
 ## Libraries
-- Backend runtime: fastapi[standard], sqlmodel, alembic, pymysql, cryptography, pwdlib[argon2], pyjwt, casbin, casbin-sqlalchemy-adapter, google-genai, dependency-injector, pypdf, fpdf2, segno, structlog. Dev: pytest, ruff, basedpyright, import-linter, pre-commit.
+- Backend runtime: fastapi[standard], sqlmodel, alembic, pymysql, cryptography, pwdlib[argon2], pyjwt, casbin, casbin-sqlalchemy-adapter, google-genai, pypdf, fpdf2, segno, structlog. Dev: pytest, ruff, basedpyright, import-linter, pre-commit.
 - Frontend: the list in the plan's "Frontend" section.
 - Add a library only when its feature is being built. Anything not listed needs the orchestrator's OK. Pin exact versions in lockfiles, and check current docs or the installed source instead of trusting memory.
 

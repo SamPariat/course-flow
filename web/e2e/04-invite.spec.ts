@@ -1,11 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
+import { test } from "./fixtures";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
-  BASE_URL,
   gotoSettled,
-  type IPageAndBrowserFixture,
+  type IPageAndOpenFixture,
   signInThroughUi,
   STUDENT_PASSWORD,
   uniqueEmail,
@@ -13,8 +13,8 @@ import {
 
 test("an admin creates an invite and someone signs up with it", async ({
   page,
-  browser,
-}: IPageAndBrowserFixture): Promise<void> => {
+  openPage,
+}: IPageAndOpenFixture): Promise<void> => {
   await signInThroughUi(page, ADMIN_EMAIL, ADMIN_PASSWORD);
   await page.goto("/admin/invites");
   await page.getByRole("button", { name: "Create invite" }).click();
@@ -22,7 +22,7 @@ test("an admin creates an invite and someone signs up with it", async ({
   expect(code.length).toBeGreaterThan(8);
   await page.getByRole("button", { name: "Close" }).click();
 
-  const visitor = await browser.newPage({ baseURL: BASE_URL });
+  const visitor = await openPage();
   const email = uniqueEmail("invited");
   await gotoSettled(visitor, "/sign-up");
   await visitor.getByRole("tab", { name: "I have an invite code" }).click();
@@ -36,7 +36,7 @@ test("an admin creates an invite and someone signs up with it", async ({
   await expect(visitor.getByRole("link", { name: "Access requests" })).toHaveCount(0);
 
   // The code works once.
-  const again = await browser.newPage({ baseURL: BASE_URL });
+  const again = await openPage();
   await gotoSettled(again, "/sign-up");
   await again.getByRole("tab", { name: "I have an invite code" }).click();
   await again.getByLabel("Invite code", { exact: true }).fill(code);

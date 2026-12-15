@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
+import { test } from "./fixtures";
 import {
-  BASE_URL,
   createStudentViaApi,
   gotoSettled,
-  type IPageAndBrowserFixture,
+  type IPageAndOpenFixture,
   type IPageFixture,
   signInThroughUi,
 } from "./support";
@@ -41,11 +41,11 @@ test("changing the password keeps this device signed in and replaces the old pas
 
 test("sign out everywhere ends other sessions too", async ({
   page,
-  browser,
-}: IPageAndBrowserFixture): Promise<void> => {
+  openPage,
+}: IPageAndOpenFixture): Promise<void> => {
   const student = await createStudentViaApi("everywhere");
   await signInThroughUi(page, student.email, student.password);
-  const other = await browser.newPage({ baseURL: BASE_URL });
+  const other = await openPage();
   await signInThroughUi(other, student.email, student.password);
 
   await gotoSettled(page, "/settings");

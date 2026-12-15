@@ -103,5 +103,40 @@ services:
       - -c
       - "id -u && node node_modules/@playwright/test/cli.js test $$E2E_ARGS"
 
+  # The same end-to-end tests against the production app (`make up`: the built frontend served by
+  # FastAPI with its Content-Security-Policy). It joins that stack's network (APP_NETWORK) and
+  # forwards localhost:E2E_PORT to the app, so the browser's origin equals the app's PUBLIC_URL. A
+  # policy violation fails the test. Same unprivileged user and dropped capabilities as web-e2e.
+  web-e2e-prod:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    profiles: ["tools"]
+    user: pwuser
+    working_dir: /work
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      E2E_BASE_URL: http://localhost:${E2E_PORT:-8000}
+      E2E_PORT: ${E2E_PORT:-8000}
+      E2E_ADMIN_EMAIL: ${E2E_ADMIN_EMAIL:-}
+      E2E_ADMIN_PASSWORD: ${E2E_ADMIN_PASSWORD:-}
+      E2E_ARGS: ${E2E_ARGS:-}
+    volumes:
+      - ./web:/work:ro
+      - web_node_modules:/work/node_modules:ro
+    networks:
+      - app
+    command:
+      - sh
+      - -c
+      - "id -u && node scripts/forward.mjs $$E2E_PORT app:8000 & sleep 1 && node node_modules/@playwright/test/cli.js test $$E2E_ARGS"
+
+networks:
+  # The production app's own network, made by `docker compose -f compose.yaml up`.
+  app:
+    name: ${APP_NETWORK:-sg_followups_default}
+    external: true
+
 volumes:
   web_node_modules:
