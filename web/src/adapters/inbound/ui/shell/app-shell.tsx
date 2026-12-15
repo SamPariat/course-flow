@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   type JSX,
@@ -7,18 +8,25 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
 import { DEFAULT_LANGUAGE, isLanguage, type TLanguage } from "../../../../domain/language/language";
 import { useService } from "../app/container-context";
+import { useCurrentUser } from "../app/current-user";
 import { ErrorBoundary } from "../app/error-boundary";
 import { type IShellActions, ShellActionsProvider } from "../app/shell-actions";
 import { ToastRegion } from "../design-system/toast";
 import { isTypingTarget, useShortcuts } from "../hooks/use-shortcuts";
 import { useStudyTimer } from "../hooks/use-study-timer";
-import { type INavItem, NAV_ITEMS, type TTranslationKey } from "../navigation/nav-items";
+import {
+  type INavItem,
+  NAV_ITEMS,
+  type TTranslationKey,
+  visibleItems,
+} from "../navigation/nav-items";
 import { Backdrop } from "./backdrop";
 import { CommandPalette, type IPaletteAction } from "./command-palette";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -33,16 +41,25 @@ interface IToastState {
   readonly key: TTranslationKey;
 }
 
+/** Props for `AppShell`. */
+export interface IAppShellProps {
+  /** What to show in the content area; the current route's screen when omitted. */
+  readonly children?: ReactNode;
+}
+
 /**
- * The frame around every screen: skip link, sidebar, top bar, status bar, phone tab bar,
+ * The frame around every signed-in screen: skip link, sidebar, top bar, status bar, phone tab bar,
  * command palette, shortcuts list and the live toast. Everything works from the keyboard.
  *
+ * @param props - Optionally what to show instead of the current route.
  * @returns The shell with the current screen inside.
  */
-export function AppShell(): JSX.Element {
+export function AppShell(props: IAppShellProps): JSX.Element {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const session = useService(TOKENS.session).current();
+  const me = useCurrentUser();
+  const queryClient = useQueryClient();
+  const signOut = useService(TOKENS.signOut);
   const i18nService = useService(TOKENS.i18n);
   const timer = useStudyTimer();
   const [paletteOpen, setPaletteOpen] = useState<boolean>(false);
@@ -56,9 +73,8 @@ export function AppShell(): JSX.Element {
   const language: TLanguage = isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
 
   const destinations = useMemo(
-    (): readonly INavItem[] =>
-      NAV_ITEMS.filter((item: INavItem): boolean => item.group !== "admin" || session.isAdmin),
-    [session.isAdmin],
+    (): readonly INavItem[] => visibleItems(NAV_ITEMS, me.permissions),
+    [me.permissions],
   );
 
   const go = useCallback(
@@ -114,6 +130,9 @@ export function AppShell(): JSX.Element {
       openPalette: (): void => {
         setPaletteOpen(true);
       },
+      notify: (key: TTranslationKey): void => {
+        setToast({ open: true, key });
+      },
     }),
     [],
   );
@@ -146,6 +165,22 @@ export function AppShell(): JSX.Element {
       run: (): void => {
         setPaletteOpen(false);
         void i18nService.changeLanguage(language === "en" ? "hi" : "en");
+      },
+    },
+    {
+      id: "signOut",
+      labelKey: "auth.signOut.action",
+      run: (): void => {
+        setPaletteOpen(false);
+        signOut
+          .execute()
+          .then((): void => {
+            queryClient.clear();
+            void navigate({ to: "/sign-in" });
+          })
+          .catch((): void => {
+            setToast({ open: true, key: "auth.signOut.failed" });
+          });
       },
     },
     {
@@ -189,7 +224,7 @@ export function AppShell(): JSX.Element {
         >
           <ErrorBoundary key={pathname}>
             <ShellActionsProvider actions={shellActions}>
-              <Outlet />
+              {props.children ?? <Outlet />}
             </ShellActionsProvider>
           </ErrorBoundary>
         </main>

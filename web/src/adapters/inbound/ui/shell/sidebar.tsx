@@ -3,10 +3,16 @@ import { Sprout } from "lucide-react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TOKENS } from "../../../../application/services";
-import { useService } from "../app/container-context";
+import { PendingBadge } from "../admin/pending-badge";
+import { useCurrentUser } from "../app/current-user";
 import { Kbd } from "../design-system/kbd";
-import { type INavGroup, type INavItem, NAV_GROUPS, NAV_ITEMS } from "../navigation/nav-items";
+import {
+  type INavGroup,
+  type INavItem,
+  NAV_GROUPS,
+  NAV_ITEMS,
+  visibleItems,
+} from "../navigation/nav-items";
 import { SaveStateCard } from "./save-state";
 
 const LINK =
@@ -19,10 +25,8 @@ const LINK =
  */
 export function Sidebar(): JSX.Element {
   const { t } = useTranslation();
-  const session = useService(TOKENS.session).current();
-  const visible = NAV_ITEMS.filter(
-    (item: INavItem): boolean => item.group !== "admin" || session.isAdmin,
-  );
+  const me = useCurrentUser();
+  const visible = visibleItems(NAV_ITEMS, me.permissions);
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-sidebar flex-col border-r border-line bg-panel md:flex">
@@ -45,6 +49,7 @@ export function Sidebar(): JSX.Element {
                     <Link to={item.to} activeOptions={{ exact: item.to === "/" }} className={LINK}>
                       <item.icon aria-hidden="true" className="size-4 shrink-0" />
                       <span className="min-w-0 flex-1">{t(item.labelKey)}</span>
+                      {item.to === "/admin/access-requests" ? <PendingBadge /> : null}
                       <span
                         aria-hidden="true"
                         className="hidden gap-1 group-data-[status=active]:flex"
