@@ -4,6 +4,7 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from sqlalchemy import func
 from sqlmodel import Session, col, delete, select
 
 from app.adapters.outbound.persistence.repositories.common import (
@@ -328,10 +329,27 @@ class SqlAccessRequestRepository:
         Returns:
             The number of requests.
         """
-        statement = select(acc.AccessRequest).where(
-            col(acc.AccessRequest.ip) == ip, col(acc.AccessRequest.created_at) >= to_db(since)
+        statement = (
+            select(func.count())
+            .select_from(acc.AccessRequest)
+            .where(
+                col(acc.AccessRequest.ip) == ip, col(acc.AccessRequest.created_at) >= to_db(since)
+            )
         )
-        return len(self._session.exec(statement).all())
+        return self._session.exec(statement).one()
+
+    def count_pending(self) -> int:
+        """Count requests that still wait for a decision.
+
+        Returns:
+            The number of pending requests.
+        """
+        statement = (
+            select(func.count())
+            .select_from(acc.AccessRequest)
+            .where(col(acc.AccessRequest.status) == RequestStatus.PENDING.value)
+        )
+        return self._session.exec(statement).one()
 
 
 class SqlSettingsRepository:

@@ -188,6 +188,7 @@ class FakeAccessRequests:
     def __init__(self) -> None:
         """Start with no recent requests."""
         self.recent = 0
+        self.pending = 0
         self.added = 0
 
     def add(  # noqa: PLR0913
@@ -240,6 +241,10 @@ class FakeAccessRequests:
     ) -> list[AccessRequestListing]:
         """Nothing stored."""
         return []
+
+    def count_pending(self) -> int:
+        """Return the preset pending count."""
+        return self.pending
 
     def count_since(self, ip: bytes, since: datetime) -> int:  # noqa: ARG002
         """Return the preset number of recent requests."""

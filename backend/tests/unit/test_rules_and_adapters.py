@@ -124,6 +124,7 @@ def test_qr_is_an_svg() -> None:
     """The QR adapter returns inline SVG."""
     svg = SegnoQrRenderer().svg("upi://pay?pa=a%40okbank&pn=S&cu=INR")
     assert svg.startswith("<svg")
+    assert 'xmlns="http://www.w3.org/2000/svg"' in svg
     assert "</svg>" in svg
 
 

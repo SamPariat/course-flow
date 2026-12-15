@@ -364,6 +364,14 @@ class IAccessRequestRepository(Protocol):
         """
         ...
 
+    def count_pending(self) -> int:
+        """Count requests that still wait for a decision (one COUNT query).
+
+        Returns:
+            The number of pending requests.
+        """
+        ...
+
 
 class ISettingsRepository(Protocol):
     """The single payment-settings row."""

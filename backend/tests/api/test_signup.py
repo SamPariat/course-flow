@@ -162,6 +162,7 @@ def test_signup_info_shows_qr_and_encoded_link_after_settings_change(
     with world.client() as client:
         info = as_object(client.get(f"{API}/signup/info"))
         assert str(info["qr_svg"]).startswith("<svg")
+        assert 'xmlns="http://www.w3.org/2000/svg"' in str(info["qr_svg"])
         assert info["upi_link"] == (
             "upi://pay?pa=shop%40okbank&pn=Fern%20%26%20Co&am=249.50&cu=INR&tn=Semester%20Garden%20fee"
         )

@@ -84,6 +84,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         get_settings=wiring.get_settings,
         update_settings=wiring.update_settings,
         list_audit=wiring.list_audit,
+        get_summary=wiring.get_summary,
     ).register(api)
     app.include_router(api)
     return app
