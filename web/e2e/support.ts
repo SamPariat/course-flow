@@ -1,10 +1,10 @@
-import { type Browser, expect, type Page, request } from "@playwright/test";
+import { type APIResponse, type Browser, expect, type Page, request } from "@playwright/test";
 
 /** Where the app is served. */
 export const BASE_URL: string = process.env["E2E_BASE_URL"] ?? "http://localhost:5180";
 
 /** The admin created for this run, by the `web-e2e` make target. */
-export const ADMIN_EMAIL: string = process.env["E2E_ADMIN_EMAIL"] ?? "admin@example.test";
+export const ADMIN_EMAIL: string = process.env["E2E_ADMIN_EMAIL"] ?? "admin@example.com";
 
 /** Password of that admin; random per run and never stored. */
 export const ADMIN_PASSWORD: string = process.env["E2E_ADMIN_PASSWORD"] ?? "";
@@ -37,10 +37,10 @@ export const VIEWPORTS: readonly IViewport[] = [
  * Makes an email address nobody has used in this database.
  *
  * @param prefix - A word that says what the account is for.
- * @returns For example `nia-k3x9a2@example.test`.
+ * @returns For example `nia-k3x9a2@example.com`.
  */
 export function uniqueEmail(prefix: string): string {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8)}@example.test`;
+  return `${prefix}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 }
 
 /**
@@ -52,10 +52,10 @@ export function uniqueEmail(prefix: string): string {
  */
 export async function signInThroughUi(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.getByRole("navigation").first()).toBeVisible();
 }
 
 /** What a student made through the API looks like. */
@@ -64,6 +64,15 @@ export interface IStudent {
   readonly email: string;
   /** Password. */
   readonly password: string;
+}
+
+/**
+ * Fails with the status and body when an API call did not succeed.
+ *
+ * @param response - The response to check.
+ */
+async function expectOk(response: APIResponse): Promise<void> {
+  expect(response.ok(), `${String(response.status())} ${await response.text()}`).toBe(true);
 }
 
 /**
@@ -79,11 +88,11 @@ export async function createStudentViaApi(prefix: string): Promise<IStudent> {
   const signIn = await admin.post("/api/v1/auth/sign-in", {
     data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
   });
-  expect(signIn.ok()).toBe(true);
+  await expectOk(signIn);
   const invite = await admin.post("/api/v1/admin/invites", {
     data: { role: "student", expires_in_days: 7 },
   });
-  expect(invite.ok()).toBe(true);
+  await expectOk(invite);
   const body: unknown = await invite.json();
   const code = typeof body === "object" && body !== null && "code" in body ? body.code : null;
   expect(typeof code).toBe("string");
@@ -94,7 +103,7 @@ export async function createStudentViaApi(prefix: string): Promise<IStudent> {
   const signUp = await anonymous.post("/api/v1/auth/sign-up", {
     data: { invite_code: code, email, display_name: "E2E Student", password: STUDENT_PASSWORD },
   });
-  expect(signUp.ok()).toBe(true);
+  await expectOk(signUp);
   await anonymous.dispose();
   return { email, password: STUDENT_PASSWORD };
 }
@@ -123,4 +132,25 @@ export interface IPageAndBrowserFixture {
   readonly page: Page;
   /** The browser, to open more pages for other people. */
   readonly browser: Browser;
+}
+
+/**
+ * Names the elements that stick out past the right edge of the window, to explain an overflow.
+ *
+ * @param page - The browser page.
+ * @returns Up to five short descriptions, widest overshoot first.
+ */
+export async function overflowingElements(page: Page): Promise<string[]> {
+  return page.evaluate((): string[] => {
+    const limit = document.documentElement.clientWidth;
+    return Array.from(document.body.querySelectorAll("*"))
+      .map((element: Element): [number, string] => [
+        element.getBoundingClientRect().right - limit,
+        `${element.tagName.toLowerCase()}.${(element.getAttribute("class") ?? "").slice(0, 60)}`,
+      ])
+      .filter(([over]: [number, string]): boolean => over > 0)
+      .sort((a: [number, string], b: [number, string]): number => b[0] - a[0])
+      .slice(0, 5)
+      .map(([over, name]: [number, string]): string => `${name} (+${String(Math.round(over))}px)`);
+  });
 }

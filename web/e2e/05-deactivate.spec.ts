@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
+  BASE_URL,
   createStudentViaApi,
   type IPageAndBrowserFixture,
   type IPageFixture,
@@ -15,7 +16,7 @@ test("a deactivated person is signed out at once and cannot sign in", async ({
 }: IPageAndBrowserFixture): Promise<void> => {
   const student = await createStudentViaApi("leaver");
   const studentPage = await browser.newPage({
-    baseURL: new URL(page.url() || "http://localhost:5180").origin,
+    baseURL: BASE_URL,
   });
   await signInThroughUi(studentPage, student.email, student.password);
 
@@ -50,14 +51,12 @@ test("a deactivated person is signed out at once and cannot sign in", async ({
   await expect(page.getByRole("row").filter({ hasText: student.email })).toContainText("Active");
 });
 
-test("the last admin cannot deactivate themselves", async ({
+test("an admin cannot deactivate their own account", async ({
   page,
 }: IPageFixture): Promise<void> => {
   await signInThroughUi(page, ADMIN_EMAIL, ADMIN_PASSWORD);
   await page.goto("/admin/users");
   const row = page.getByRole("row").filter({ hasText: ADMIN_EMAIL });
   await expect(row).toBeVisible();
-  await row.getByRole("button", { name: "Deactivate" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Deactivate" }).click();
-  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+  await expect(row.getByRole("button", { name: "Deactivate" })).toBeDisabled();
 });

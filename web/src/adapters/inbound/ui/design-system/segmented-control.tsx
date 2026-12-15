@@ -43,7 +43,7 @@ export function SegmentedControl(props: ISegmentedControlProps): JSX.Element {
       orientation="horizontal"
       value={value}
       onValueChange={onValueChange}
-      className="inline-flex gap-0.5 rounded-full border border-control-line bg-raised p-0.5 max-md:min-h-target max-md:items-center"
+      className="rounded-3xl inline-flex max-w-full flex-wrap gap-0.5 border border-control-line bg-raised p-0.5 max-md:min-h-target max-md:items-center"
     >
       {options.map((option: ISegmentedOption): JSX.Element => (
         <RadioGroup.Item

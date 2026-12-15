@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
+  BASE_URL,
   type IPageAndBrowserFixture,
   signInThroughUi,
 } from "./support";
@@ -26,7 +27,7 @@ test("the admin sets the UPI details and the sign-up page shows them with a QR",
   await expect(page.getByText("Payment settings saved").first()).toBeVisible();
   await expect(page.getByRole("img", { name: /UPI QR code/u })).toBeVisible();
 
-  const visitor = await browser.newPage({ baseURL: page.url().split("/admin")[0] ?? "" });
+  const visitor = await browser.newPage({ baseURL: BASE_URL });
   await visitor.goto("/sign-up");
   await expect(visitor.getByRole("img", { name: /UPI QR code/u })).toBeVisible();
   await expect(visitor.getByText("garden@okbank")).toBeVisible();

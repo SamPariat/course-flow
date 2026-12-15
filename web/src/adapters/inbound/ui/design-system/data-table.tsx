@@ -64,9 +64,9 @@ export function DataTable<TRow extends object>(props: IDataTableProps<TRow>): JS
   });
 
   return (
-    <table className="w-full min-w-0 border-collapse text-left text-sm max-md:block">
+    <table className="w-full min-w-0 border-collapse text-left text-sm max-lg:block">
       <caption className="sr-only">{caption}</caption>
-      <thead className="max-md:sr-only">
+      <thead className="max-lg:sr-only">
         {table.getHeaderGroups().map((group: HeaderGroup<TFeatures, TRow>): JSX.Element => (
           <tr key={group.id} className="border-b border-line-strong">
             {group.headers.map((header: Header<TFeatures, TRow>): JSX.Element => (
@@ -77,17 +77,17 @@ export function DataTable<TRow extends object>(props: IDataTableProps<TRow>): JS
           </tr>
         ))}
       </thead>
-      <tbody className="max-md:block">
+      <tbody className="max-lg:block">
         {table.getRowModel().rows.map((row: Row<TFeatures, TRow>): JSX.Element => (
           <tr
             key={row.id}
-            className="border-b border-line align-top max-md:mb-3 max-md:block max-md:rounded-lg max-md:border max-md:border-line-strong max-md:bg-panel max-md:p-3"
+            className="border-b border-line align-top max-lg:mb-3 max-lg:block max-lg:rounded-lg max-lg:border max-lg:border-line-strong max-lg:bg-panel max-lg:p-3"
           >
             {row.getAllCells().map((cell: Cell<TFeatures, TRow>): JSX.Element => (
               <td
                 key={cell.id}
                 data-label={String(cell.column.columnDef.header)}
-                className="min-w-0 px-3 py-2 break-words text-ink max-md:block max-md:px-0 max-md:py-1 max-md:before:block max-md:before:text-xs max-md:before:text-ink-2 max-md:before:content-[attr(data-label)]"
+                className="min-w-0 px-3 py-2 break-words text-ink max-lg:block max-lg:px-0 max-lg:py-1 max-lg:before:block max-lg:before:text-xs max-lg:before:text-ink-2 max-lg:before:content-[attr(data-label)]"
               >
                 <table.FlexRender cell={cell} />
               </td>
