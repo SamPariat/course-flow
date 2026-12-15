@@ -30,6 +30,7 @@ from app.application.admin.settings_audit import (
     ListAudit,
     UpdatePaymentSettings,
 )
+from app.application.admin.summary import GetAdminSummary
 from app.application.admin.users import ActivateUser, ChangeUserRole, DeactivateUser, ListUsers
 from app.application.ports.services import IClock
 from app.application.ports.unit_of_work import IUnitOfWork
@@ -107,5 +108,6 @@ class Container:
         self.get_settings = GetPaymentSettings(uow_factory, builder)
         self.update_settings = UpdatePaymentSettings(uow_factory, builder, self.clock)
         self.list_audit = ListAudit(uow_factory)
+        self.get_summary = GetAdminSummary(uow_factory, self.authorizer)
         self.uow_factory = uow_factory
         self.hasher = hasher

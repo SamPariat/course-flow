@@ -196,6 +196,12 @@ class PaymentSettingsRead(BaseModel):
     upi_link: str | None
 
 
+class AdminSummaryRead(BaseModel):
+    """Numbers for the sidebar badges; a number is null when the caller may not see it."""
+
+    pending_requests: int | None
+
+
 class AuditEntryRead(BaseModel):
     """An audit entry."""
 

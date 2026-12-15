@@ -708,7 +708,10 @@ def test_seeded_policies_exist(conn: Connection) -> None:
     assert ("admin", "access_requests", "manage") in rows
     assert ("student", "catalog", "read") in rows
     assert ("student", "catalog", "write") not in rows
-    assert len(rows) == 11
+    assert ("admin", "summary", "read") in rows
+    assert ("editor", "summary", "read") in rows
+    assert ("student", "summary", "read") not in rows
+    assert len(rows) == 13
 
 
 def _access_request(conn: Connection, user_id: int, status: str) -> int:

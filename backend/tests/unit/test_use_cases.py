@@ -19,6 +19,7 @@ from app.application.accounts.signup_info import PaymentViewBuilder
 from app.application.accounts.throttle import AttemptThrottle
 from app.application.admin.invites import CreateInvite
 from app.application.admin.settings_audit import UpdatePaymentSettings
+from app.application.admin.summary import GetAdminSummary
 from app.application.admin.users import ChangeUserRole, DeactivateUser
 from app.domain.accounts.errors import (
     AccountDeactivatedError,
@@ -377,3 +378,13 @@ def test_request_access_hashes_the_password_only_when_it_will_be_stored(world: W
     access.execute(_access_command("fresh@example.org"))
     assert world.hasher.hash_calls == 1
     assert world.store.access_requests.added == 1
+
+
+def test_summary_gives_the_count_only_to_callers_who_manage_requests(world: World) -> None:
+    """Admins see the number; everyone else gets None."""
+    admin = world.user("a@example.org", role=Role.ADMIN)
+    editor = world.user("e@example.org", role=Role.EDITOR)
+    world.store.access_requests.pending = 7
+    summary = GetAdminSummary(world.store.open, world.authorizer)
+    assert summary.execute(admin).pending_requests == 7
+    assert summary.execute(editor).pending_requests is None

@@ -31,7 +31,7 @@ def test_sign_in_sets_an_httponly_lax_cookie_and_returns_the_user(world: ApiWorl
     assert response.status_code == HTTPStatus.OK
     assert body["email"] == "ann@example.org"
     assert body["role"] == "editor"
-    assert body["permissions"] == ["audit:read", "catalog:read", "catalog:write"]
+    assert body["permissions"] == ["audit:read", "catalog:read", "catalog:write", "summary:read"]
     assert (body["locale"], body["theme"]) == ("en", "system")
     cookie = response.headers["set-cookie"].lower()
     assert f"{COOKIE}=" in cookie

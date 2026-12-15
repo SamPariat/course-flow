@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query, Response
 
 from app.adapters.inbound.http.schemas.admin import (
     AccessRequestRead,
+    AdminSummaryRead,
     ApproveDecision,
     AuditEntryRead,
     InviteCreate,
@@ -34,6 +35,7 @@ from app.application.admin.settings_audit import (
     ListAudit,
     UpdatePaymentSettings,
 )
+from app.application.admin.summary import GetAdminSummary
 from app.application.admin.users import ActivateUser, ChangeUserRole, DeactivateUser, ListUsers
 from app.domain.accounts.models import (
     AccountStatus,
@@ -89,6 +91,7 @@ class AdminController:
         get_settings: GetPaymentSettings,
         update_settings: UpdatePaymentSettings,
         list_audit: ListAudit,
+        get_summary: GetAdminSummary,
     ) -> None:
         """Create the controller.
 
@@ -108,6 +111,7 @@ class AdminController:
             get_settings: Reads payment settings.
             update_settings: Updates payment settings.
             list_audit: Lists the audit log.
+            get_summary: Counts what needs attention.
         """
         self._guard = guard
         self._create_invite = create_invite
@@ -124,6 +128,7 @@ class AdminController:
         self._get_settings = get_settings
         self._update_settings = update_settings
         self._list_audit = list_audit
+        self._get_summary = get_summary
 
     def register(self, router: APIRouter) -> None:
         """Bind the routes, each with its Casbin permission.
@@ -136,6 +141,7 @@ class AdminController:
         access = [Depends(self._guard.require("access_requests", "manage"))]
         settings = [Depends(self._guard.require("settings", "manage"))]
         audit = [Depends(self._guard.require("audit", "read"))]
+        summary = [Depends(self._guard.require("summary", "read"))]
         add = router.add_api_route
         add(
             "/admin/invites",
@@ -183,6 +189,7 @@ class AdminController:
         add("/admin/settings/payment", self.get_settings, methods=["GET"], dependencies=settings)
         add("/admin/settings/payment", self.put_settings, methods=["PUT"], dependencies=settings)
         add("/admin/audit", self.list_audit, methods=["GET"], dependencies=audit)
+        add("/admin/summary", self.summary, methods=["GET"], dependencies=summary)
 
     def create_invite(self, body: InviteCreate) -> InviteCreated:
         """Create an invite; the code is shown only in this response.
@@ -378,3 +385,13 @@ class AdminController:
         """
         page = self._list_audit.execute(entity, cursor, limit)
         return to_page(page, [AuditEntryRead.from_domain(item) for item in page.items])
+
+    def summary(self) -> AdminSummaryRead:
+        """Count what needs attention (admins and editors only).
+
+        Returns:
+            ``pending_requests`` is a number for callers who manage access requests, else null.
+        """
+        return AdminSummaryRead(
+            pending_requests=self._get_summary.execute(principal().id).pending_requests
+        )

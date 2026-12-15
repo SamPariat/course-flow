@@ -33,6 +33,7 @@ ADMIN_ROUTES: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/admin/settings/payment", None),
     ("PUT", "/admin/settings/payment", SETTINGS),
     ("GET", "/admin/audit", None),
+    ("GET", "/admin/summary", None),
 ]
 
 
@@ -55,7 +56,7 @@ def test_every_admin_route_refuses_anonymous_students_and_editors(
         assert anonymous.request(method, url, json=body).status_code == HTTPStatus.UNAUTHORIZED
     denied = student.request(method, url, json=body)
     assert (denied.status_code, error_code(denied)) == (HTTPStatus.FORBIDDEN, "forbidden")
-    if path != "/admin/audit":
+    if path not in {"/admin/audit", "/admin/summary"}:
         assert editor.request(method, url, json=body).status_code == HTTPStatus.FORBIDDEN
 
 
@@ -299,3 +300,33 @@ def test_preferences_are_per_user_and_need_a_session(world: ApiWorld) -> None:
         assert (
             anonymous.patch(f"{API}/me/preferences", json={}).status_code == HTTPStatus.UNAUTHORIZED
         )
+
+
+def test_summary_counts_pending_requests_for_admins_and_hides_it_from_editors(
+    world: ApiWorld, admin: TestClient
+) -> None:
+    """Admin gets the number, editor gets null, student 403, anonymous 401."""
+    editor = world.signed_in("ed@example.org", Role.EDITOR)
+    student = world.signed_in("stu@example.org")
+    assert as_object(admin.get(f"{API}/admin/summary")) == {"pending_requests": 0}
+    admin.put(f"{API}/admin/settings/payment", json=SETTINGS)
+    with world.client() as visitor:
+        for n in range(3):
+            visitor.post(
+                f"{API}/auth/request-access",
+                data={
+                    "email": f"r{n}@example.org",
+                    "display_name": "R",
+                    "password": PASSWORD,
+                },
+                headers={"X-Forwarded-For": f"198.51.100.{n + 1}"},
+            )
+    assert as_object(admin.get(f"{API}/admin/summary")) == {"pending_requests": 3}
+    assert as_object(editor.get(f"{API}/admin/summary")) == {"pending_requests": None}
+    denied = student.get(f"{API}/admin/summary")
+    assert (denied.status_code, error_code(denied)) == (HTTPStatus.FORBIDDEN, "forbidden")
+    with world.client() as anonymous:
+        assert anonymous.get(f"{API}/admin/summary").status_code == HTTPStatus.UNAUTHORIZED
+    first = as_page(admin.get(f"{API}/admin/access-requests?status=pending")).items[0]
+    admin.post(f"{API}/admin/access-requests/{first['id']}/reject", json={})
+    assert as_object(admin.get(f"{API}/admin/summary")) == {"pending_requests": 2}
