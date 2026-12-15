@@ -30,11 +30,23 @@ ENV HOME=/home/sg UV_CACHE_DIR=/home/sg/.cache/uv
 USER sg
 CMD ["uvicorn", "app.bootstrap.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--reload"]
 
+# Frontend build: the same node image and pinned pnpm as web/Dockerfile (keep them in step). It runs
+# as the image's unprivileged `node` user; only /app/dist leaves this stage.
+FROM node:26-slim AS web-build
+RUN npm install --global pnpm@12.29.0
+RUN mkdir -p /app && chown node:node /app
+WORKDIR /app
+USER node
+COPY --chown=node:node web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml web/.npmrc ./
+RUN pnpm install --frozen-lockfile
+COPY --chown=node:node web/ ./
+RUN pnpm run build
+
 FROM api-base AS api-deps
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
 
-# Runtime image: production dependencies and the app only, non-root.
+# Runtime image: production dependencies, the app and the built frontend, non-root.
 FROM python:3.13-slim AS runtime
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/opt/venv/bin:$PATH"
 RUN groupadd --system --gid 10001 sg \
@@ -45,6 +57,10 @@ WORKDIR /srv/backend
 COPY backend/app ./app
 COPY backend/alembic ./alembic
 COPY backend/alembic.ini ./
+# The built frontend belongs to root and is read-only for `sg`: the app can serve it, not change it.
+COPY --from=web-build --chown=root:root /app/dist /srv/web
+RUN chmod -R u=rwX,go=rX /srv/web
+ENV WEB_DIST_DIR=/srv/web
 USER sg
 EXPOSE 8000
 CMD ["uvicorn", "app.bootstrap.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
