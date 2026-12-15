@@ -139,27 +139,3 @@ export function ProgressScreen(): JSX.Element {
   );
 }
 
-/**
- * Settings screen (not built yet).
- *
- * @returns The placeholder.
- */
-export function SettingsScreen(): JSX.Element {
-  return (
-    <PlaceholderScreen
-      titleKey="screens.settings.title"
-      descriptionKey="screens.settings.description"
-    />
-  );
-}
-
-/**
- * Admin screen (not built yet).
- *
- * @returns The placeholder.
- */
-export function AdminScreen(): JSX.Element {
-  return (
-    <PlaceholderScreen titleKey="screens.admin.title" descriptionKey="screens.admin.description" />
-  );
-}
