@@ -92,7 +92,7 @@ Requests to `/api` are forwarded to the backend at `http://localhost:${APP_PORT}
 | `make web-check` | Prettier, ESLint, Stylelint, TypeScript and the English/Hindi key check |
 | `make web-test` | Vitest unit and component tests |
 | `make web-e2e` | Playwright and axe browser tests against the real backend. **Resets the backend dev database** and creates a throwaway admin |
-| `make web-shots` | screenshots into `web/screenshots/` (also resets the backend dev database) |
+| `make web-shots` | screenshots into `web/screenshots/`, which git ignores (also resets the backend dev database) |
 | `make web-types` | regenerate the API types from the backend's OpenAPI document (needs `.env`; starts the database) |
 | `make web-types-check` | fail if the committed API types are out of date |
 | `make web-fix` | format and apply lint fixes |
