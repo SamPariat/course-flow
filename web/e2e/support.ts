@@ -206,3 +206,26 @@ export async function gotoSettled(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
 }
+
+/**
+ * Checks that a payment QR sits on a white tile (dark modules on a light ground, which phone
+ * cameras need) that is square and large enough to leave a quiet zone around the picture.
+ *
+ * @param page - The browser page.
+ */
+export async function expectQrOnWhiteTile(page: Page): Promise<void> {
+  const tile = page.getByTestId("qr-tile").first();
+  await expect(tile).toBeVisible();
+  await expect(tile).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const box = await tile.boundingBox();
+  const image = await tile.getByRole("img").boundingBox();
+  expect(box).not.toBeNull();
+  expect(image).not.toBeNull();
+  if (box !== null && image !== null) {
+    expect(Math.round(box.width)).toBe(Math.round(box.height));
+    // At least 16 px (4 modules at the drawn size) between the tile edge and the picture.
+    expect(image.x - box.x).toBeGreaterThanOrEqual(16);
+    expect(box.x + box.width - (image.x + image.width)).toBeGreaterThanOrEqual(16);
+    expect(image.y - box.y).toBeGreaterThanOrEqual(16);
+  }
+}

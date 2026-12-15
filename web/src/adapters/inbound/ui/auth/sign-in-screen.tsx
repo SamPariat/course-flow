@@ -103,6 +103,7 @@ export function SignInScreen(): JSX.Element {
         <h1 className="font-serif text-xl text-ink md:text-2xl">{t("auth.signIn.title")}</h1>
         <p className="mt-1 text-sm text-ink-2">{t("auth.signIn.description")}</p>
         <form
+          method="post"
           noValidate
           className="mt-5 flex flex-col gap-4"
           onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {

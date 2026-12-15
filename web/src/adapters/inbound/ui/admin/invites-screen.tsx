@@ -203,6 +203,7 @@ export function InvitesScreen(): JSX.Element {
           {t("admin.invites.new")}
         </h2>
         <form
+          method="post"
           noValidate
           className="mt-3 flex flex-wrap items-end gap-4"
           onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {

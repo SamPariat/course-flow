@@ -275,7 +275,7 @@
     "signIn": "Sign in",
     "pay": {
       "title": "Pay to join",
-      "qrAlt": "UPI QR code for the payment. Scan it with a UPI app.",
+      "qrAltNamed": "UPI QR code to pay {{payee}}, {{amount}}. Scan it with a UPI app.",
       "notSet": "Payment details have not been set up yet. Ask an admin for an invite code.",
       "payee": "Pay to",
       "upiId": "UPI ID",

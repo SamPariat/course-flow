@@ -69,6 +69,30 @@ const SHOTS = [
     width: 360,
     height: 1300,
   },
+  {
+    name: "payment-settings-1440-en",
+    path: "/admin/payment",
+    auth: true,
+    locale: "en",
+    width: 1440,
+    height: 900,
+  },
+  {
+    name: "payment-settings-390-en",
+    path: "/admin/payment",
+    auth: true,
+    locale: "en",
+    width: 390,
+    height: 1900,
+  },
+  {
+    name: "payment-settings-360-hi",
+    path: "/admin/payment",
+    auth: true,
+    locale: "hi",
+    width: 360,
+    height: 2000,
+  },
 ];
 
 /**

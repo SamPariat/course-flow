@@ -80,6 +80,7 @@ export function PasswordCard(): JSX.Element {
       </h2>
       <p className="mt-1 mb-4 text-sm text-ink-2">{t("settings.password.description")}</p>
       <form
+        method="post"
         noValidate
         className="flex max-w-md flex-col gap-4"
         onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {

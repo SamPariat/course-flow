@@ -37,13 +37,26 @@ export function PayCard(props: IPayCardProps): JSX.Element {
       {info.qrSvg === null ? (
         <p className="text-sm text-ink-2">{t("signup.pay.notSet")}</p>
       ) : (
-        <img
-          src={svgDataUrl(info.qrSvg)}
-          alt={t("signup.pay.qrAlt")}
-          width={192}
-          height={192}
-          className="bg-white size-48 self-center rounded-md p-2"
-        />
+        // A light square with a quiet zone: the SVG already has 2 modules of margin and this padding
+        // adds 16 px (4 modules at the drawn size), so phone cameras can read it on the dark theme.
+        <div
+          data-testid="qr-tile"
+          className="size-48 shrink-0 self-center rounded-md bg-qr-tile p-4"
+        >
+          <img
+            src={svgDataUrl(info.qrSvg)}
+            alt={t("signup.pay.qrAltNamed", {
+              payee: info.payeeName ?? info.upiId ?? "",
+              amount:
+                info.amountInr === null
+                  ? t("signup.pay.amountOpen")
+                  : formatRupees(info.amountInr, locale),
+            })}
+            width={160}
+            height={160}
+            className="block size-full"
+          />
+        </div>
       )}
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
         {info.payeeName === null ? null : (
