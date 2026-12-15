@@ -5,6 +5,7 @@ import {
   ADMIN_PASSWORD,
   BASE_URL,
   expectImageLoaded,
+  expectQrOnWhiteTile,
   gotoSettled,
   type IPageAndBrowserFixture,
   signInThroughUi,
@@ -29,11 +30,14 @@ test("the admin sets the UPI details and the sign-up page shows them with a QR",
   await expect(page.getByText("Payment settings saved").first()).toBeVisible();
   await expect(page.getByRole("img", { name: /UPI QR code/u })).toBeVisible();
   await expectImageLoaded(page.getByRole("img", { name: /UPI QR code/u }));
+  await expectQrOnWhiteTile(page);
 
   const visitor = await browser.newPage({ baseURL: BASE_URL });
   await gotoSettled(visitor, "/sign-up");
   await expect(visitor.getByRole("img", { name: /UPI QR code/u })).toBeVisible();
   await expectImageLoaded(visitor.getByRole("img", { name: /UPI QR code/u }));
+  await expectQrOnWhiteTile(visitor);
+  await expect(visitor.getByRole("img", { name: /Semester Garden \(test\), ₹100/u })).toBeVisible();
   await expect(visitor.getByText("garden@okbank")).toBeVisible();
   await expect(visitor.getByRole("tab", { name: "Pay to join" })).toBeVisible();
   await expect(visitor.getByRole("tab", { name: "I have an invite code" })).toBeVisible();

@@ -39,6 +39,9 @@
   --color-link: #8ab4ff;
   --color-link-quiet: #5b95ff;
   --color-on-accent: #fff;
+
+  /* The tile behind a payment QR: cameras need dark modules on a light ground, whatever the theme */
+  --color-qr-tile: #fff;
   --color-focus: #8ab4ff;
 
   /* One colour per subject, the same on every screen */

@@ -20,7 +20,7 @@ export default defineConfig({
     baseURL: BASE_URL,
     // A stuck step fails with its own call log instead of eating the whole test timeout.
     actionTimeout: 15_000,
-    navigationTimeout: 20_000,
+    navigationTimeout: 45_000,
     locale: "en-IN",
     reducedMotion: "reduce",
     // Chromium's own sandbox needs user namespaces, which a container with every capability

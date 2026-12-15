@@ -117,6 +117,7 @@ function PaymentForm(props: IPaymentFormProps): JSX.Element {
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-4"
       onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {
