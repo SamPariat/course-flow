@@ -10,9 +10,15 @@ import {
   type LucideIcon,
   MonitorPlay,
   Network,
+  QrCode,
+  ScrollText,
   Settings,
-  Shield,
+  Ticket,
+  UserCheck,
+  Users,
 } from "lucide-react";
+
+import type { TPermission } from "../../../../domain/account/types";
 
 /** Key of a string in en.json, checked at compile time. */
 export type TTranslationKey = ParseKeys;
@@ -29,7 +35,12 @@ export type TNavPath =
   | "/tests"
   | "/progress"
   | "/settings"
-  | "/admin";
+  | "/admin"
+  | "/admin/access-requests"
+  | "/admin/invites"
+  | "/admin/users"
+  | "/admin/payment"
+  | "/admin/audit";
 
 /** Sidebar group. */
 export type TNavGroup = "plan" | "study" | "track" | "admin";
@@ -46,6 +57,8 @@ export interface INavItem {
   readonly shortcut: string;
   /** Sidebar group. */
   readonly group: TNavGroup;
+  /** Permission (`object:action`) the server must list for this person to see the entry. */
+  readonly permission?: TPermission;
 }
 
 /** Every navigation entry, in sidebar order. */
@@ -66,7 +79,46 @@ export const NAV_ITEMS: readonly INavItem[] = [
   { to: "/tests", labelKey: "nav.tests", icon: FileCheck, shortcut: "y", group: "study" },
   { to: "/progress", labelKey: "nav.progress", icon: ChartColumn, shortcut: "a", group: "track" },
   { to: "/settings", labelKey: "nav.settings", icon: Settings, shortcut: "e", group: "track" },
-  { to: "/admin", labelKey: "nav.admin", icon: Shield, shortcut: "m", group: "admin" },
+  {
+    to: "/admin/access-requests",
+    labelKey: "nav.accessRequests",
+    icon: UserCheck,
+    shortcut: "m",
+    group: "admin",
+    permission: "access_requests:manage",
+  },
+  {
+    to: "/admin/invites",
+    labelKey: "nav.invites",
+    icon: Ticket,
+    shortcut: "i",
+    group: "admin",
+    permission: "invites:manage",
+  },
+  {
+    to: "/admin/users",
+    labelKey: "nav.users",
+    icon: Users,
+    shortcut: "u",
+    group: "admin",
+    permission: "users:manage",
+  },
+  {
+    to: "/admin/payment",
+    labelKey: "nav.payment",
+    icon: QrCode,
+    shortcut: "n",
+    group: "admin",
+    permission: "settings:manage",
+  },
+  {
+    to: "/admin/audit",
+    labelKey: "nav.audit",
+    icon: ScrollText,
+    shortcut: "l",
+    group: "admin",
+    permission: "audit:read",
+  },
 ];
 
 /** A sidebar group heading. */
@@ -128,5 +180,23 @@ export function isTabActive(tab: ITabItem, pathname: string): boolean {
   }
   return tab.prefixes.some(
     (prefix: string): boolean => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+/**
+ * Keeps the entries a person may see. The server checks every request as well; this only avoids
+ * showing links that would end in "not allowed".
+ *
+ * @param items - Entries to filter.
+ * @param permissions - What the server says the person can do.
+ * @returns The entries without a permission requirement, plus those whose permission is held.
+ */
+export function visibleItems(
+  items: readonly INavItem[],
+  permissions: readonly string[],
+): readonly INavItem[] {
+  return items.filter(
+    (item: INavItem): boolean =>
+      item.permission === undefined || permissions.includes(item.permission),
   );
 }

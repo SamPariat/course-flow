@@ -1,9 +1,13 @@
 import { createContext, type JSX, type ReactNode, useContext } from "react";
 
+import type { TTranslationKey } from "../navigation/nav-items";
+
 /** Things a screen can ask the shell to do. */
 export interface IShellActions {
   /** Opens the command palette. */
   readonly openPalette: () => void;
+  /** Shows a short, translated notice (a toast) that screen readers announce. */
+  readonly notify: (key: TTranslationKey) => void;
 }
 
 const ShellActionsContext = createContext<IShellActions | null>(null);
@@ -38,4 +42,13 @@ export function useShellActions(): IShellActions {
     throw new Error("useShellActions must be used inside the app shell");
   }
   return actions;
+}
+
+/**
+ * Reads the shell actions when there is a shell (the language switch also shows on public pages).
+ *
+ * @returns The actions, or null outside the shell.
+ */
+export function useOptionalShellActions(): IShellActions | null {
+  return useContext(ShellActionsContext);
 }

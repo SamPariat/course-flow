@@ -27,8 +27,15 @@ export function DashboardHeader(props: IDashboardHeaderProps): JSX.Element {
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-ink-2">
+        <p className="flex flex-wrap items-center gap-2 text-ink-2">
           {formatDate(view.today, locale, { weekday: "short", day: "numeric", month: "short" })}
+          {/* The dashboard still shows sample data; every other screen is real. */}
+          <span
+            title={t("status.sampleHint")}
+            className="rounded-xs border border-warn px-1.5 text-xs text-warn"
+          >
+            {t("status.sample")}
+          </span>
         </p>
         <h1 className="font-serif text-2xl leading-tight text-ink md:text-hero">
           {t(`dashboard.greeting.${view.greeting}`)}

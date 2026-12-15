@@ -18,8 +18,7 @@ export interface IStatusBarProps {
 }
 
 /**
- * Thin bar at the bottom: where data is saved, a visible note while sample data is wired,
- * and the study timer controls.
+ * Thin bar at the bottom: where data is saved, and the study timer controls.
  *
  * @param props - The timer and its handlers.
  * @returns The status bar.
@@ -37,12 +36,6 @@ export function StatusBar(props: IStatusBarProps): JSX.Element {
       <div className="flex min-w-0 items-center gap-2">
         <HardDrive aria-hidden="true" className="hidden size-3.5 shrink-0 sm:block" />
         <span className="truncate">{t("status.saved")}</span>
-        <span
-          title={t("status.sampleHint")}
-          className="shrink-0 rounded-xs border border-warn px-1.5 text-warn"
-        >
-          {t("status.sample")}
-        </span>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {timer.running || timer.hasTime ? (

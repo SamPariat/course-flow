@@ -64,3 +64,32 @@ export function formatTime(localDateTime: string, locale: string): string {
     new Date(localDateTime),
   );
 }
+
+/**
+ * Formats an amount of rupees given as a decimal string, such as `100.00`.
+ *
+ * @param amount - Decimal string from the server.
+ * @param locale - An `Intl` locale.
+ * @returns For example `₹100` (two decimals only when there are paise).
+ */
+export function formatRupees(amount: string, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(Number(amount));
+}
+
+/**
+ * Formats a server timestamp (ISO 8601, UTC) in the viewer's time zone.
+ *
+ * @param iso - The timestamp.
+ * @param locale - An `Intl` locale.
+ * @returns For example `15 Dec 2026, 2:30 am`.
+ */
+export function formatDateTime(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
+    new Date(iso),
+  );
+}

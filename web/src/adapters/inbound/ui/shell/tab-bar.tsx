@@ -3,8 +3,8 @@ import { Ellipsis } from "lucide-react";
 import { type JSX, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TOKENS } from "../../../../application/services";
-import { useService } from "../app/container-context";
+import { PendingBadge } from "../admin/pending-badge";
+import { useCurrentUser } from "../app/current-user";
 import { Dialog } from "../design-system/dialog";
 import {
   type INavItem,
@@ -12,6 +12,7 @@ import {
   type ITabItem,
   NAV_ITEMS,
   TAB_ITEMS,
+  visibleItems,
 } from "../navigation/nav-items";
 import { LanguageSwitch } from "./language-switch";
 
@@ -27,12 +28,11 @@ const TAB =
 export function TabBar(): JSX.Element {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const session = useService(TOKENS.session).current();
   const [moreOpen, setMoreOpen] = useState<boolean>(false);
   const tabTargets = new Set<string>(TAB_ITEMS.map((tab: ITabItem): string => tab.to));
-  const extras = NAV_ITEMS.filter(
-    (item: INavItem): boolean =>
-      !tabTargets.has(item.to) && (item.group !== "admin" || session.isAdmin),
+  const me = useCurrentUser();
+  const extras = visibleItems(NAV_ITEMS, me.permissions).filter(
+    (item: INavItem): boolean => !tabTargets.has(item.to),
   );
   const moreActive = !TAB_ITEMS.some((tab: ITabItem): boolean => isTabActive(tab, pathname));
 
@@ -97,6 +97,7 @@ export function TabBar(): JSX.Element {
               >
                 <item.icon aria-hidden="true" className="size-4 text-ink-2" />
                 {t(item.labelKey)}
+                {item.to === "/admin/access-requests" ? <PendingBadge /> : null}
               </Link>
             </li>
           ))}
