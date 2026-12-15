@@ -17,6 +17,7 @@ import {
 import type {
   TWireAccessRequest,
   TWireAccountStatus,
+  TWireAdminSummary,
   TWireAdminUser,
   TWireAuditEntry,
   TWireInvite,
@@ -251,4 +252,15 @@ export function toPage<TWire, TItem>(
   map: (row: TWire) => TItem,
 ): IPage<TItem> {
   return { items: page.items.map(map), nextCursor: page.next_cursor };
+}
+
+/**
+ * Decodes the admin summary.
+ *
+ * @param raw - Parsed JSON.
+ * @returns The wire value.
+ */
+export function decodeAdminSummary(raw: unknown): TWireAdminSummary {
+  const record = asRecord(raw, "AdminSummaryRead");
+  return { pending_requests: readNullableNumber(record, "pending_requests") };
 }

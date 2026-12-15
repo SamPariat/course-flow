@@ -8,6 +8,7 @@ import type {
 import type { IApiClient } from "./api-client";
 import { decodeMe, decodePaymentInfo } from "./decoders";
 import { toMe, toPaymentInfo } from "./mappers";
+import type { TWireRequestAccessForm } from "./wire";
 
 /** `ISignupGateway` over the backend's public sign-up routes. */
 export class HttpSignupGateway implements ISignupGateway {
@@ -34,14 +35,21 @@ export class HttpSignupGateway implements ISignupGateway {
    * @returns Resolves when it is done.
    */
   public async requestAccess(input: IAccessRequestInput): Promise<void> {
+    // Typed by the generated OpenAPI body, so a renamed or missing field fails the type check.
+    // The honeypot goes along as-is: the server pretends success when it is filled. The `proof`
+    // file is added below: the document types it as a string because it is binary.
+    const fields: TWireRequestAccessForm = {
+      display_name: input.displayName.trim(),
+      email: input.email.trim(),
+      password: input.password,
+      upi_reference: input.upiReference.trim(),
+      message: input.message.trim(),
+      website: input.website,
+    };
     const form = new FormData();
-    form.set("display_name", input.displayName.trim());
-    form.set("email", input.email.trim());
-    form.set("password", input.password);
-    form.set("upi_reference", input.upiReference.trim());
-    form.set("message", input.message.trim());
-    // The honeypot goes along as-is: the server pretends success when it is filled.
-    form.set("website", input.website);
+    for (const [name, value] of Object.entries(fields)) {
+      form.set(name, value);
+    }
     if (input.proof instanceof File) {
       form.set("proof", input.proof, input.proof.name);
     }

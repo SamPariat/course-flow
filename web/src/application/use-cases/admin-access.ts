@@ -48,34 +48,6 @@ export class ListAccessRequests {
   }
 }
 
-/** How many requests wait, for the sidebar badge. */
-export interface IPendingCount {
-  /** Requests on the first page. */
-  readonly count: number;
-  /** True when there are more pages than the count covers. */
-  readonly more: boolean;
-}
-
-/** Counts the requests that wait for a decision. */
-export class CountPendingRequests {
-  /**
-   * Creates it with the collaborators it needs.
-   *
-   * @param gateway - Gateway the data comes from or goes to.
-   */
-  public constructor(private readonly gateway: IAdminAccessGateway) {}
-
-  /**
-   * Runs it.
-   *
-   * @returns The result.
-   */
-  public async execute(): Promise<IPendingCount> {
-    const page = await this.gateway.list("pending", null);
-    return { count: page.items.length, more: page.nextCursor !== null };
-  }
-}
-
 /** Approves a request with a role. */
 export class ApproveAccessRequest {
   /**

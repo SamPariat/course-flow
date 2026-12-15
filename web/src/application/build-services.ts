@@ -1,6 +1,7 @@
 import type { Container, TServiceFactories } from "./container";
 import type { IAdminAccessGateway } from "./ports/i-admin-access-gateway";
 import type { IAdminInviteGateway } from "./ports/i-admin-invite-gateway";
+import type { IAdminSummaryGateway } from "./ports/i-admin-summary-gateway";
 import type { IAdminUserGateway } from "./ports/i-admin-user-gateway";
 import type { IAuditGateway } from "./ports/i-audit-gateway";
 import type { IAuthGateway } from "./ports/i-auth-gateway";
@@ -13,12 +14,12 @@ import type { ISignupGateway } from "./ports/i-signup-gateway";
 import type { IServices } from "./services";
 import {
   ApproveAccessRequest,
-  CountPendingRequests,
   GetProofUrl,
   ListAccessRequests,
   RejectAccessRequest,
 } from "./use-cases/admin-access";
 import { CreateInvite, DeleteInvite, ListInvites } from "./use-cases/admin-invites";
+import { GetAdminSummary } from "./use-cases/admin-summary";
 import { ActivateUser, ChangeUserRole, DeactivateUser, ListUsers } from "./use-cases/admin-users";
 import { ListAudit } from "./use-cases/audit";
 import {
@@ -47,6 +48,8 @@ export interface IPorts {
   readonly signup: ISignupGateway;
   /** Access requests. */
   readonly access: IAdminAccessGateway;
+  /** Numbers for the navigation badges. */
+  readonly summary: IAdminSummaryGateway;
   /** Invites. */
   readonly invites: IAdminInviteGateway;
   /** Accounts. */
@@ -82,7 +85,7 @@ export function buildServices(ports: IPorts): TServiceFactories<IServices> {
     requestAccess: (): RequestAccess => new RequestAccess(ports.signup),
     signUpWithInvite: (): SignUpWithInvite => new SignUpWithInvite(ports.signup, ports.i18n),
     listAccessRequests: (): ListAccessRequests => new ListAccessRequests(ports.access),
-    countPendingRequests: (): CountPendingRequests => new CountPendingRequests(ports.access),
+    getAdminSummary: (): GetAdminSummary => new GetAdminSummary(ports.summary),
     approveAccessRequest: (): ApproveAccessRequest => new ApproveAccessRequest(ports.access),
     rejectAccessRequest: (): RejectAccessRequest => new RejectAccessRequest(ports.access),
     getProofUrl: (): GetProofUrl => new GetProofUrl(ports.access),

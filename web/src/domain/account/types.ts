@@ -88,6 +88,12 @@ export interface IPaymentSettingsInput {
   readonly signupMode: TSignupMode;
 }
 
+/** Numbers for the navigation badges. */
+export interface IAdminSummary {
+  /** Requests waiting for a decision, or null when the person may not see them. */
+  readonly pendingRequests: number | null;
+}
+
 /** What a person sends to ask for access. */
 export interface IAccessRequestInput {
   /** Name to show. */

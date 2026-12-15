@@ -1,5 +1,6 @@
 import type { IAdminAccessGateway } from "../application/ports/i-admin-access-gateway";
 import type { IAdminInviteGateway } from "../application/ports/i-admin-invite-gateway";
+import type { IAdminSummaryGateway } from "../application/ports/i-admin-summary-gateway";
 import type { IAdminUserGateway } from "../application/ports/i-admin-user-gateway";
 import type { IAuditGateway } from "../application/ports/i-audit-gateway";
 import type { IAuthGateway } from "../application/ports/i-auth-gateway";
@@ -10,6 +11,7 @@ import type { ISignupGateway } from "../application/ports/i-signup-gateway";
 import type {
   IAccessRequest,
   IAccessRequestInput,
+  IAdminSummary,
   IAdminUser,
   IAuditEntry,
   ICreatedInvite,
@@ -223,6 +225,25 @@ export class FakeAdminAccessGateway implements IAdminAccessGateway {
 
   public proofUrl(id: number): string {
     return `/api/v1/admin/access-requests/${String(id)}/proof`;
+  }
+}
+
+/** Fake navigation numbers: the pending count follows the fake access requests. */
+export class FakeAdminSummaryGateway implements IAdminSummaryGateway {
+  public readonly calls: number[] = [];
+
+  public constructor(
+    private readonly access: FakeAdminAccessGateway,
+    private readonly allowed: boolean,
+  ) {}
+
+  public get(): Promise<IAdminSummary> {
+    this.calls.push(this.calls.length);
+    return Promise.resolve({
+      pendingRequests: this.allowed
+        ? this.access.rows.filter((row: IAccessRequest): boolean => row.status === "pending").length
+        : null,
+    });
   }
 }
 

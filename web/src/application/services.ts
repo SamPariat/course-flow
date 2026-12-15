@@ -2,12 +2,12 @@ import type { IClock } from "./ports/i-clock";
 import type { II18n } from "./ports/i-i18n";
 import type {
   ApproveAccessRequest,
-  CountPendingRequests,
   GetProofUrl,
   ListAccessRequests,
   RejectAccessRequest,
 } from "./use-cases/admin-access";
 import { type CreateInvite, type DeleteInvite, type ListInvites } from "./use-cases/admin-invites";
+import { type GetAdminSummary } from "./use-cases/admin-summary";
 import type {
   ActivateUser,
   ChangeUserRole,
@@ -42,7 +42,7 @@ export interface IServices {
   readonly requestAccess: RequestAccess;
   readonly signUpWithInvite: SignUpWithInvite;
   readonly listAccessRequests: ListAccessRequests;
-  readonly countPendingRequests: CountPendingRequests;
+  readonly getAdminSummary: GetAdminSummary;
   readonly approveAccessRequest: ApproveAccessRequest;
   readonly rejectAccessRequest: RejectAccessRequest;
   readonly getProofUrl: GetProofUrl;
@@ -73,7 +73,7 @@ export const TOKENS = {
   requestAccess: "requestAccess",
   signUpWithInvite: "signUpWithInvite",
   listAccessRequests: "listAccessRequests",
-  countPendingRequests: "countPendingRequests",
+  getAdminSummary: "getAdminSummary",
   approveAccessRequest: "approveAccessRequest",
   rejectAccessRequest: "rejectAccessRequest",
   getProofUrl: "getProofUrl",

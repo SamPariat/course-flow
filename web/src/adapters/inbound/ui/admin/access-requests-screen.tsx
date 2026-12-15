@@ -23,6 +23,7 @@ import { useLanguage } from "../format/use-language";
 import { ErrorNotice } from "../forms/error-notice";
 import { AdminPage } from "./admin-page";
 import { ListStatus } from "./list-footer";
+import { ADMIN_SUMMARY_KEY } from "./pending-badge";
 import { useCursorList } from "./use-cursor-list";
 
 type TFilter = TRequestStatus | "all";
@@ -73,6 +74,7 @@ function DecisionDialog(props: IDecisionDialogProps): JSX.Element {
     },
     onSettled: (): void => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "access-requests"] });
+      void queryClient.invalidateQueries({ queryKey: ADMIN_SUMMARY_KEY });
     },
     onSuccess: (): void => {
       setNote("");
