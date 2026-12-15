@@ -1,11 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-import { ADMIN_EMAIL, ADMIN_PASSWORD, type IPageFixture, signInThroughUi } from "./support";
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  gotoSettled,
+  type IPageFixture,
+  signInThroughUi,
+} from "./support";
 
 test("a wrong password is refused in words, then the right one signs in", async ({
   page,
 }: IPageFixture): Promise<void> => {
-  await page.goto("/sign-in");
+  await gotoSettled(page, "/sign-in");
   await page.getByLabel("Email").fill(ADMIN_EMAIL);
   await page.getByLabel("Password").fill("not the password");
   await page.getByRole("button", { name: "Sign in" }).click();

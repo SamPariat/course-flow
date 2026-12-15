@@ -58,11 +58,11 @@ export function uniqueEmail(prefix: string): string {
  * @param password - Account password.
  */
 export async function signInThroughUi(page: Page, email: string, password: string): Promise<void> {
-  await page.goto("/sign-in");
+  await gotoSettled(page, "/sign-in");
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole("navigation").first()).toBeVisible();
+  await expectVisibleOrExplain(page, page.getByRole("navigation").first());
 }
 
 /** What a student made through the API looks like. */
@@ -193,4 +193,16 @@ export async function expectVisibleOrExplain(page: Page, target: Locator): Promi
       cause: error,
     });
   }
+}
+
+/**
+ * Opens a page and waits until its scripts have settled. Typing into a form before React has
+ * attached its handlers would be lost, which made the tests fail now and then.
+ *
+ * @param page - The browser page.
+ * @param path - Where to go.
+ */
+export async function gotoSettled(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
 }
