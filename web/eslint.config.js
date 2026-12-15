@@ -40,7 +40,7 @@ export default defineConfig(
     ],
     languageOptions: {
       parserOptions: {
-        project: ["./tsconfig.json", "./tsconfig.node.json"],
+        project: ["./tsconfig.json", "./tsconfig.node.json", "./tsconfig.e2e.json"],
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -195,7 +195,7 @@ export default defineConfig(
 
   // ---- tests: documentation and literal-string rules do not apply ----------
   {
-    files: ["**/*.test.ts", "**/*.test.tsx", "src/test/**"],
+    files: ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "e2e/**"],
     rules: {
       "jsdoc/require-jsdoc": "off",
       "jsdoc/require-description": "off",
