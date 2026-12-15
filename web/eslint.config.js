@@ -132,7 +132,16 @@ export default defineConfig(
       "import-x/no-duplicates": "error",
       "import-x/no-extraneous-dependencies": [
         "error",
-        { devDependencies: ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "vite.config.ts"] },
+        {
+          devDependencies: [
+            "**/*.test.ts",
+            "**/*.test.tsx",
+            "src/test/**",
+            "e2e/**",
+            "playwright.config.ts",
+            "vite.config.ts",
+          ],
+        },
       ],
       "import-x/no-unresolved": "error",
 

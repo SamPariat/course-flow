@@ -69,5 +69,33 @@ services:
       - -c
       - "id -u && mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-save --no-audit --no-fund playwright@1.66.0 >/dev/null && cd /work && node scripts/screenshots.mjs"
 
+  # End-to-end tests (Playwright + axe) in the official Playwright image, as its unprivileged
+  # `pwuser`. It shares the dev server's network namespace, so the browser opens
+  # http://localhost:5180, the address the backend's PUBLIC_URL (Origin check) expects. The
+  # project and its node_modules are mounted read-only; results go to the container's /tmp.
+  web-e2e:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    profiles: ["tools"]
+    user: pwuser
+    working_dir: /work
+    network_mode: "service:web"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      E2E_BASE_URL: http://localhost:5180
+      E2E_ADMIN_EMAIL: ${E2E_ADMIN_EMAIL:-}
+      E2E_ADMIN_PASSWORD: ${E2E_ADMIN_PASSWORD:-}
+    volumes:
+      - ./web:/work:ro
+      - web_node_modules:/work/node_modules:ro
+    depends_on:
+      - web
+    command:
+      - sh
+      - -c
+      - "id -u && node node_modules/@playwright/test/cli.js test"
+
 volumes:
   web_node_modules:

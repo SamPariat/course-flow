@@ -1,0 +1,126 @@
+import { type Browser, expect, type Page, request } from "@playwright/test";
+
+/** Where the app is served. */
+export const BASE_URL: string = process.env["E2E_BASE_URL"] ?? "http://localhost:5180";
+
+/** The admin created for this run, by the `web-e2e` make target. */
+export const ADMIN_EMAIL: string = process.env["E2E_ADMIN_EMAIL"] ?? "admin@example.test";
+
+/** Password of that admin; random per run and never stored. */
+export const ADMIN_PASSWORD: string = process.env["E2E_ADMIN_PASSWORD"] ?? "";
+
+/** A password that passes the rules, for the accounts the tests create. */
+export const STUDENT_PASSWORD = "e2e-student-pw-1";
+
+/** The smallest valid PNG (1x1), used as a payment screenshot. */
+export const TINY_PNG: Buffer = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+/** One screen size to check. */
+export interface IViewport {
+  /** Width in CSS pixels. */
+  readonly width: number;
+  /** Height in CSS pixels. */
+  readonly height: number;
+}
+
+/** The three widths the brief names. */
+export const VIEWPORTS: readonly IViewport[] = [
+  { width: 360, height: 780 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+];
+
+/**
+ * Makes an email address nobody has used in this database.
+ *
+ * @param prefix - A word that says what the account is for.
+ * @returns For example `nia-k3x9a2@example.test`.
+ */
+export function uniqueEmail(prefix: string): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 8)}@example.test`;
+}
+
+/**
+ * Signs in through the sign-in page, the way a person would.
+ *
+ * @param page - The browser page.
+ * @param email - Account email.
+ * @param password - Account password.
+ */
+export async function signInThroughUi(page: Page, email: string, password: string): Promise<void> {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+}
+
+/** What a student made through the API looks like. */
+export interface IStudent {
+  /** Email. */
+  readonly email: string;
+  /** Password. */
+  readonly password: string;
+}
+
+/**
+ * Creates a student quickly through the API (admin invite, then sign-up), so a test about
+ * something else does not have to click through sign-up first.
+ *
+ * @param prefix - A word for the email.
+ * @returns The new account.
+ */
+export async function createStudentViaApi(prefix: string): Promise<IStudent> {
+  const headers = { Origin: BASE_URL };
+  const admin = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: headers });
+  const signIn = await admin.post("/api/v1/auth/sign-in", {
+    data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+  });
+  expect(signIn.ok()).toBe(true);
+  const invite = await admin.post("/api/v1/admin/invites", {
+    data: { role: "student", expires_in_days: 7 },
+  });
+  expect(invite.ok()).toBe(true);
+  const body: unknown = await invite.json();
+  const code = typeof body === "object" && body !== null && "code" in body ? body.code : null;
+  expect(typeof code).toBe("string");
+  await admin.dispose();
+
+  const email = uniqueEmail(prefix);
+  const anonymous = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: headers });
+  const signUp = await anonymous.post("/api/v1/auth/sign-up", {
+    data: { invite_code: code, email, display_name: "E2E Student", password: STUDENT_PASSWORD },
+  });
+  expect(signUp.ok()).toBe(true);
+  await anonymous.dispose();
+  return { email, password: STUDENT_PASSWORD };
+}
+
+/**
+ * Reads how far the page scrolls sideways.
+ *
+ * @param page - The browser page.
+ * @returns Pixels of horizontal overflow (0 when there is none).
+ */
+export async function sidewaysOverflow(page: Page): Promise<number> {
+  return page.evaluate(
+    (): number => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+}
+
+/** What a test that only needs a page receives. */
+export interface IPageFixture {
+  /** A fresh browser page. */
+  readonly page: Page;
+}
+
+/** What a test that also opens other people's pages receives. */
+export interface IPageAndBrowserFixture {
+  /** A fresh browser page. */
+  readonly page: Page;
+  /** The browser, to open more pages for other people. */
+  readonly browser: Browser;
+}

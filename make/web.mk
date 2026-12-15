@@ -59,3 +59,21 @@ web-types-check: web-install ## Fail when the committed API types differ from th
 	else \
 		rm -f web/$(API_TYPES).check; echo "API types are stale: run make -f make/web.mk web-types" >&2; exit 1; \
 	fi
+
+# ---- End-to-end tests ----------------------------------------------------------
+# Runs against the backend's own dev stack (project name and port from the root .env, normally
+# sg_webapi on 8020, with PUBLIC_URL=http://localhost:5180). The database is thrown away first,
+# so every run starts empty: a fresh admin with a random password (never printed or stored)
+# is created, then the browser tests run. Needs the backend's .env.
+BACKEND_COMPOSE := env -u COMPOSE_PROJECT_NAME docker compose -f compose.yaml -f compose.dev.yaml
+
+web-e2e: web-install ## Playwright + axe against a fresh backend database (resets the dev database)
+	$(BACKEND_COMPOSE) down --volumes --remove-orphans
+	$(BACKEND_COMPOSE) up -d --build --wait
+	@set -e; \
+	password=$$(head -c 18 /dev/urandom | base64 | tr -d '/+=' ); \
+	email=$$(grep '^ADMIN_EMAIL=' .env | cut -d= -f2); \
+	printf 'E2E Admin\n%s\n%s\n' "$$password" "$$password" \
+		| $(BACKEND_COMPOSE) exec -T app python -m app.bootstrap.create_admin >/dev/null; \
+	E2E_ADMIN_EMAIL="$$email" E2E_ADMIN_PASSWORD="$$password" \
+		$(WEB_COMPOSE) run --rm web-e2e
