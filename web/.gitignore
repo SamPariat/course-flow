@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .vite/
+screenshots/
+test-results/
+playwright-report/
