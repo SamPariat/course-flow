@@ -1,12 +1,14 @@
 # Copyright Semester Garden contributors
 """Sign-up info, access requests, sign-in/out, the current user and password change."""
 
+from http import HTTPStatus
+
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData, UploadFile
 
-from app.adapters.inbound.http.errors import validation_error
+from app.adapters.inbound.http.errors import error_responses, validation_error
 from app.adapters.inbound.http.schemas.auth import (
     AccessRequestAccepted,
     AccessRequestCreate,
@@ -29,6 +31,57 @@ from app.application.accounts.sign_up import (
 from app.application.accounts.signup_info import GetSignupInfo
 from app.domain.accounts.rules import MAX_PROOF_BYTES
 from app.domain.errors import ErrorField, ValidationFailedError
+
+BAD_REQUEST = HTTPStatus.BAD_REQUEST
+UNAUTHORIZED = HTTPStatus.UNAUTHORIZED
+FORBIDDEN = HTTPStatus.FORBIDDEN
+CONFLICT = HTTPStatus.CONFLICT
+TOO_LARGE = HTTPStatus.CONTENT_TOO_LARGE
+INVALID = HTTPStatus.UNPROCESSABLE_CONTENT
+TOO_MANY = HTTPStatus.TOO_MANY_REQUESTS
+
+# The form is parsed by hand (so unknown fields can be refused), which hides it from FastAPI. This
+# describes it for the OpenAPI document and the generated client types.
+REQUEST_ACCESS_BODY: dict[str, object] = {
+    "requestBody": {
+        "required": True,
+        "content": {
+            "multipart/form-data": {
+                "schema": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["email", "display_name", "password"],
+                    "properties": {
+                        "email": {"type": "string", "maxLength": 254},
+                        "display_name": {"type": "string", "minLength": 1, "maxLength": 80},
+                        "password": {
+                            "type": "string",
+                            "format": "password",
+                            "minLength": 8,
+                            "maxLength": 128,
+                        },
+                        "upi_reference": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{6,35}$",
+                            "description": "The UTR typed by the user; empty means none.",
+                        },
+                        "message": {"type": "string", "maxLength": 500},
+                        "website": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "description": "Honeypot: leave empty. Bots that fill it are ignored.",
+                        },
+                        "proof": {
+                            "type": "string",
+                            "format": "binary",
+                            "description": "Payment screenshot, JPEG or PNG, at most 5 MB.",
+                        },
+                    },
+                }
+            }
+        },
+    }
+}
 
 _TEXT_FIELDS = (
     "email",
@@ -91,25 +144,63 @@ class AuthController:
             router: Router to add routes to.
         """
         me = [Depends(self._guard.current_user)]
-        router.add_api_route("/signup/info", self.signup_info, methods=["GET"])
-        router.add_api_route(
-            "/auth/request-access", self.request_access, methods=["POST"], status_code=202
+        add = router.add_api_route
+        add("/signup/info", self.signup_info, methods=["GET"])
+        add(
+            "/auth/request-access",
+            self.request_access,
+            methods=["POST"],
+            status_code=202,
+            responses=error_responses(
+                BAD_REQUEST, FORBIDDEN, CONFLICT, TOO_LARGE, INVALID, TOO_MANY
+            ),
+            openapi_extra=REQUEST_ACCESS_BODY,
         )
-        router.add_api_route("/auth/sign-up", self.sign_up, methods=["POST"], status_code=201)
-        router.add_api_route("/auth/sign-in", self.sign_in, methods=["POST"])
-        router.add_api_route(
-            "/auth/sign-out", self.sign_out, methods=["POST"], status_code=204, dependencies=me
+        add(
+            "/auth/sign-up",
+            self.sign_up,
+            methods=["POST"],
+            status_code=201,
+            responses=error_responses(BAD_REQUEST, CONFLICT, TOO_LARGE, INVALID, TOO_MANY),
         )
-        router.add_api_route(
+        add(
+            "/auth/sign-in",
+            self.sign_in,
+            methods=["POST"],
+            responses=error_responses(UNAUTHORIZED, FORBIDDEN, TOO_LARGE, INVALID, TOO_MANY),
+        )
+        add(
+            "/auth/sign-out",
+            self.sign_out,
+            methods=["POST"],
+            status_code=204,
+            dependencies=me,
+            responses=error_responses(UNAUTHORIZED, FORBIDDEN),
+        )
+        add(
             "/auth/sign-out-everywhere",
             self.sign_out_everywhere,
             methods=["POST"],
             status_code=204,
             dependencies=me,
+            responses=error_responses(UNAUTHORIZED, FORBIDDEN),
         )
-        router.add_api_route("/auth/me", self.me, methods=["GET"], dependencies=me)
-        router.add_api_route(
-            "/auth/password", self.password, methods=["POST"], status_code=204, dependencies=me
+        add(
+            "/auth/me",
+            self.me,
+            methods=["GET"],
+            dependencies=me,
+            responses=error_responses(UNAUTHORIZED),
+        )
+        add(
+            "/auth/password",
+            self.password,
+            methods=["POST"],
+            status_code=204,
+            dependencies=me,
+            responses=error_responses(
+                BAD_REQUEST, UNAUTHORIZED, FORBIDDEN, TOO_LARGE, INVALID, TOO_MANY
+            ),
         )
 
     def signup_info(self) -> SignupInfo:

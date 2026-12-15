@@ -3,6 +3,7 @@
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Literal
 
 import pytest
 from fastapi.testclient import TestClient
@@ -37,13 +38,23 @@ _WIPE = [
 class ApiWorld:
     """The app under test plus helpers to create users and signed-in clients."""
 
-    def __init__(self, url: str, uploads: Path, public_url: str = PUBLIC_URL) -> None:
+    def __init__(
+        self,
+        url: str,
+        uploads: Path,
+        public_url: str = PUBLIC_URL,
+        *,
+        web_dist_dir: Path | None = None,
+        app_env: Literal["dev", "prod"] = "dev",
+    ) -> None:
         """Build the container and app.
 
         Args:
             url: Database URL.
             uploads: Directory for uploaded files.
             public_url: Value of ``PUBLIC_URL``.
+            web_dist_dir: Directory of a built frontend to serve, if any.
+            app_env: ``dev`` enables the interactive docs.
         """
         self.public_url = public_url
         self.uploads = uploads
@@ -52,7 +63,8 @@ class ApiWorld:
             database_url=url,
             public_url=public_url,
             jwt_secret=TEST_SECRET,
-            app_env="dev",
+            app_env=app_env,
+            web_dist_dir=web_dist_dir,
             upload_dir=uploads,
             log_level="WARNING",
             trusted_proxy=True,

@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "prod"] = "prod"
     upload_dir: Path = Path("/var/lib/sg/uploads")
     admin_email: str = ""
+    # Directory of the built frontend (set in the production image). Unset in development, where
+    # the Vite dev server serves the frontend and the API serves only /api/v1.
+    web_dist_dir: Path | None = None
     # Largest request body. Uploads get their own, larger limit: the 5 MB screenshot plus fields.
     max_body_bytes: int = MIB
     max_upload_body_bytes: int = 6 * MIB
