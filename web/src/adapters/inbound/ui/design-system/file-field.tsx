@@ -48,7 +48,10 @@ export function FileField(props: IFileFieldProps): JSX.Element {
           onFileChange(event.target.files?.[0] ?? null);
         }}
       />
-      <p id={noteId} className={cx("text-xs", error === undefined ? "text-ink-3" : "text-critical")}>
+      <p
+        id={noteId}
+        className={cx("text-xs", error === undefined ? "text-ink-3" : "text-critical")}
+      >
         {error ?? hint}
       </p>
     </div>

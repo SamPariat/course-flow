@@ -1,22 +1,31 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
+import { type ChangeEvent, type JSX, type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { IPaymentSettingsForm } from "../../../../application/use-cases/payment-settings";
 import { TOKENS } from "../../../../application/services";
-import { type IPaymentInfo, SIGNUP_MODES, type TSignupMode } from "../../../../domain/account/types";
+import type { IPaymentSettingsForm } from "../../../../application/use-cases/payment-settings";
+import {
+  type IPaymentInfo,
+  SIGNUP_MODES,
+  type TSignupMode,
+} from "../../../../domain/account/types";
 import { isValidUpiId, problem } from "../../../../domain/account/validation";
 import { useService } from "../app/container-context";
+import { useShellActions } from "../app/shell-actions";
 import { PayCard } from "../auth/pay-card";
 import { Button } from "../design-system/button";
 import { Card } from "../design-system/card";
-import { Select } from "../design-system/select";
+import { type ISelectOption, Select } from "../design-system/select";
 import { ErrorNotice } from "../forms/error-notice";
 import { FieldText } from "../forms/field-text";
-import { type IFieldApi, type IFormActionsState, selectActionsState } from "../forms/field-types";
+import {
+  type IFieldApi,
+  type IFormActionsState,
+  type IValueArg,
+  selectActionsState,
+} from "../forms/field-types";
 import { firstFormError, submitWithErrors } from "../forms/form-errors";
-import { useShellActions } from "../app/shell-actions";
 import { AdminPage } from "./admin-page";
 
 const MODE_KEYS = {
@@ -60,7 +69,7 @@ function PaymentForm(props: IPaymentFormProps): JSX.Element {
   const form = useForm({
     defaultValues: initial,
     validators: {
-      onSubmitAsync: ({ value }: { value: IPaymentSettingsForm }): Promise<unknown> =>
+      onSubmitAsync: ({ value }: IValueArg<IPaymentSettingsForm>): Promise<unknown> =>
         submitWithErrors(async (): Promise<void> => {
           onSaved(await save.execute(value));
           shell.notify("admin.payment.saved");
@@ -79,7 +88,7 @@ function PaymentForm(props: IPaymentFormProps): JSX.Element {
       validators={
         name === "upiId"
           ? {
-              onChange: ({ value }: { value: string }): unknown =>
+              onChange: ({ value }: IValueArg<string>): unknown =>
                 value.trim() === "" || isValidUpiId(value.trim())
                   ? undefined
                   : problem("upi_id", "invalid_upi_id"),
@@ -110,7 +119,7 @@ function PaymentForm(props: IPaymentFormProps): JSX.Element {
     <form
       noValidate
       className="flex flex-col gap-4"
-      onSubmit={(event: FormEvent<HTMLFormElement>): void => {
+      onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {
         event.preventDefault();
         event.stopPropagation();
         void form.handleSubmit();
@@ -127,7 +136,7 @@ function PaymentForm(props: IPaymentFormProps): JSX.Element {
             <Select
               label={t("admin.payment.mode")}
               value={field.state.value}
-              options={SIGNUP_MODES.map((mode: TSignupMode): { value: string; label: string } => ({
+              options={SIGNUP_MODES.map((mode: TSignupMode): ISelectOption => ({
                 value: mode,
                 label: t(MODE_KEYS[mode]),
               }))}

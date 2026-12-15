@@ -88,7 +88,11 @@ export function SignUpScreen(): JSX.Element {
 
   const body = ((): JSX.Element => {
     if (info.isPending) {
-      return <p role="status" className="text-sm text-ink-2">{t("signup.loading")}</p>;
+      return (
+        <p role="status" className="text-sm text-ink-2">
+          {t("signup.loading")}
+        </p>
+      );
     }
     if (info.isError) {
       return <ErrorNotice error={info.error} />;

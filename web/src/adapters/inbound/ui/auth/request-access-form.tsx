@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { type ChangeEvent, type FormEvent, type JSX } from "react";
+import { type ChangeEvent, type JSX, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
@@ -8,10 +8,16 @@ import { useService } from "../app/container-context";
 import { Button } from "../design-system/button";
 import { FileField } from "../design-system/file-field";
 import { TextAreaField } from "../design-system/text-area-field";
-import { ErrorNotice } from "../forms/error-notice";
 import { describeFieldProblem } from "../forms/error-messages";
+import { ErrorNotice } from "../forms/error-notice";
 import { FieldText } from "../forms/field-text";
-import { type IFieldApi, type IFormActionsState, selectActionsState } from "../forms/field-types";
+import {
+  type IFieldApi,
+  type IFormActionsState,
+  type ITextAttributes,
+  type IValueArg,
+  selectActionsState,
+} from "../forms/field-types";
 import { firstFieldProblem, firstFormError, submitWithErrors } from "../forms/form-errors";
 
 /** What the request form holds. */
@@ -66,7 +72,7 @@ export function RequestAccessForm(props: IRequestAccessFormProps): JSX.Element {
   const form = useForm({
     defaultValues: EMPTY_VALUES,
     validators: {
-      onSubmitAsync: ({ value }: { value: IRequestValues }): Promise<unknown> =>
+      onSubmitAsync: ({ value }: IValueArg<IRequestValues>): Promise<unknown> =>
         submitWithErrors(async (): Promise<void> => {
           await requestAccess.execute(value);
           onSent();
@@ -77,7 +83,7 @@ export function RequestAccessForm(props: IRequestAccessFormProps): JSX.Element {
   const text = (
     name: "displayName" | "email" | "password" | "upiReference",
     label: string,
-    attributes: { type: string; autoComplete: string; inputMode?: "email"; hint?: string },
+    attributes: ITextAttributes,
   ): JSX.Element => (
     <form.Field name={name}>
       {(field: IFieldApi<string>): JSX.Element => (
@@ -103,7 +109,7 @@ export function RequestAccessForm(props: IRequestAccessFormProps): JSX.Element {
     <form
       noValidate
       className="flex flex-col gap-4"
-      onSubmit={(event: FormEvent<HTMLFormElement>): void => {
+      onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {
         event.preventDefault();
         event.stopPropagation();
         void form.handleSubmit();
@@ -128,7 +134,7 @@ export function RequestAccessForm(props: IRequestAccessFormProps): JSX.Element {
       <form.Field
         name="proof"
         validators={{
-          onChange: ({ value }: { value: File | null }): unknown =>
+          onChange: ({ value }: IValueArg<File | null>): unknown =>
             value === null ? undefined : checkProofFile("proof", value),
         }}
       >
@@ -174,7 +180,10 @@ export function RequestAccessForm(props: IRequestAccessFormProps): JSX.Element {
         {(field: IFieldApi<string>): JSX.Element => (
           // Honeypot: off-screen, hidden from assistive technology and the tab order. A person
           // never fills it in; a bot that does is told "sent" and ignored by the server.
-          <div aria-hidden="true" className="absolute top-auto left-[-10000px] h-px w-px overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute top-auto left-[-10000px] h-px w-px overflow-hidden"
+          >
             <input
               type="text"
               name="website"

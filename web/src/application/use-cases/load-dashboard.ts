@@ -72,10 +72,10 @@ export interface IDashboardView {
  */
 export class LoadDashboard {
   /**
-   * Creates the use case.
+   * Creates it with the collaborators it needs.
    *
-   * @param gateway - Where the data comes from.
-   * @param clock - Tells the hour, for the greeting.
+   * @param gateway - Gateway the data comes from or goes to.
+   * @param clock - The clock value.
    */
   public constructor(
     private readonly gateway: IDashboardGateway,
@@ -83,9 +83,9 @@ export class LoadDashboard {
   ) {}
 
   /**
-   * Loads the dashboard.
+   * Runs it.
    *
-   * @returns The view the screen renders.
+   * @returns The result.
    */
   public async execute(): Promise<IDashboardView> {
     const snapshot = await this.gateway.load();

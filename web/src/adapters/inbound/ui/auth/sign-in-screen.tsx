@@ -1,7 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter, useSearch } from "@tanstack/react-router";
-import { type ChangeEvent, type FormEvent, type JSX, useEffect } from "react";
+import { type ChangeEvent, type JSX, type SyntheticEvent, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
@@ -13,7 +13,12 @@ import { Button } from "../design-system/button";
 import { Card } from "../design-system/card";
 import { ErrorNotice, retryAfterOf } from "../forms/error-notice";
 import { FieldText } from "../forms/field-text";
-import { type IFieldApi, type IFormActionsState, selectActionsState } from "../forms/field-types";
+import {
+  type IFieldApi,
+  type IFormActionsState,
+  type IValueArg,
+  selectActionsState,
+} from "../forms/field-types";
 import { firstFormError, submitWithErrors } from "../forms/form-errors";
 import { useCountdown } from "../forms/use-countdown";
 import { PublicPage } from "./public-page";
@@ -82,7 +87,7 @@ export function SignInScreen(): JSX.Element {
   const form = useForm({
     defaultValues: EMPTY_VALUES,
     validators: {
-      onSubmitAsync: ({ value }: { value: ISignInValues }): Promise<unknown> =>
+      onSubmitAsync: ({ value }: IValueArg<ISignInValues>): Promise<unknown> =>
         submitWithErrors(async (): Promise<void> => {
           await signIn.execute(value.email, value.password);
           // Drop anything cached for a previous person before the new session loads.
@@ -100,7 +105,7 @@ export function SignInScreen(): JSX.Element {
         <form
           noValidate
           className="mt-5 flex flex-col gap-4"
-          onSubmit={(event: FormEvent<HTMLFormElement>): void => {
+          onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {
             event.preventDefault();
             event.stopPropagation();
             void form.handleSubmit();
@@ -139,9 +144,7 @@ export function SignInScreen(): JSX.Element {
               />
             )}
           </form.Field>
-          <form.Subscribe
-            selector={selectActionsState}
-          >
+          <form.Subscribe selector={selectActionsState}>
             {({ errors, submitting }: IFormActionsState): JSX.Element => (
               <SignInActions errors={errors} submitting={submitting} />
             )}

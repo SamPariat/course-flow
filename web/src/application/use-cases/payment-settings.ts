@@ -1,8 +1,4 @@
-import type {
-  IPaymentInfo,
-  IPaymentSettingsInput,
-  TSignupMode,
-} from "../../domain/account/types";
+import type { IPaymentInfo, IPaymentSettingsInput, TSignupMode } from "../../domain/account/types";
 import {
   checkAmount,
   isValidUpiId,
@@ -40,12 +36,17 @@ function blankToNull(value: string): string | null {
 
 /** Reads the saved payment settings. */
 export class GetPaymentSettings {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IPaymentSettingsGateway) {}
 
   /**
-   * Loads them.
+   * Runs it.
    *
-   * @returns The settings with the server's QR.
+   * @returns The result.
    */
   public async execute(): Promise<IPaymentInfo> {
     return this.gateway.get();
@@ -54,14 +55,18 @@ export class GetPaymentSettings {
 
 /** Saves the payment settings after checking them the way the server will. */
 export class SavePaymentSettings {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IPaymentSettingsGateway) {}
 
   /**
-   * Saves them.
+   * Runs it.
    *
-   * @param form - The form as typed.
-   * @returns The saved settings with the new QR.
-   * @throws {ApiError} A validation error, or the server's refusal.
+   * @param form - The form to send.
+   * @returns The result.
    */
   public async execute(form: IPaymentSettingsForm): Promise<IPaymentInfo> {
     const input: IPaymentSettingsInput = {
@@ -79,7 +84,9 @@ export class SavePaymentSettings {
       found.push(problem("payee_name", "string_too_long", { max_length: MAX_DISPLAY_NAME_LENGTH }));
     }
     if (input.paymentNote !== null && input.paymentNote.length > MAX_PAYMENT_NOTE_LENGTH) {
-      found.push(problem("payment_note", "string_too_long", { max_length: MAX_PAYMENT_NOTE_LENGTH }));
+      found.push(
+        problem("payment_note", "string_too_long", { max_length: MAX_PAYMENT_NOTE_LENGTH }),
+      );
     }
     const amount = checkAmount("amount_inr", form.amountInr);
     if (amount !== null) {

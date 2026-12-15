@@ -2,12 +2,12 @@ import type {
   IAccessRequest,
   IAdminUser,
   IAuditEntry,
+  ICreatedInvite,
   IInvite,
   IMe,
   IPaymentInfo,
   IPreferences,
 } from "../../../domain/account/types";
-import type { ICreatedInvite } from "../../../domain/account/types";
 import type {
   TWireAccessRequest,
   TWireAdminUser,

@@ -6,9 +6,20 @@ import { toAuditEntry } from "./mappers";
 
 /** `IAuditGateway` over `/admin/audit`. */
 export class HttpAuditGateway implements IAuditGateway {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param client - HTTP client for the backend API.
+   */
   public constructor(private readonly client: IApiClient) {}
 
-  /** {@inheritDoc IAuditGateway.list} */
+  /**
+   * Implements `IAuditGateway.list` against the backend API.
+   *
+   * @param entity - Only this kind of thing, or all when null.
+   * @param cursor - Cursor of the page to read, or null for the first.
+   * @returns The result.
+   */
   public async list(entity: string | null, cursor: string | null): Promise<IPage<IAuditEntry>> {
     const page = await this.client.get("/admin/audit", pageDecoder(decodeAuditEntry), {
       entity,

@@ -13,21 +13,28 @@ import type { IAdminUserGateway } from "../ports/i-admin-user-gateway";
 function cleanReason(reason: string): string | null {
   const trimmed = reason.trim();
   if (trimmed.length > MAX_MESSAGE_LENGTH) {
-    throw ApiError.validation([problem("reason", "string_too_long", { max_length: MAX_MESSAGE_LENGTH })]);
+    throw ApiError.validation([
+      problem("reason", "string_too_long", { max_length: MAX_MESSAGE_LENGTH }),
+    ]);
   }
   return trimmed === "" ? null : trimmed;
 }
 
 /** Lists accounts one page at a time. */
 export class ListUsers {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminUserGateway) {}
 
   /**
-   * Reads a page.
+   * Runs it.
    *
    * @param status - Only this status, or all when null.
-   * @param cursor - Cursor of the page, or null for the first.
-   * @returns One page.
+   * @param cursor - Cursor of the page to read, or null for the first.
+   * @returns The result.
    */
   public async execute(
     status: TAccountStatus | null,
@@ -39,15 +46,19 @@ export class ListUsers {
 
 /** Changes an account's role. */
 export class ChangeUserRole {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminUserGateway) {}
 
   /**
-   * Changes it.
+   * Runs it.
    *
-   * @param id - Account id.
-   * @param role - The new role.
-   * @returns The updated account.
-   * @throws {ApiError} `last_admin` when it would leave no admin.
+   * @param id - Id of the item.
+   * @param role - The role.
+   * @returns The result.
    */
   public async execute(id: number, role: TRole): Promise<IAdminUser> {
     return this.gateway.changeRole(id, role);
@@ -56,15 +67,19 @@ export class ChangeUserRole {
 
 /** Deactivates an account. */
 export class DeactivateUser {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminUserGateway) {}
 
   /**
-   * Deactivates it.
+   * Runs it.
    *
-   * @param id - Account id.
-   * @param reason - Optional reason.
-   * @returns The updated account.
-   * @throws {ApiError} `last_admin` or `cannot_deactivate_self`.
+   * @param id - Id of the item.
+   * @param reason - Optional reason, or null.
+   * @returns The result.
    */
   public async execute(id: number, reason: string): Promise<IAdminUser> {
     return this.gateway.deactivate(id, cleanReason(reason));
@@ -73,14 +88,18 @@ export class DeactivateUser {
 
 /** Turns a deactivated account back on. */
 export class ActivateUser {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminUserGateway) {}
 
   /**
-   * Activates it.
+   * Runs it.
    *
-   * @param id - Account id.
-   * @returns The updated account.
-   * @throws {ApiError} `not_deactivated` when it was not deactivated.
+   * @param id - Id of the item.
+   * @returns The result.
    */
   public async execute(id: number): Promise<IAdminUser> {
     return this.gateway.activate(id, null);

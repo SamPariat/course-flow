@@ -138,7 +138,9 @@ export function checkProofFile(path: string, file: IProofFile): IFieldProblem | 
  */
 export function checkUtr(path: string, value: string): IFieldProblem | null {
   const trimmed = value.trim();
-  return trimmed === "" || UTR_PATTERN.test(trimmed) ? null : problem(path, "string_pattern_mismatch");
+  return trimmed === "" || UTR_PATTERN.test(trimmed)
+    ? null
+    : problem(path, "string_pattern_mismatch");
 }
 
 /**
@@ -153,5 +155,7 @@ export function checkAmount(path: string, value: string): IFieldProblem | null {
   if (trimmed === "") {
     return null;
   }
-  return AMOUNT_PATTERN.test(trimmed) && Number(trimmed) > 0 ? null : problem(path, "invalid_amount");
+  return AMOUNT_PATTERN.test(trimmed) && Number(trimmed) > 0
+    ? null
+    : problem(path, "invalid_amount");
 }

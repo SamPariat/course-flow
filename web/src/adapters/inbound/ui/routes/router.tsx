@@ -8,6 +8,14 @@ import {
 } from "@tanstack/react-router";
 import type { JSX } from "react";
 
+import { AccessRequestsScreen } from "../admin/access-requests-screen";
+import { AuditScreen } from "../admin/audit-screen";
+import { InvitesScreen } from "../admin/invites-screen";
+import { PaymentScreen } from "../admin/payment-screen";
+import { UsersScreen } from "../admin/users-screen";
+import { AuthGate } from "../app/auth-gate";
+import { SignInScreen } from "../auth/sign-in-screen";
+import { SignUpScreen } from "../auth/sign-up-screen";
 import type { TNavPath, TTranslationKey } from "../navigation/nav-items";
 import { DashboardScreen } from "../screens/dashboard/dashboard-screen";
 import { NotFoundScreen } from "../screens/not-found-screen";
@@ -23,14 +31,6 @@ import {
   TestsScreen,
   TopicsScreen,
 } from "../screens/placeholder-screens";
-import { AccessRequestsScreen } from "../admin/access-requests-screen";
-import { AuditScreen } from "../admin/audit-screen";
-import { InvitesScreen } from "../admin/invites-screen";
-import { PaymentScreen } from "../admin/payment-screen";
-import { UsersScreen } from "../admin/users-screen";
-import { AuthGate } from "../app/auth-gate";
-import { SignInScreen } from "../auth/sign-in-screen";
-import { SignUpScreen } from "../auth/sign-up-screen";
 import { SettingsScreen } from "../screens/settings/settings-screen";
 import { AppShell } from "../shell/app-shell";
 import { AdminHome } from "./admin-home";
@@ -243,24 +243,24 @@ const routeTree = rootRoute.addChildren([
   signInRoute,
   signUpRoute,
   appRoute.addChildren([
-  dashboardRoute,
-  plannerRoute.addChildren([plannerIndexRoute, plannerNewRoute]),
-  subjectsRoute.addChildren([subjectsIndexRoute, subjectRoute]),
-  topicsRoute,
-  resourcesRoute,
-  classroomRoute,
-  questionsRoute,
-  testsRoute,
-  progressRoute,
-  settingsRoute,
-  adminRoute.addChildren([
-    adminIndexRoute,
-    accessRequestsRoute,
-    invitesRoute,
-    usersRoute,
-    paymentRoute,
-    auditRoute,
-  ]),
+    dashboardRoute,
+    plannerRoute.addChildren([plannerIndexRoute, plannerNewRoute]),
+    subjectsRoute.addChildren([subjectsIndexRoute, subjectRoute]),
+    topicsRoute,
+    resourcesRoute,
+    classroomRoute,
+    questionsRoute,
+    testsRoute,
+    progressRoute,
+    settingsRoute,
+    adminRoute.addChildren([
+      adminIndexRoute,
+      accessRequestsRoute,
+      invitesRoute,
+      usersRoute,
+      paymentRoute,
+      auditRoute,
+    ]),
   ]),
 ]);
 

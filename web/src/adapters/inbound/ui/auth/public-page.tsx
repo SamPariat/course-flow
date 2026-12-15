@@ -3,8 +3,8 @@ import type { JSX, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cx } from "../design-system/cx";
-import { LanguageSwitch } from "../shell/language-switch";
 import { Backdrop } from "../shell/backdrop";
+import { LanguageSwitch } from "../shell/language-switch";
 
 /** Props for `PublicPage`. */
 export interface IPublicPageProps {
@@ -37,7 +37,10 @@ export function PublicPage(props: IPublicPageProps): JSX.Element {
         </header>
         <main
           id="main"
-          className={cx("flex w-full min-w-0 flex-1 flex-col items-center", wide ? "max-w-5xl" : "max-w-md")}
+          className={cx(
+            "flex w-full min-w-0 flex-1 flex-col items-center",
+            wide ? "max-w-5xl" : "max-w-md",
+          )}
         >
           {children}
         </main>

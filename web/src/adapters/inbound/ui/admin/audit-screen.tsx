@@ -2,7 +2,7 @@ import { type JSX, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
-import type { IAuditEntry } from "../../../../domain/account/types";
+import type { IAuditEntry, IPage } from "../../../../domain/account/types";
 import { useService } from "../app/container-context";
 import { DataTable, type IDataColumn } from "../design-system/data-table";
 import { formatDateTime } from "../format/format";
@@ -30,8 +30,9 @@ export function AuditScreen(): JSX.Element {
   const { t } = useTranslation();
   const { locale } = useLanguage();
   const list = useService(TOKENS.listAudit);
-  const { query, rows } = useCursorList<IAuditEntry>(["admin", "audit"], (cursor: string | null) =>
-    list.execute(null, cursor),
+  const { query, rows } = useCursorList<IAuditEntry>(
+    ["admin", "audit"],
+    (cursor: string | null): Promise<IPage<IAuditEntry>> => list.execute(null, cursor),
   );
   const columns = useMemo(
     (): readonly IDataColumn<IAuditEntry>[] => [
@@ -40,7 +41,11 @@ export function AuditScreen(): JSX.Element {
         header: t("admin.audit.columns.at"),
         cell: (row: IAuditEntry): string => formatDateTime(row.at, locale),
       },
-      { id: "actor", header: t("admin.audit.columns.actor"), cell: (row: IAuditEntry): string => row.actor },
+      {
+        id: "actor",
+        header: t("admin.audit.columns.actor"),
+        cell: (row: IAuditEntry): string => row.actor,
+      },
       {
         id: "action",
         header: t("admin.audit.columns.action"),
@@ -56,13 +61,11 @@ export function AuditScreen(): JSX.Element {
         header: t("admin.audit.columns.changes"),
         cell: (row: IAuditEntry): JSX.Element => (
           <ul className="m-0 list-none p-0 font-mono text-xs text-ink-2">
-            {Object.entries(row.changes).map(
-              ([key, value]: [string, unknown]): JSX.Element => (
-                <li key={key} className="break-all">
-                  {key}: {showValue(value)}
-                </li>
-              ),
-            )}
+            {Object.entries(row.changes).map(([key, value]: [string, unknown]): JSX.Element => (
+              <li key={key} className="break-all">
+                {key}: {showValue(value)}
+              </li>
+            ))}
           </ul>
         ),
       },

@@ -11,7 +11,9 @@ import type { II18n } from "../ports/i-i18n";
  * @throws {ApiError} A 422 `validation_error` carrying every problem.
  */
 function failOnProblems(problems: readonly (IFieldProblem | null)[]): void {
-  const found = problems.filter((item: IFieldProblem | null): item is IFieldProblem => item !== null);
+  const found = problems.filter(
+    (item: IFieldProblem | null): item is IFieldProblem => item !== null,
+  );
   if (found.length > 0) {
     throw ApiError.validation(found);
   }
@@ -19,16 +21,21 @@ function failOnProblems(problems: readonly (IFieldProblem | null)[]): void {
 
 /** Asks who is signed in and makes the app speak their saved language. */
 export class LoadCurrentUser {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param auth - Gateway for sign-in and the session.
+   * @param i18n - Switches the interface language.
+   */
   public constructor(
     private readonly auth: IAuthGateway,
     private readonly i18n: II18n,
   ) {}
 
   /**
-   * Loads the signed-in person.
+   * Runs it.
    *
-   * @returns The person.
-   * @throws {ApiError} With `not_signed_in` when nobody is.
+   * @returns The result.
    */
   public async execute(): Promise<IMe> {
     const me = await this.auth.currentUser();
@@ -39,18 +46,23 @@ export class LoadCurrentUser {
 
 /** Signs in and switches to the saved language. */
 export class SignIn {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param auth - Gateway for sign-in and the session.
+   * @param i18n - Switches the interface language.
+   */
   public constructor(
     private readonly auth: IAuthGateway,
     private readonly i18n: II18n,
   ) {}
 
   /**
-   * Signs in.
+   * Runs it.
    *
    * @param email - Email as typed.
    * @param password - Password as typed.
-   * @returns The signed-in person.
-   * @throws {ApiError} A validation error for empty inputs, or the server's refusal.
+   * @returns The result.
    */
   public async execute(email: string, password: string): Promise<IMe> {
     failOnProblems([checkRequired("email", email), checkRequired("password", password)]);
@@ -62,12 +74,17 @@ export class SignIn {
 
 /** Signs out on this device. */
 export class SignOut {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param auth - Gateway for sign-in and the session.
+   */
   public constructor(private readonly auth: IAuthGateway) {}
 
   /**
-   * Signs out.
+   * Runs it.
    *
-   * @returns Resolves when the session is gone.
+   * @returns Resolves when it is done.
    */
   public async execute(): Promise<void> {
     await this.auth.signOut();
@@ -76,12 +93,17 @@ export class SignOut {
 
 /** Signs out on every device. */
 export class SignOutEverywhere {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param auth - Gateway for sign-in and the session.
+   */
   public constructor(private readonly auth: IAuthGateway) {}
 
   /**
-   * Signs out everywhere.
+   * Runs it.
    *
-   * @returns Resolves when every session is revoked.
+   * @returns Resolves when it is done.
    */
   public async execute(): Promise<void> {
     await this.auth.signOutEverywhere();
@@ -90,15 +112,19 @@ export class SignOutEverywhere {
 
 /** Changes the password after checking the new one the way the server will. */
 export class ChangePassword {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param auth - Gateway for sign-in and the session.
+   */
   public constructor(private readonly auth: IAuthGateway) {}
 
   /**
-   * Changes the password.
+   * Runs it.
    *
    * @param currentPassword - The password now.
    * @param newPassword - The password to use from now on.
-   * @returns Resolves when it is changed.
-   * @throws {ApiError} A validation error, `current_password_incorrect`, or another refusal.
+   * @returns Resolves when it is done.
    */
   public async execute(currentPassword: string, newPassword: string): Promise<void> {
     failOnProblems([

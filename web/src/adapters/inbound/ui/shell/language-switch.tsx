@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
 import { DEFAULT_LANGUAGE, isLanguage, type TLanguage } from "../../../../domain/language/language";
-import { useOptionalCurrentUser } from "../app/current-user";
 import { useService } from "../app/container-context";
+import { useOptionalCurrentUser } from "../app/current-user";
 import { useOptionalShellActions } from "../app/shell-actions";
 import { SegmentedControl } from "../design-system/segmented-control";
 
