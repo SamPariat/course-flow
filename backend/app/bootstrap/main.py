@@ -11,6 +11,7 @@ from app.adapters.inbound.http.health_controller import HealthController
 from app.adapters.inbound.http.middleware import OriginCheckMiddleware, RequestContextMiddleware
 from app.adapters.inbound.http.preferences_controller import PreferencesController
 from app.adapters.inbound.http.support import AuthGuard, SessionCookie
+from app.adapters.inbound.http.web_app_controller import WebAppController
 from app.adapters.logging.config import configure_logging
 from app.bootstrap.container import Container
 from app.bootstrap.settings import TOKEN_TTL_DAYS, Settings
@@ -31,7 +32,14 @@ def create_app(container: Container | None = None) -> FastAPI:
     wiring = container or Container(Settings())  # pyright: ignore[reportCallIssue] -- fields come from the environment
     settings = wiring.settings
     configure_logging(settings.log_level, dev=settings.app_env == "dev")
-    app = FastAPI(title="Semester Garden API", docs_url=None, redoc_url=None)
+    # The OpenAPI document is always served. The interactive docs exist only in development.
+    docs_path = f"{API_PREFIX}/docs" if settings.app_env == "dev" else None
+    app = FastAPI(
+        title="Semester Garden API",
+        openapi_url=f"{API_PREFIX}/openapi.json",
+        docs_url=docs_path,
+        redoc_url=None,
+    )
     register_error_handlers(app)
     # Middleware added first sits innermost: origin check, then body limit, then request context,
     # so every rejection still carries a request id.
@@ -45,7 +53,7 @@ def create_app(container: Container | None = None) -> FastAPI:
             ("POST", f"{API_PREFIX}/auth/request-access"): settings.max_upload_body_bytes
         },
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, docs_path=docs_path)
 
     root = APIRouter()
     HealthController(wiring.check_health).register(root)
@@ -87,4 +95,6 @@ def create_app(container: Container | None = None) -> FastAPI:
         get_summary=wiring.get_summary,
     ).register(api)
     app.include_router(api)
+    if settings.web_dist_dir is not None:
+        WebAppController(settings.web_dist_dir).register(app)  # last: the API routes win
     return app

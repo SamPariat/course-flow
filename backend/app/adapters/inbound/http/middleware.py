@@ -22,23 +22,66 @@ _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 _STATE_CHANGING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SAME_SITE_VALUES = frozenset({"same-origin", "none"})
 # Content-Security-Policy for JSON and file responses: nothing may load or frame anything.
-# When the app serves the React frontend, the HTML pages need their own, looser policy: add it
-# here, chosen by path (everything under /api and /healthz keeps this one).
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
+# Content-Security-Policy for the app's own HTML pages (the React frontend served by ``make up``).
+# Everything comes from this origin. ``img-src data:`` is for the sign-up QR code, which arrives
+# as a data URL. There is no ``unsafe-inline`` anywhere: the production bundle has no inline
+# script, and the browser test (``web-e2e`` against ``make up``) shows no violations without it.
+HTML_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+    "form-action 'self'; frame-ancestors 'none'"
+)
+# Development only: Swagger UI loads its script and styles from a CDN and starts with an inline
+# script. It applies to the one docs path, which does not exist in production.
+DOCS_CSP = (
+    "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; "
+    "style-src https://cdn.jsdelivr.net 'unsafe-inline'; "
+    "img-src data: https://fastapi.tiangolo.com; connect-src 'self'; frame-ancestors 'none'"
+)
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
-    "Content-Security-Policy": API_CSP,
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cache-Control": "no-store",
 }
+
+
+def content_security_policy(path: str, media_type: str | None, docs_path: str | None) -> str:
+    """Choose the Content-Security-Policy for a response.
+
+    Args:
+        path: Request path.
+        media_type: The response's ``Content-Type``, if any.
+        docs_path: Path of the development-only interactive docs, if enabled.
+
+    Returns:
+        The policy: the docs one for the docs page, the HTML one for HTML, else the API one.
+    """
+    if docs_path is not None and path == docs_path:
+        return DOCS_CSP
+    if media_type is not None and media_type.startswith("text/html"):
+        return HTML_CSP
+    return API_CSP
+
+
 type TCallNext = Callable[[Request], Awaitable[Response]]
 _log = get_logger("http")
 
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
     """Creates the request id, binds log context, writes one access line per request."""
+
+    def __init__(self, app: ASGIApp, docs_path: str | None = None) -> None:
+        """Create the middleware.
+
+        Args:
+            app: The wrapped ASGI app.
+            docs_path: Path of the development-only interactive docs, if they are enabled.
+        """
+        super().__init__(app)
+        self._docs_path = docs_path
 
     async def dispatch(self, request: Request, call_next: TCallNext) -> Response:
         """Wrap the request.
@@ -66,6 +109,9 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             response = error_response(HTTPStatus.INTERNAL_SERVER_ERROR, "internal_error")
         response.headers["X-Request-ID"] = request_id
         response.headers.update(SECURITY_HEADERS)
+        response.headers["Content-Security-Policy"] = content_security_policy(
+            request.url.path, response.headers.get("content-type"), self._docs_path
+        )
         route = request.scope.get("route")  # pyright: ignore[reportAny] -- Starlette scope values are untyped
         _log.info(
             "request",

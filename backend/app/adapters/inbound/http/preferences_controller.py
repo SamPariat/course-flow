@@ -1,8 +1,11 @@
 # Copyright Semester Garden contributors
 """Routes under ``/me/preferences``."""
 
+from http import HTTPStatus
+
 from fastapi import APIRouter, Depends
 
+from app.adapters.inbound.http.errors import error_responses
 from app.adapters.inbound.http.schemas.auth import PreferencesPatch, PreferencesRead
 from app.adapters.inbound.http.support import AuthGuard, principal
 from app.application.accounts.preferences import GetPreferences, UpdatePreferences
@@ -36,8 +39,24 @@ class PreferencesController:
             router: Router to add routes to.
         """
         me = [Depends(self._guard.current_user)]
-        router.add_api_route("/me/preferences", self.get, methods=["GET"], dependencies=me)
-        router.add_api_route("/me/preferences", self.patch, methods=["PATCH"], dependencies=me)
+        router.add_api_route(
+            "/me/preferences",
+            self.get,
+            methods=["GET"],
+            dependencies=me,
+            responses=error_responses(HTTPStatus.UNAUTHORIZED),
+        )
+        router.add_api_route(
+            "/me/preferences",
+            self.patch,
+            methods=["PATCH"],
+            dependencies=me,
+            responses=error_responses(
+                HTTPStatus.UNAUTHORIZED,
+                HTTPStatus.CONTENT_TOO_LARGE,
+                HTTPStatus.UNPROCESSABLE_CONTENT,
+            ),
+        )
 
     def get(self) -> PreferencesRead:
         """Return the caller's preferences.

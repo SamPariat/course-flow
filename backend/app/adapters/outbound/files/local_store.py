@@ -15,10 +15,10 @@ class LocalFileStore:
         """Create the store.
 
         Args:
-            root: Directory that holds the files (created when missing).
+            root: Directory that holds the files (created on the first write, so building the
+                app, for example to export its OpenAPI document, touches no disk).
         """
         self._root = root
-        self._root.mkdir(parents=True, exist_ok=True)
 
     def save(self, data: bytes) -> str:
         """Write bytes under a generated name, via a temporary file.
@@ -29,6 +29,7 @@ class LocalFileStore:
         Returns:
             The storage key (a UUID).
         """
+        self._root.mkdir(parents=True, exist_ok=True)
         key = str(uuid.uuid4())
         temporary = self._root / f"{key}.part"
         temporary.write_bytes(data)

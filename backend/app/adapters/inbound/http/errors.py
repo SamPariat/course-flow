@@ -64,6 +64,25 @@ class ErrorResponse(BaseModel):
     request_id: str
 
 
+type TResponses = dict[int | str, dict[str, object]]
+
+
+def error_responses(*statuses: HTTPStatus) -> TResponses:
+    """Describe error responses for OpenAPI: each one carries the shared ``ErrorResponse``.
+
+    Passing 422 replaces FastAPI's default ``HTTPValidationError`` for that route.
+
+    Args:
+        *statuses: The statuses a route can answer with.
+
+    Returns:
+        A ``responses`` mapping for ``add_api_route``.
+    """
+    return {
+        int(status): {"model": ErrorResponse, "description": status.phrase} for status in statuses
+    }
+
+
 def error_response(
     status: int,
     code: str,

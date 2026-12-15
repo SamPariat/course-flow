@@ -1,10 +1,12 @@
 # Copyright Semester Garden contributors
 """Admin routes: invites, users, access requests, payment settings and the audit log."""
 
+from http import HTTPStatus
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
 
+from app.adapters.inbound.http.errors import TResponses, error_responses
 from app.adapters.inbound.http.schemas.admin import (
     AccessRequestRead,
     AdminSummaryRead,
@@ -44,6 +46,25 @@ from app.domain.accounts.models import (
     Role,
     SignupMode,
 )
+
+BAD_REQUEST = HTTPStatus.BAD_REQUEST
+NOT_FOUND = HTTPStatus.NOT_FOUND
+CONFLICT = HTTPStatus.CONFLICT
+INVALID = HTTPStatus.UNPROCESSABLE_CONTENT
+TOO_LARGE = HTTPStatus.CONTENT_TOO_LARGE
+
+
+def _errors(*statuses: HTTPStatus) -> TResponses:
+    """Describe the errors every admin route can give, plus the route's own.
+
+    Args:
+        *statuses: The route's own error statuses.
+
+    Returns:
+        A ``responses`` mapping: 401 and 403 are always included.
+    """
+    return error_responses(HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN, *statuses)
+
 
 type TCursor = Annotated[str | None, Query()]
 type TLimit = Annotated[int, Query(ge=1, le=200)]
@@ -143,53 +164,124 @@ class AdminController:
         audit = [Depends(self._guard.require("audit", "read"))]
         summary = [Depends(self._guard.require("summary", "read"))]
         add = router.add_api_route
+        bad, missing, conflict = BAD_REQUEST, NOT_FOUND, CONFLICT
         add(
             "/admin/invites",
             self.create_invite,
             methods=["POST"],
             status_code=201,
             dependencies=invites,
+            responses=_errors(INVALID, TOO_LARGE),
         )
-        add("/admin/invites", self.list_invites, methods=["GET"], dependencies=invites)
+        add(
+            "/admin/invites",
+            self.list_invites,
+            methods=["GET"],
+            dependencies=invites,
+            responses=_errors(bad, INVALID),
+        )
         add(
             "/admin/invites/{invite_id}",
             self.delete_invite,
             methods=["DELETE"],
             status_code=204,
             dependencies=invites,
+            responses=_errors(missing, conflict, INVALID),
         )
-        add("/admin/users", self.list_users, methods=["GET"], dependencies=users)
-        add("/admin/users/{user_id}", self.change_role, methods=["PATCH"], dependencies=users)
+        add(
+            "/admin/users",
+            self.list_users,
+            methods=["GET"],
+            dependencies=users,
+            responses=_errors(bad, INVALID),
+        )
+        add(
+            "/admin/users/{user_id}",
+            self.change_role,
+            methods=["PATCH"],
+            dependencies=users,
+            responses=_errors(missing, conflict, INVALID, TOO_LARGE),
+        )
         add(
             "/admin/users/{user_id}/deactivate",
             self.deactivate,
             methods=["POST"],
             dependencies=users,
+            responses=_errors(missing, conflict, INVALID, TOO_LARGE),
         )
-        add("/admin/users/{user_id}/activate", self.activate, methods=["POST"], dependencies=users)
-        add("/admin/access-requests", self.list_requests, methods=["GET"], dependencies=access)
+        add(
+            "/admin/users/{user_id}/activate",
+            self.activate,
+            methods=["POST"],
+            dependencies=users,
+            responses=_errors(missing, conflict, INVALID, TOO_LARGE),
+        )
+        add(
+            "/admin/access-requests",
+            self.list_requests,
+            methods=["GET"],
+            dependencies=access,
+            responses=_errors(bad, INVALID),
+        )
         add(
             "/admin/access-requests/{request_id}/proof",
             self.proof,
             methods=["GET"],
             dependencies=access,
+            response_class=Response,
+            responses={
+                **_errors(missing, INVALID),
+                HTTPStatus.OK.value: {
+                    "description": "The payment screenshot.",
+                    "content": {
+                        "image/jpeg": {"schema": {"type": "string", "format": "binary"}},
+                        "image/png": {"schema": {"type": "string", "format": "binary"}},
+                    },
+                },
+            },
         )
         add(
             "/admin/access-requests/{request_id}/approve",
             self.approve,
             methods=["POST"],
             dependencies=access,
+            responses=_errors(missing, conflict, INVALID, TOO_LARGE),
         )
         add(
             "/admin/access-requests/{request_id}/reject",
             self.reject,
             methods=["POST"],
             dependencies=access,
+            responses=_errors(missing, conflict, INVALID, TOO_LARGE),
         )
-        add("/admin/settings/payment", self.get_settings, methods=["GET"], dependencies=settings)
-        add("/admin/settings/payment", self.put_settings, methods=["PUT"], dependencies=settings)
-        add("/admin/audit", self.list_audit, methods=["GET"], dependencies=audit)
-        add("/admin/summary", self.summary, methods=["GET"], dependencies=summary)
+        add(
+            "/admin/settings/payment",
+            self.get_settings,
+            methods=["GET"],
+            dependencies=settings,
+            responses=_errors(),
+        )
+        add(
+            "/admin/settings/payment",
+            self.put_settings,
+            methods=["PUT"],
+            dependencies=settings,
+            responses=_errors(INVALID, TOO_LARGE),
+        )
+        add(
+            "/admin/audit",
+            self.list_audit,
+            methods=["GET"],
+            dependencies=audit,
+            responses=_errors(bad, INVALID),
+        )
+        add(
+            "/admin/summary",
+            self.summary,
+            methods=["GET"],
+            dependencies=summary,
+            responses=_errors(),
+        )
 
     def create_invite(self, body: InviteCreate) -> InviteCreated:
         """Create an invite; the code is shown only in this response.

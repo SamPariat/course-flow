@@ -63,15 +63,27 @@ class CasbinAuthorizer:
     """
 
     def __init__(self, engine: Engine) -> None:
-        """Load the policies.
+        """Prepare the authorizer; policies load on first use, so building it needs no database.
 
         Args:
             engine: Engine for the database that holds ``casbin_rule``.
         """
         self._engine = engine
-        self._enforcer = _build_enforcer(engine)
+        self._loaded: _IEnforcer | None = None
         self._lock = threading.RLock()
-        self._seen = self._fingerprint()
+        self._seen = ""
+
+    @property
+    def _enforcer(self) -> _IEnforcer:
+        """The enforcer, loaded on first use. Call with the lock held.
+
+        Returns:
+            The loaded enforcer.
+        """
+        if self._loaded is None:
+            self._loaded = _build_enforcer(self._engine)
+            self._seen = self._fingerprint()
+        return self._loaded
 
     def _fingerprint(self) -> str:
         """Summarise the stored rules.
@@ -84,9 +96,10 @@ class CasbinAuthorizer:
 
     def _refresh(self) -> None:
         """Reload the policy when another process has changed it. Call with the lock held."""
+        enforcer = self._enforcer  # loads on first use
         current = self._fingerprint()
         if current != self._seen:
-            self._enforcer.load_policy()
+            enforcer.load_policy()
             self._seen = current
 
     def is_allowed(self, user_id: int, obj: str, act: str) -> bool:
