@@ -36,6 +36,11 @@ export function AuthGate(props: IAuthGateProps): JSX.Element {
   }
   if (me.isError) {
     if (ApiError.is(me.error) && me.error.code === "not_signed_in") {
+      // While the move to the sign-in page is under way this gate can still be mounted at the new
+      // address; redirecting again from there would nest `next` inside itself without end.
+      if (location.pathname.startsWith("/sign-in") || location.pathname.startsWith("/sign-up")) {
+        return <></>;
+      }
       return <Navigate to="/sign-in" search={{ next: location.href }} replace />;
     }
     return (
