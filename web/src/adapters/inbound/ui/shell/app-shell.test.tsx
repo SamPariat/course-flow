@@ -67,7 +67,7 @@ describe("app shell", (): void => {
     const footer = screen.getByRole("contentinfo", { name: "Status" });
     expect(within(footer).getByText("Saved to the server")).not.toBeNull();
     expect(within(footer).queryByText("Sample data")).toBeNull();
-    expect(within(screen.getByRole("main")).getByText("Sample data")).not.toBeNull();
+    expect(await within(screen.getByRole("main")).findByText("Sample data")).not.toBeNull();
     fireEvent.click(within(footer).getByRole("button", { name: "Start timer" }));
     expect(within(footer).getByRole("timer", { name: "Study timer" }).textContent).toBe("00:00");
     expect(within(footer).getByRole("button", { name: "Pause timer" })).not.toBeNull();
