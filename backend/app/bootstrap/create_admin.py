@@ -7,6 +7,7 @@ The email comes from ``ADMIN_EMAIL``; the password is read without echo and neve
 import getpass
 import sys
 
+from app.adapters.validation.emails import InvalidEmailError, validated_email
 from app.application.accounts.create_admin import CreateFirstAdmin
 from app.bootstrap.container import Container
 from app.bootstrap.settings import Settings
@@ -36,16 +37,34 @@ def main() -> int:
             f"The password needs {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters.\n"
         )
         return 2
-    container = Container(settings)
+    return create_first_admin(Container(settings), settings.admin_email, name, password)
+
+
+def create_first_admin(container: Container, email: str, name: str, password: str) -> int:
+    """Validate the email with the same rules as the API and create the admin.
+
+    Args:
+        container: The wired application.
+        email: Admin email as configured.
+        name: Display name.
+        password: Chosen password.
+
+    Returns:
+        The process exit code: 0 on success, 1 when refused.
+    """
     try:
+        normalized = validated_email(email)
         CreateFirstAdmin(container.uow_factory, container.hasher, container.clock).execute(
-            settings.admin_email, name, password
+            normalized, name, password
         )
+    except InvalidEmailError:
+        sys.stderr.write("Not created: validation_error email: invalid_email\n")
+        return 1
     except DomainError as error:
         problems = ", ".join(f"{f.path}: {f.code}" for f in error.fields)
         sys.stderr.write(f"Not created: {error.code} {problems}\n".rstrip() + "\n")
         return 1
-    sys.stdout.write(f"Admin {settings.admin_email} created.\n")
+    sys.stdout.write(f"Admin {normalized} created.\n")
     return 0
 
 
