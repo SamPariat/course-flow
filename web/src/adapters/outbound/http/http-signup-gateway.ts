@@ -11,14 +11,28 @@ import { toMe, toPaymentInfo } from "./mappers";
 
 /** `ISignupGateway` over the backend's public sign-up routes. */
 export class HttpSignupGateway implements ISignupGateway {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param client - HTTP client for the backend API.
+   */
   public constructor(private readonly client: IApiClient) {}
 
-  /** {@inheritDoc ISignupGateway.info} */
+  /**
+   * Implements `ISignupGateway.info` against the backend API.
+   *
+   * @returns The result.
+   */
   public async info(): Promise<IPaymentInfo> {
     return toPaymentInfo(await this.client.get("/signup/info", decodePaymentInfo));
   }
 
-  /** {@inheritDoc ISignupGateway.requestAccess} */
+  /**
+   * Implements `ISignupGateway.requestAccess` against the backend API.
+   *
+   * @param input - What the person filled in.
+   * @returns Resolves when it is done.
+   */
   public async requestAccess(input: IAccessRequestInput): Promise<void> {
     const form = new FormData();
     form.set("display_name", input.displayName.trim());
@@ -34,7 +48,12 @@ export class HttpSignupGateway implements ISignupGateway {
     await this.client.postForm("/auth/request-access", form, (): void => undefined);
   }
 
-  /** {@inheritDoc ISignupGateway.signUpWithInvite} */
+  /**
+   * Implements `ISignupGateway.signUpWithInvite` against the backend API.
+   *
+   * @param input - What the person filled in.
+   * @returns The result.
+   */
   public async signUpWithInvite(input: IInviteSignUpInput): Promise<IMe> {
     return toMe(
       await this.client.send(

@@ -1,7 +1,11 @@
 import {
+  type Cell,
   type CellContext,
   createColumnHelper,
   type DisplayColumnDef,
+  type Header,
+  type HeaderGroup,
+  type Row,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
@@ -41,16 +45,15 @@ export interface IDataTableProps<TRow extends object> {
  */
 export function DataTable<TRow extends object>(props: IDataTableProps<TRow>): JSX.Element {
   const { caption, columns, rows, rowId } = props;
-  const defs = useMemo((): DisplayColumnDef<TFeatures, TRow, unknown>[] => {
+  const defs = useMemo((): DisplayColumnDef<TFeatures, TRow>[] => {
     const helper = createColumnHelper<TFeatures, TRow>();
-    return columns.map(
-      (column: IDataColumn<TRow>): DisplayColumnDef<TFeatures, TRow, unknown> =>
-        helper.display({
-          id: column.id,
-          header: column.header,
-          cell: (context: CellContext<TFeatures, TRow, unknown>): ReactNode =>
-            column.cell(context.row.original),
-        }),
+    return columns.map((column: IDataColumn<TRow>): DisplayColumnDef<TFeatures, TRow> =>
+      helper.display({
+        id: column.id,
+        header: column.header,
+        cell: (context: CellContext<TFeatures, TRow>): ReactNode =>
+          column.cell(context.row.original),
+      }),
     );
   }, [columns]);
   const table = useTable({
@@ -64,41 +67,33 @@ export function DataTable<TRow extends object>(props: IDataTableProps<TRow>): JS
     <table className="w-full min-w-0 border-collapse text-left text-sm max-md:block">
       <caption className="sr-only">{caption}</caption>
       <thead className="max-md:sr-only">
-        {table.getHeaderGroups().map(
-          (group): JSX.Element => (
-            <tr key={group.id} className="border-b border-line-strong">
-              {group.headers.map(
-                (header): JSX.Element => (
-                  <th key={header.id} scope="col" className="px-3 py-2 font-medium text-ink-2">
-                    {header.isPlaceholder ? null : <table.FlexRender header={header} />}
-                  </th>
-                ),
-              )}
-            </tr>
-          ),
-        )}
+        {table.getHeaderGroups().map((group: HeaderGroup<TFeatures, TRow>): JSX.Element => (
+          <tr key={group.id} className="border-b border-line-strong">
+            {group.headers.map((header: Header<TFeatures, TRow>): JSX.Element => (
+              <th key={header.id} scope="col" className="px-3 py-2 font-medium text-ink-2">
+                {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+              </th>
+            ))}
+          </tr>
+        ))}
       </thead>
       <tbody className="max-md:block">
-        {table.getRowModel().rows.map(
-          (row): JSX.Element => (
-            <tr
-              key={row.id}
-              className="border-b border-line align-top max-md:mb-3 max-md:block max-md:rounded-lg max-md:border max-md:border-line-strong max-md:bg-panel max-md:p-3"
-            >
-              {row.getAllCells().map(
-                (cell): JSX.Element => (
-                  <td
-                    key={cell.id}
-                    data-label={String(cell.column.columnDef.header)}
-                    className="min-w-0 px-3 py-2 break-words text-ink max-md:block max-md:px-0 max-md:py-1 max-md:before:block max-md:before:text-xs max-md:before:text-ink-2 max-md:before:content-[attr(data-label)]"
-                  >
-                    <table.FlexRender cell={cell} />
-                  </td>
-                ),
-              )}
-            </tr>
-          ),
-        )}
+        {table.getRowModel().rows.map((row: Row<TFeatures, TRow>): JSX.Element => (
+          <tr
+            key={row.id}
+            className="border-b border-line align-top max-md:mb-3 max-md:block max-md:rounded-lg max-md:border max-md:border-line-strong max-md:bg-panel max-md:p-3"
+          >
+            {row.getAllCells().map((cell: Cell<TFeatures, TRow>): JSX.Element => (
+              <td
+                key={cell.id}
+                data-label={String(cell.column.columnDef.header)}
+                className="min-w-0 px-3 py-2 break-words text-ink max-md:block max-md:px-0 max-md:py-1 max-md:before:block max-md:before:text-xs max-md:before:text-ink-2 max-md:before:content-[attr(data-label)]"
+              >
+                <table.FlexRender cell={cell} />
+              </td>
+            ))}
+          </tr>
+        ))}
       </tbody>
     </table>
   );

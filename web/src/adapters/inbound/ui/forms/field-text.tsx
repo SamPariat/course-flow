@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TextField, type ITextFieldProps } from "../design-system/text-field";
+import { type ITextFieldProps, TextField } from "../design-system/text-field";
 import { describeFieldProblem } from "./error-messages";
 import { firstFieldProblem } from "./form-errors";
 

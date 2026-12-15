@@ -1,7 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import type { ChangeEvent, FormEvent, JSX } from "react";
+import type { ChangeEvent, JSX, SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
@@ -9,7 +9,13 @@ import { useService } from "../app/container-context";
 import { Button } from "../design-system/button";
 import { ErrorNotice } from "../forms/error-notice";
 import { FieldText } from "../forms/field-text";
-import { type IFieldApi, type IFormActionsState, selectActionsState } from "../forms/field-types";
+import {
+  type IFieldApi,
+  type IFormActionsState,
+  type ITextAttributes,
+  type IValueArg,
+  selectActionsState,
+} from "../forms/field-types";
 import { firstFormError, submitWithErrors } from "../forms/form-errors";
 
 /** What the invite form holds. */
@@ -38,7 +44,7 @@ export function InviteSignUpForm(): JSX.Element {
   const form = useForm({
     defaultValues: EMPTY_VALUES,
     validators: {
-      onSubmitAsync: ({ value }: { value: IInviteValues }): Promise<unknown> =>
+      onSubmitAsync: ({ value }: IValueArg<IInviteValues>): Promise<unknown> =>
         submitWithErrors(async (): Promise<void> => {
           await signUp.execute(value);
           queryClient.clear();
@@ -50,7 +56,7 @@ export function InviteSignUpForm(): JSX.Element {
   const text = (
     name: keyof IInviteValues,
     label: string,
-    attributes: { type: string; autoComplete: string; inputMode?: "email"; hint?: string },
+    attributes: ITextAttributes,
   ): JSX.Element => (
     <form.Field name={name}>
       {(field: IFieldApi<string>): JSX.Element => (
@@ -76,7 +82,7 @@ export function InviteSignUpForm(): JSX.Element {
     <form
       noValidate
       className="flex flex-col gap-4"
-      onSubmit={(event: FormEvent<HTMLFormElement>): void => {
+      onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {
         event.preventDefault();
         event.stopPropagation();
         void form.handleSubmit();

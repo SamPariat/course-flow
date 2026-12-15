@@ -11,7 +11,13 @@ export interface IListStatusProps {
   /** The list's query. */
   readonly query: Pick<
     UseInfiniteQueryResult,
-    "isPending" | "isError" | "error" | "hasNextPage" | "isFetchingNextPage" | "fetchNextPage" | "refetch"
+    | "isPending"
+    | "isError"
+    | "error"
+    | "hasNextPage"
+    | "isFetchingNextPage"
+    | "fetchNextPage"
+    | "refetch"
   >;
   /** How many rows are loaded. */
   readonly count: number;

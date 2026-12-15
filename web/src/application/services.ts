@@ -7,14 +7,14 @@ import type {
   ListAccessRequests,
   RejectAccessRequest,
 } from "./use-cases/admin-access";
-import { CreateInvite, DeleteInvite, ListInvites } from "./use-cases/admin-invites";
+import { type CreateInvite, type DeleteInvite, type ListInvites } from "./use-cases/admin-invites";
 import type {
   ActivateUser,
   ChangeUserRole,
   DeactivateUser,
   ListUsers,
 } from "./use-cases/admin-users";
-import { ListAudit } from "./use-cases/audit";
+import { type ListAudit } from "./use-cases/audit";
 import type {
   ChangePassword,
   LoadCurrentUser,
@@ -24,8 +24,8 @@ import type {
 } from "./use-cases/auth";
 import type { ChangeLanguage } from "./use-cases/language";
 import type { LoadDashboard } from "./use-cases/load-dashboard";
-import { GetPaymentSettings, SavePaymentSettings } from "./use-cases/payment-settings";
-import { LoadSignupInfo, RequestAccess, SignUpWithInvite } from "./use-cases/signup";
+import { type GetPaymentSettings, type SavePaymentSettings } from "./use-cases/payment-settings";
+import { type LoadSignupInfo, type RequestAccess, type SignUpWithInvite } from "./use-cases/signup";
 
 /** Every service the UI can ask the container for. */
 export interface IServices {

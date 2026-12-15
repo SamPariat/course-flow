@@ -10,13 +10,18 @@ export const MAX_INVITE_DAYS = 90;
 
 /** Lists invites one page at a time. */
 export class ListInvites {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminInviteGateway) {}
 
   /**
-   * Reads a page.
+   * Runs it.
    *
-   * @param cursor - Cursor of the page, or null for the first.
-   * @returns One page.
+   * @param cursor - Cursor of the page to read, or null for the first.
+   * @returns The result.
    */
   public async execute(cursor: string | null): Promise<IPage<IInvite>> {
     return this.gateway.list(cursor);
@@ -25,18 +30,26 @@ export class ListInvites {
 
 /** Creates an invite. */
 export class CreateInvite {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminInviteGateway) {}
 
   /**
-   * Creates it.
+   * Runs it.
    *
-   * @param role - Role the invite gives.
-   * @param expiresInDays - Days until it stops working.
-   * @returns The code (shown once) and its expiry.
-   * @throws {ApiError} A validation error when the days are out of range.
+   * @param role - The role.
+   * @param expiresInDays - Days until the invite stops working.
+   * @returns The result.
    */
   public async execute(role: TRole, expiresInDays: number): Promise<ICreatedInvite> {
-    if (!Number.isInteger(expiresInDays) || expiresInDays < MIN_INVITE_DAYS || expiresInDays > MAX_INVITE_DAYS) {
+    if (
+      !Number.isInteger(expiresInDays) ||
+      expiresInDays < MIN_INVITE_DAYS ||
+      expiresInDays > MAX_INVITE_DAYS
+    ) {
       throw ApiError.validation([
         problem("expires_in_days", "invalid_range", { min: MIN_INVITE_DAYS, max: MAX_INVITE_DAYS }),
       ]);
@@ -47,13 +60,18 @@ export class CreateInvite {
 
 /** Deletes an invite. */
 export class DeleteInvite {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminInviteGateway) {}
 
   /**
-   * Deletes it.
+   * Runs it.
    *
-   * @param id - Invite id.
-   * @returns Resolves when it is gone.
+   * @param id - Id of the item.
+   * @returns Resolves when it is done.
    */
   public async execute(id: number): Promise<void> {
     await this.gateway.remove(id);

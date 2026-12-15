@@ -30,24 +30,3 @@ export type TWireAccountStatus = TSchemas["AccountStatus"];
 export type TWireRequestStatus = TSchemas["RequestStatus"];
 /** A sign-up mode on the wire. */
 export type TWireSignupMode = TSchemas["SignupMode"];
-/** The error body, written by hand because OpenAPI documents the wrong shape for failures. */
-export interface IWireErrorBody {
-  /** The error. */
-  readonly error: {
-    /** Stable code. */
-    readonly code: string;
-    /** Values for the message. */
-    readonly params: Readonly<Record<string, string | number>>;
-    /** Field-level problems. */
-    readonly fields: readonly {
-      /** Dotted field path. */
-      readonly path: string;
-      /** Problem code. */
-      readonly code: string;
-      /** Values for the message. */
-      readonly params: Readonly<Record<string, string | number>>;
-    }[];
-  };
-  /** Id of the request, for support. */
-  readonly request_id: string;
-}

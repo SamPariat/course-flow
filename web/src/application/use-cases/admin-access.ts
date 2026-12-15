@@ -1,4 +1,9 @@
-import type { IAccessRequest, IPage, TApprovalRole, TRequestStatus } from "../../domain/account/types";
+import type {
+  IAccessRequest,
+  IPage,
+  TApprovalRole,
+  TRequestStatus,
+} from "../../domain/account/types";
 import { MAX_MESSAGE_LENGTH, problem } from "../../domain/account/validation";
 import { ApiError } from "../../domain/errors/api-error";
 import type { IAdminAccessGateway } from "../ports/i-admin-access-gateway";
@@ -12,21 +17,28 @@ import type { IAdminAccessGateway } from "../ports/i-admin-access-gateway";
 function cleanNote(note: string): string | null {
   const trimmed = note.trim();
   if (trimmed.length > MAX_MESSAGE_LENGTH) {
-    throw ApiError.validation([problem("note", "string_too_long", { max_length: MAX_MESSAGE_LENGTH })]);
+    throw ApiError.validation([
+      problem("note", "string_too_long", { max_length: MAX_MESSAGE_LENGTH }),
+    ]);
   }
   return trimmed === "" ? null : trimmed;
 }
 
 /** Lists access requests one page at a time. */
 export class ListAccessRequests {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminAccessGateway) {}
 
   /**
-   * Reads a page.
+   * Runs it.
    *
    * @param status - Only this status, or all when null.
-   * @param cursor - Cursor of the page, or null for the first.
-   * @returns One page.
+   * @param cursor - Cursor of the page to read, or null for the first.
+   * @returns The result.
    */
   public async execute(
     status: TRequestStatus | null,
@@ -46,12 +58,17 @@ export interface IPendingCount {
 
 /** Counts the requests that wait for a decision. */
 export class CountPendingRequests {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminAccessGateway) {}
 
   /**
-   * Counts pending requests (the server has no count route, so this reads the first page).
+   * Runs it.
    *
-   * @returns The count and whether more exist.
+   * @returns The result.
    */
   public async execute(): Promise<IPendingCount> {
     const page = await this.gateway.list("pending", null);
@@ -61,16 +78,20 @@ export class CountPendingRequests {
 
 /** Approves a request with a role. */
 export class ApproveAccessRequest {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminAccessGateway) {}
 
   /**
-   * Approves.
+   * Runs it.
    *
-   * @param id - Request id.
-   * @param role - Role to give.
-   * @param note - Optional note.
-   * @returns The decided request.
-   * @throws {ApiError} `already_decided` when someone else got there first.
+   * @param id - Id of the item.
+   * @param role - The role.
+   * @param note - Optional note, or null.
+   * @returns The result.
    */
   public async execute(id: number, role: TApprovalRole, note: string): Promise<IAccessRequest> {
     return this.gateway.approve(id, role, cleanNote(note));
@@ -79,15 +100,19 @@ export class ApproveAccessRequest {
 
 /** Rejects a request. */
 export class RejectAccessRequest {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminAccessGateway) {}
 
   /**
-   * Rejects.
+   * Runs it.
    *
-   * @param id - Request id.
-   * @param note - Optional note.
-   * @returns The decided request.
-   * @throws {ApiError} `already_decided` when someone else got there first.
+   * @param id - Id of the item.
+   * @param note - Optional note, or null.
+   * @returns The result.
    */
   public async execute(id: number, note: string): Promise<IAccessRequest> {
     return this.gateway.reject(id, cleanNote(note));
@@ -96,13 +121,18 @@ export class RejectAccessRequest {
 
 /** Finds where a request's payment screenshot can be loaded from. */
 export class GetProofUrl {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param gateway - Gateway the data comes from or goes to.
+   */
   public constructor(private readonly gateway: IAdminAccessGateway) {}
 
   /**
-   * Gives the same-origin image URL (the server checks the permission when it is loaded).
+   * Runs it.
    *
-   * @param id - Request id.
-   * @returns The URL for an `<img src>`.
+   * @param id - Id of the item.
+   * @returns The result.
    */
   public execute(id: number): string {
     return this.gateway.proofUrl(id);

@@ -1,23 +1,19 @@
-import { ApiError, NETWORK_ERROR_CODE, UNEXPECTED_RESPONSE_CODE, type IFieldProblem } from "../../../domain/errors/api-error";
+import {
+  ApiError,
+  type IFieldProblem,
+  NETWORK_ERROR_CODE,
+  UNEXPECTED_RESPONSE_CODE,
+} from "../../../domain/errors/api-error";
 import { asRecord, isRecord, readArray, readString, type TDecoder, type TRecord } from "./decode";
 
 /** The `fetch` function, injectable so tests never touch the network. */
 export type TFetch = (input: string, init: RequestInit) => Promise<Response>;
 
-/** A value that can be sent as JSON. */
-export type TJsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | readonly TJsonValue[]
-  | { readonly [key: string]: TJsonValue };
+/** A value that can be sent as JSON in a flat body. */
+export type TJsonScalar = string | number | boolean | null;
 
-/** A JSON request body. */
-export interface IJsonBody {
-  /** Fields of the body. */
-  readonly [key: string]: TJsonValue;
-}
+/** A JSON request body: every field is a plain value. */
+export type TJsonBody = Readonly<Record<string, TJsonScalar>>;
 
 /** Query parameters; null and undefined values are left out. */
 export type TQuery = Readonly<Record<string, string | number | null | undefined>>;
@@ -46,7 +42,7 @@ export interface IApiClient {
   send<TValue>(
     method: "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
-    body: IJsonBody | null,
+    body: TJsonBody | null,
     decode: TDecoder<TValue>,
   ): Promise<TValue>;
 
@@ -165,13 +161,20 @@ async function toApiError(response: Response): Promise<ApiError> {
  */
 export class ApiClient implements IApiClient {
   /**
-   * Creates the client.
+   * Creates it with the collaborators it needs.
    *
-   * @param fetchFn - The `fetch` to use; the browser's in production, a fake in tests.
+   * @param fetchFn - The fetch function to use.
    */
   public constructor(private readonly fetchFn: TFetch) {}
 
-  /** {@inheritDoc IApiClient.get} */
+  /**
+   * Implements `IApiClient.get` against the backend API.
+   *
+   * @param path - Path under the API base.
+   * @param decode - Reads the answer body.
+   * @param query - Query parameters.
+   * @returns The result.
+   */
   public async get<TValue>(
     path: string,
     decode: TDecoder<TValue>,
@@ -187,11 +190,19 @@ export class ApiClient implements IApiClient {
     return this.run(`${this.url(path)}${suffix}`, { method: "GET" }, decode);
   }
 
-  /** {@inheritDoc IApiClient.send} */
+  /**
+   * Implements `IApiClient.send` against the backend API.
+   *
+   * @param method - HTTP method.
+   * @param path - Path under the API base.
+   * @param body - JSON body, or null for none.
+   * @param decode - Reads the answer body.
+   * @returns The result.
+   */
   public async send<TValue>(
     method: "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
-    body: IJsonBody | null,
+    body: TJsonBody | null,
     decode: TDecoder<TValue>,
   ): Promise<TValue> {
     const init: RequestInit =
@@ -201,7 +212,14 @@ export class ApiClient implements IApiClient {
     return this.run(this.url(path), init, decode);
   }
 
-  /** {@inheritDoc IApiClient.postForm} */
+  /**
+   * Implements `IApiClient.postForm` against the backend API.
+   *
+   * @param path - Path under the API base.
+   * @param form - The form to send.
+   * @param decode - Reads the answer body.
+   * @returns The result.
+   */
   public async postForm<TValue>(
     path: string,
     form: FormData,
@@ -210,7 +228,12 @@ export class ApiClient implements IApiClient {
     return this.run(this.url(path), { method: "POST", body: form }, decode);
   }
 
-  /** {@inheritDoc IApiClient.url} */
+  /**
+   * Implements `IApiClient.url` against the backend API.
+   *
+   * @param path - Path under the API base.
+   * @returns The result.
+   */
   public url(path: string): string {
     return `${API_BASE}${path}`;
   }

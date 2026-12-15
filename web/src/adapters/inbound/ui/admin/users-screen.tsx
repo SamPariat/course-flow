@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type JSX, useMemo, useState } from "react";
+import { type ChangeEvent, type JSX, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
 import {
   ACCOUNT_STATUSES,
   type IAdminUser,
+  type IPage,
   ROLES,
   type TAccountStatus,
   type TRole,
@@ -15,17 +16,25 @@ import { useCurrentUser } from "../app/current-user";
 import { Button } from "../design-system/button";
 import { DataTable, type IDataColumn } from "../design-system/data-table";
 import { Dialog } from "../design-system/dialog";
-import { SegmentedControl } from "../design-system/segmented-control";
-import { Select } from "../design-system/select";
+import { type ISegmentedOption, SegmentedControl } from "../design-system/segmented-control";
+import { type ISelectOption, Select } from "../design-system/select";
 import { TextAreaField } from "../design-system/text-area-field";
-import { ErrorNotice } from "../forms/error-notice";
 import { formatDateTime } from "../format/format";
 import { useLanguage } from "../format/use-language";
+import { ErrorNotice } from "../forms/error-notice";
 import { AdminPage } from "./admin-page";
 import { ListStatus } from "./list-footer";
 import { useCursorList } from "./use-cursor-list";
 
 type TFilter = TAccountStatus | "all";
+
+/** A role change to send. */
+interface IRoleChange {
+  /** Account id. */
+  readonly id: number;
+  /** The new role. */
+  readonly role: TRole;
+}
 
 const ROLE_KEYS = {
   admin: "roles.admin",
@@ -59,13 +68,14 @@ export function UsersScreen(): JSX.Element {
   const [reason, setReason] = useState<string>("");
   const { query, rows } = useCursorList<IAdminUser>(
     ["admin", "users", filter],
-    (cursor: string | null) => list.execute(filter === "all" ? null : filter, cursor),
+    (cursor: string | null): Promise<IPage<IAdminUser>> =>
+      list.execute(filter === "all" ? null : filter, cursor),
   );
   const refresh = (): void => {
     void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
   };
   const roleMutation = useMutation({
-    mutationFn: (input: { readonly id: number; readonly role: TRole }): Promise<IAdminUser> =>
+    mutationFn: (input: IRoleChange): Promise<IAdminUser> =>
       changeRole.execute(input.id, input.role),
     onSettled: refresh,
   });
@@ -106,7 +116,7 @@ export function UsersScreen(): JSX.Element {
             <Select
               label={t("admin.users.roleOf", { name: row.displayName })}
               value={row.role ?? "student"}
-              options={ROLES.map((value: TRole): { value: string; label: string } => ({
+              options={ROLES.map((value: TRole): ISelectOption => ({
                 value,
                 label: t(ROLE_KEYS[value]),
               }))}
@@ -138,7 +148,9 @@ export function UsersScreen(): JSX.Element {
         id: "lastSignIn",
         header: t("admin.users.columns.lastSignIn"),
         cell: (row: IAdminUser): string =>
-          row.lastSignInAt === null ? t("admin.users.never") : formatDateTime(row.lastSignInAt, locale),
+          row.lastSignInAt === null
+            ? t("admin.users.never")
+            : formatDateTime(row.lastSignInAt, locale),
       },
       {
         id: "actions",
@@ -187,7 +199,7 @@ export function UsersScreen(): JSX.Element {
         value={filter}
         options={[
           { value: "all", label: t("admin.filterAll") },
-          ...ACCOUNT_STATUSES.map((status: TAccountStatus): { value: string; label: string } => ({
+          ...ACCOUNT_STATUSES.map((status: TAccountStatus): ISegmentedOption => ({
             value: status,
             label: t(STATUS_KEYS[status]),
           })),
@@ -229,7 +241,7 @@ export function UsersScreen(): JSX.Element {
             hint={t("admin.users.reasonHint")}
             rows={3}
             value={reason}
-            onChange={(event): void => {
+            onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => {
               setReason(event.target.value);
             }}
           />

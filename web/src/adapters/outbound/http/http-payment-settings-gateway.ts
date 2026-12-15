@@ -6,14 +6,28 @@ import { toPaymentInfo } from "./mappers";
 
 /** `IPaymentSettingsGateway` over `/admin/settings/payment`. */
 export class HttpPaymentSettingsGateway implements IPaymentSettingsGateway {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param client - HTTP client for the backend API.
+   */
   public constructor(private readonly client: IApiClient) {}
 
-  /** {@inheritDoc IPaymentSettingsGateway.get} */
+  /**
+   * Implements `IPaymentSettingsGateway.get` against the backend API.
+   *
+   * @returns The result.
+   */
   public async get(): Promise<IPaymentInfo> {
     return toPaymentInfo(await this.client.get("/admin/settings/payment", decodePaymentInfo));
   }
 
-  /** {@inheritDoc IPaymentSettingsGateway.save} */
+  /**
+   * Implements `IPaymentSettingsGateway.save` against the backend API.
+   *
+   * @param input - What the person filled in.
+   * @returns The result.
+   */
   public async save(input: IPaymentSettingsInput): Promise<IPaymentInfo> {
     return toPaymentInfo(
       await this.client.send(

@@ -33,7 +33,12 @@
     "tabMore": "More",
     "moreTitle": "More",
     "moreDescription": "The rest of the screens and the language.",
-    "close": "Close"
+    "close": "Close",
+    "accessRequests": "Access requests",
+    "invites": "Invites",
+    "users": "Users",
+    "payment": "Payment settings",
+    "audit": "Audit log"
   },
   "screens": {
     "planner": {
@@ -125,7 +130,8 @@
     "en": "English",
     "hi": "हिन्दी",
     "shortEn": "EN",
-    "shortHi": "हिं"
+    "shortHi": "हिं",
+    "notSaved": "Language changed, but it could not be saved to your account."
   },
   "format": {
     "hours": "{{value}} h"
@@ -225,5 +231,299 @@
     "title": "Something went wrong",
     "description": "This screen could not be shown.",
     "retry": "Try again"
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "roles": {
+    "admin": "Admin",
+    "editor": "Editor",
+    "student": "Student"
+  },
+  "auth": {
+    "checking": "Checking your session...",
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "passwordHint": "At least 8 characters.",
+      "displayName": "Your name"
+    },
+    "signIn": {
+      "title": "Sign in",
+      "description": "Use the email and password of your Semester Garden account.",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "noAccount": "New here?",
+      "join": "Join Semester Garden"
+    },
+    "signOut": {
+      "action": "Sign out",
+      "failed": "Could not sign out. Try again."
+    }
+  },
+  "signup": {
+    "title": "Join Semester Garden",
+    "description": "Pay to join, or use an invite code if you have one.",
+    "loading": "Loading sign-up details...",
+    "ways": "Ways to join",
+    "tabs": {
+      "request": "Pay to join",
+      "invite": "I have an invite code"
+    },
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "pay": {
+      "title": "Pay to join",
+      "qrAlt": "UPI QR code for the payment. Scan it with a UPI app.",
+      "notSet": "Payment details have not been set up yet. Ask an admin for an invite code.",
+      "payee": "Pay to",
+      "upiId": "UPI ID",
+      "amount": "Amount",
+      "amountOpen": "You enter the amount in your UPI app",
+      "note": "Note",
+      "openApp": "Pay with UPI app",
+      "noMoney": "Semester Garden never handles your money. It only shows these details."
+    },
+    "request": {
+      "title": "Send a request",
+      "description": "After you pay, send this form. An admin checks the payment and turns on your account.",
+      "utr": "UPI transaction reference (UTR)",
+      "utrHint": "Optional, but it helps the admin find your payment. 6 to 35 letters or digits.",
+      "proof": "Payment screenshot",
+      "proofHint": "Optional. JPEG or PNG, up to 5 MB.",
+      "message": "Message",
+      "submit": "Send request",
+      "sending": "Sending..."
+    },
+    "sent": {
+      "title": "Request sent",
+      "body": "An admin will check your payment and turn on your account. You cannot sign in until then.",
+      "toSignIn": "Go to sign in"
+    },
+    "invite": {
+      "title": "Join with an invite code",
+      "description": "Your account is ready as soon as you submit.",
+      "code": "Invite code",
+      "submit": "Create account",
+      "submitting": "Creating account..."
+    }
+  },
+  "settings": {
+    "you": "You",
+    "profile": {
+      "title": "Your account",
+      "name": "Name",
+      "role": "Role"
+    },
+    "language": {
+      "title": "Language",
+      "description": "Saved to your account, so it follows you to other devices."
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Other devices are signed out when you change it.",
+      "current": "Current password",
+      "submit": "Change password",
+      "saving": "Saving...",
+      "changed": "Password changed"
+    },
+    "session": {
+      "title": "Sign out",
+      "description": "Sign out on this device, or on every device you are signed in on.",
+      "everywhere": "Sign out everywhere",
+      "confirmTitle": "Sign out everywhere?",
+      "confirmBody": "You will be signed out on all devices, including this one.",
+      "confirmAction": "Sign out everywhere"
+    }
+  },
+  "admin": {
+    "loading": "Loading...",
+    "loadMore": "Load more",
+    "filterAll": "All",
+    "forbidden": {
+      "title": "You cannot open this screen",
+      "body": "Your account does not have the permission for it."
+    },
+    "requests": {
+      "title": "Access requests",
+      "description": "People who paid and asked to join. Check the payment in your UPI app before approving.",
+      "filter": "Filter by status",
+      "empty": "No requests here.",
+      "badge_one": "{{count}} request waiting",
+      "badge_other": "{{count}} requests waiting",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "columns": {
+        "person": "Person",
+        "payment": "Payment",
+        "message": "Message",
+        "proof": "Screenshot",
+        "sent": "Sent",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "noReference": "No reference",
+      "noProof": "None",
+      "viewProof": "View screenshot",
+      "proofTitle": "Payment screenshot",
+      "proofAlt": "Payment screenshot sent by {{name}}",
+      "proofMissing": "The screenshot is no longer available.",
+      "approve": "Approve",
+      "approveTitle": "Approve request",
+      "reject": "Reject",
+      "rejectTitle": "Reject request",
+      "role": "Role to give",
+      "note": "Note",
+      "noteHint": "Optional. Kept in the audit log."
+    },
+    "invites": {
+      "title": "Invites",
+      "description": "Invite codes let someone join without paying.",
+      "new": "New invite",
+      "days": "Valid for (days)",
+      "create": "Create invite",
+      "empty": "No invites yet.",
+      "columns": {
+        "role": "Role",
+        "created": "Created",
+        "expires": "Expires",
+        "state": "State",
+        "actions": "Actions"
+      },
+      "active": "Active",
+      "used": "Used",
+      "expired": "Expired",
+      "delete": "Delete",
+      "deleteTitle": "Delete this invite?",
+      "deleteBody": "The code will stop working.",
+      "codeTitle": "Invite code",
+      "codeWarning": "Copy it now. It will not be shown again.",
+      "expiresOn": "Valid until {{date}}",
+      "copy": "Copy code",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Select the code and copy it by hand."
+    },
+    "users": {
+      "title": "Users",
+      "description": "Change roles, or turn accounts off and on. Deactivating signs the person out at once.",
+      "filter": "Filter by status",
+      "empty": "No accounts here.",
+      "never": "Never",
+      "status": {
+        "pending": "Pending",
+        "active": "Active",
+        "deactivated": "Deactivated",
+        "rejected": "Rejected"
+      },
+      "columns": {
+        "person": "Person",
+        "role": "Role",
+        "status": "Status",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions"
+      },
+      "roleOf": "Role of {{name}}",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deactivateTitle": "Deactivate this account?",
+      "deactivateBody": "{{name}} will be signed out and cannot sign in until you activate the account again. Their data stays.",
+      "reason": "Reason",
+      "reasonHint": "Optional. Kept in the audit log."
+    },
+    "payment": {
+      "title": "Payment settings",
+      "description": "What people see on the sign-up page. The QR is made by the server from these values.",
+      "formTitle": "Settings",
+      "upiId": "UPI ID",
+      "upiIdHint": "Like name@bank.",
+      "payee": "Payee name",
+      "payeeHint": "Shown in the UPI app when paying.",
+      "amount": "Amount in rupees",
+      "amountHint": "Leave blank to let the payer type it.",
+      "note": "Payment note",
+      "noteHint": "Optional, up to 80 characters.",
+      "mode": "How people can join",
+      "modes": {
+        "invite_only": "Invite code only",
+        "request_only": "Pay and request only",
+        "both": "Both"
+      },
+      "save": "Save settings",
+      "saving": "Saving...",
+      "saved": "Payment settings saved"
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "Who changed what, newest first.",
+      "empty": "Nothing recorded yet.",
+      "columns": {
+        "at": "When",
+        "actor": "Who",
+        "action": "Action",
+        "entity": "What",
+        "changes": "Changes"
+      }
+    }
+  },
+  "apiErrors": {
+    "unknown": "Something went wrong.",
+    "reference": "Reference: {{id}}",
+    "retryIn": "You can try again in {{seconds}} seconds.",
+    "account_deactivated": "This account has been deactivated. Ask an admin if you think this is a mistake.",
+    "account_pending": "Your request is still waiting for an admin. You can sign in once it is approved.",
+    "account_rejected": "Your request was not approved.",
+    "admin_exists": "An admin account already exists.",
+    "already_decided": "Someone has already decided this request. The list has been refreshed.",
+    "cannot_deactivate_self": "You cannot deactivate your own account.",
+    "current_password_incorrect": "The current password is not correct.",
+    "database_unavailable": "The service is not available right now. Try again in a moment.",
+    "email_taken": "That email is already in use.",
+    "file_too_large": "That file is too large. The limit is 5 MB.",
+    "forbidden": "You do not have permission to do that.",
+    "invalid_credentials": "The email or password is not correct.",
+    "invalid_cursor": "The list could not be continued. Reload it and try again.",
+    "invalid_display_name": "That name cannot be used.",
+    "invite_invalid": "That invite code is not valid.",
+    "invite_used": "That invite code has already been used.",
+    "last_admin": "There must always be at least one active admin.",
+    "login_rate_limited": "Too many sign-in attempts. Wait a little before trying again.",
+    "method_not_allowed": "That action is not allowed here.",
+    "not_active": "That account is not active.",
+    "not_deactivated": "That account is not deactivated.",
+    "not_found": "That could not be found.",
+    "not_signed_in": "You are not signed in.",
+    "origin_not_allowed": "This page is not allowed to make that request. Open the app from its own address.",
+    "password_blank": "The password cannot be only spaces.",
+    "payload_too_large": "That request is too large.",
+    "rate_limited": "Too many requests. Wait a little before trying again.",
+    "signup_closed": "Joining this way is not open right now.",
+    "unsupported_file_type": "Only JPEG and PNG images can be uploaded.",
+    "validation_error": "Check the highlighted fields and try again.",
+    "network_error": "Could not reach the server. Check your connection and try again.",
+    "unexpected_response": "The server answered in a way the app did not expect."
+  },
+  "fieldErrors": {
+    "invalid": "Check this field.",
+    "required": "This field is required.",
+    "missing": "This field is required.",
+    "extra_forbidden": "This field is not accepted.",
+    "multiple_values": "Send this field only once.",
+    "file_expected": "Choose a file.",
+    "string_too_short": "Use at least {{min_length}} characters.",
+    "string_too_long": "Use at most {{max_length}} characters.",
+    "string_pattern_mismatch": "This is not in the expected format.",
+    "string_type": "Enter text.",
+    "value_error": "Enter a valid value.",
+    "invalid_display_name": "That name cannot be used.",
+    "password_blank": "The password cannot be only spaces.",
+    "unsupported_file_type": "Only JPEG and PNG images are accepted.",
+    "file_too_large": "The file is too large. The limit is {{max_mb}} MB.",
+    "invalid_upi_id": "Enter a UPI ID like name@bank.",
+    "invalid_amount": "Enter an amount above zero, with up to two decimals.",
+    "invalid_range": "Enter a number from {{min}} to {{max}}."
   }
 }

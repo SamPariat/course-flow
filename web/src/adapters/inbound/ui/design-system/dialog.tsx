@@ -19,7 +19,7 @@ export interface IDialogProps {
   /** Translated text for the close button's label. */
   readonly closeLabel: string;
   /** Optional translated description under the title. */
-  readonly description?: string;
+  readonly description?: string | undefined;
   /** `bottom` makes a sheet that hugs the bottom edge; centred by default. */
   readonly placement?: TDialogPlacement;
   /** Dialog body. */

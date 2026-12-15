@@ -11,22 +11,39 @@ import { toAccessRequest } from "./mappers";
 
 /** `IAdminAccessGateway` over `/admin/access-requests`. */
 export class HttpAdminAccessGateway implements IAdminAccessGateway {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param client - HTTP client for the backend API.
+   */
   public constructor(private readonly client: IApiClient) {}
 
-  /** {@inheritDoc IAdminAccessGateway.list} */
+  /**
+   * Implements `IAdminAccessGateway.list` against the backend API.
+   *
+   * @param status - Only this status, or all when null.
+   * @param cursor - Cursor of the page to read, or null for the first.
+   * @returns The result.
+   */
   public async list(
     status: TRequestStatus | null,
     cursor: string | null,
   ): Promise<IPage<IAccessRequest>> {
-    const page = await this.client.get(
-      "/admin/access-requests",
-      pageDecoder(decodeAccessRequest),
-      { status, cursor },
-    );
+    const page = await this.client.get("/admin/access-requests", pageDecoder(decodeAccessRequest), {
+      status,
+      cursor,
+    });
     return toPage(page, toAccessRequest);
   }
 
-  /** {@inheritDoc IAdminAccessGateway.approve} */
+  /**
+   * Implements `IAdminAccessGateway.approve` against the backend API.
+   *
+   * @param id - Id of the item.
+   * @param role - The role.
+   * @param note - Optional note, or null.
+   * @returns The result.
+   */
   public async approve(
     id: number,
     role: TApprovalRole,
@@ -42,7 +59,13 @@ export class HttpAdminAccessGateway implements IAdminAccessGateway {
     );
   }
 
-  /** {@inheritDoc IAdminAccessGateway.reject} */
+  /**
+   * Implements `IAdminAccessGateway.reject` against the backend API.
+   *
+   * @param id - Id of the item.
+   * @param note - Optional note, or null.
+   * @returns The result.
+   */
   public async reject(id: number, note: string | null): Promise<IAccessRequest> {
     return toAccessRequest(
       await this.client.send(
@@ -54,7 +77,12 @@ export class HttpAdminAccessGateway implements IAdminAccessGateway {
     );
   }
 
-  /** {@inheritDoc IAdminAccessGateway.proofUrl} */
+  /**
+   * Implements `IAdminAccessGateway.proofUrl` against the backend API.
+   *
+   * @param id - Id of the item.
+   * @returns The result.
+   */
   public proofUrl(id: number): string {
     return this.client.url(`/admin/access-requests/${String(id)}/proof`);
   }

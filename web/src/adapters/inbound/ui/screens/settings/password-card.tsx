@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { type ChangeEvent, type FormEvent, type JSX } from "react";
+import { type ChangeEvent, type JSX, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../../application/services";
@@ -9,7 +9,12 @@ import { Button } from "../../design-system/button";
 import { Card } from "../../design-system/card";
 import { ErrorNotice } from "../../forms/error-notice";
 import { FieldText } from "../../forms/field-text";
-import { type IFieldApi, type IFormActionsState, selectActionsState } from "../../forms/field-types";
+import {
+  type IFieldApi,
+  type IFormActionsState,
+  type IValueArg,
+  selectActionsState,
+} from "../../forms/field-types";
 import { firstFormError, submitWithErrors } from "../../forms/form-errors";
 
 /** What the password form holds. */
@@ -34,7 +39,7 @@ export function PasswordCard(): JSX.Element {
   const form = useForm({
     defaultValues: EMPTY_VALUES,
     validators: {
-      onSubmitAsync: ({ value }: { value: IPasswordValues }): Promise<unknown> =>
+      onSubmitAsync: ({ value }: IValueArg<IPasswordValues>): Promise<unknown> =>
         submitWithErrors(async (): Promise<void> => {
           await changePassword.execute(value.currentPassword, value.newPassword);
           form.reset();
@@ -77,7 +82,7 @@ export function PasswordCard(): JSX.Element {
       <form
         noValidate
         className="flex max-w-md flex-col gap-4"
-        onSubmit={(event: FormEvent<HTMLFormElement>): void => {
+        onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {
           event.preventDefault();
           event.stopPropagation();
           void form.handleSubmit();
@@ -96,7 +101,12 @@ export function PasswordCard(): JSX.Element {
             return (
               <>
                 {error === null ? null : <ErrorNotice error={error} />}
-                <Button type="submit" variant="primary" disabled={submitting} className="self-start">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={submitting}
+                  className="self-start"
+                >
                   {submitting ? t("settings.password.saving") : t("settings.password.submit")}
                 </Button>
               </>

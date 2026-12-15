@@ -30,11 +30,7 @@ export type TTheme = "light" | "dark" | "system";
 
 /** What the server permits, written `object:action` (for example `users:manage`). */
 export type TPermission =
-  | "access_requests:manage"
-  | "invites:manage"
-  | "users:manage"
-  | "settings:manage"
-  | "audit:read";
+  "access_requests:manage" | "invites:manage" | "users:manage" | "settings:manage" | "audit:read";
 
 /** The signed-in person, as the server describes them. */
 export interface IMe {

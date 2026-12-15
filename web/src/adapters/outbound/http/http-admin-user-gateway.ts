@@ -6,9 +6,20 @@ import { toAdminUser } from "./mappers";
 
 /** `IAdminUserGateway` over `/admin/users`. */
 export class HttpAdminUserGateway implements IAdminUserGateway {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param client - HTTP client for the backend API.
+   */
   public constructor(private readonly client: IApiClient) {}
 
-  /** {@inheritDoc IAdminUserGateway.list} */
+  /**
+   * Implements `IAdminUserGateway.list` against the backend API.
+   *
+   * @param status - Only this status, or all when null.
+   * @param cursor - Cursor of the page to read, or null for the first.
+   * @returns The result.
+   */
   public async list(
     status: TAccountStatus | null,
     cursor: string | null,
@@ -20,14 +31,26 @@ export class HttpAdminUserGateway implements IAdminUserGateway {
     return toPage(page, toAdminUser);
   }
 
-  /** {@inheritDoc IAdminUserGateway.changeRole} */
+  /**
+   * Implements `IAdminUserGateway.changeRole` against the backend API.
+   *
+   * @param id - Id of the item.
+   * @param role - The role.
+   * @returns The result.
+   */
   public async changeRole(id: number, role: TRole): Promise<IAdminUser> {
     return toAdminUser(
       await this.client.send("PATCH", `/admin/users/${String(id)}`, { role }, decodeAdminUser),
     );
   }
 
-  /** {@inheritDoc IAdminUserGateway.deactivate} */
+  /**
+   * Implements `IAdminUserGateway.deactivate` against the backend API.
+   *
+   * @param id - Id of the item.
+   * @param reason - Optional reason, or null.
+   * @returns The result.
+   */
   public async deactivate(id: number, reason: string | null): Promise<IAdminUser> {
     return toAdminUser(
       await this.client.send(
@@ -39,7 +62,13 @@ export class HttpAdminUserGateway implements IAdminUserGateway {
     );
   }
 
-  /** {@inheritDoc IAdminUserGateway.activate} */
+  /**
+   * Implements `IAdminUserGateway.activate` against the backend API.
+   *
+   * @param id - Id of the item.
+   * @param reason - Optional reason, or null.
+   * @returns The result.
+   */
   public async activate(id: number, reason: string | null): Promise<IAdminUser> {
     return toAdminUser(
       await this.client.send(

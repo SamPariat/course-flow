@@ -1,31 +1,35 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type JSX, useMemo, useState } from "react";
+import { type ChangeEvent, type JSX, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TOKENS } from "../../../../application/services";
 import {
   APPROVAL_ROLES,
   type IAccessRequest,
+  type IPage,
   REQUEST_STATUSES,
   type TApprovalRole,
   type TRequestStatus,
 } from "../../../../domain/account/types";
 import { useService } from "../app/container-context";
-import { useLanguage } from "../format/use-language";
 import { Button } from "../design-system/button";
 import { DataTable, type IDataColumn } from "../design-system/data-table";
 import { Dialog } from "../design-system/dialog";
 import { SegmentedControl } from "../design-system/segmented-control";
-import { Select } from "../design-system/select";
+import { type ISelectOption, Select } from "../design-system/select";
 import { TextAreaField } from "../design-system/text-area-field";
-import { ErrorNotice } from "../forms/error-notice";
 import { formatDateTime, formatRupees } from "../format/format";
+import { useLanguage } from "../format/use-language";
+import { ErrorNotice } from "../forms/error-notice";
 import { AdminPage } from "./admin-page";
 import { ListStatus } from "./list-footer";
 import { useCursorList } from "./use-cursor-list";
 
 type TFilter = TRequestStatus | "all";
-type TDecision = { readonly kind: "approve" | "reject"; readonly request: IAccessRequest };
+interface IDecision {
+  readonly kind: "approve" | "reject";
+  readonly request: IAccessRequest;
+}
 
 const ROLE_KEYS = { student: "roles.student", editor: "roles.editor" } as const satisfies Record<
   TApprovalRole,
@@ -40,7 +44,7 @@ const STATUS_KEYS = {
 /** Props for `DecisionDialog`. */
 interface IDecisionDialogProps {
   /** What is being decided, or null when closed. */
-  readonly decision: TDecision | null;
+  readonly decision: IDecision | null;
   /** Closes the dialog. */
   readonly onClose: () => void;
 }
@@ -60,7 +64,7 @@ function DecisionDialog(props: IDecisionDialogProps): JSX.Element {
   const [role, setRole] = useState<TApprovalRole>("student");
   const [note, setNote] = useState<string>("");
   const mutation = useMutation({
-    mutationFn: async (target: TDecision): Promise<void> => {
+    mutationFn: async (target: IDecision): Promise<void> => {
       if (target.kind === "approve") {
         await approve.execute(target.request.id, role, note);
       } else {
@@ -90,7 +94,11 @@ function DecisionDialog(props: IDecisionDialogProps): JSX.Element {
         }
       }}
       title={approving ? t("admin.requests.approveTitle") : t("admin.requests.rejectTitle")}
-      description={decision === null ? undefined : `${decision.request.user.displayName} (${decision.request.user.email})`}
+      description={
+        decision === null
+          ? undefined
+          : `${decision.request.user.displayName} (${decision.request.user.email})`
+      }
       closeLabel={t("nav.close")}
     >
       <div className="flex flex-col gap-4">
@@ -100,12 +108,14 @@ function DecisionDialog(props: IDecisionDialogProps): JSX.Element {
             <Select
               label={t("admin.requests.role")}
               value={role}
-              options={APPROVAL_ROLES.map((value: TApprovalRole): { value: string; label: string } => ({
+              options={APPROVAL_ROLES.map((value: TApprovalRole): ISelectOption => ({
                 value,
                 label: t(ROLE_KEYS[value]),
               }))}
               onValueChange={(value: string): void => {
-                const chosen = APPROVAL_ROLES.find((item: TApprovalRole): boolean => item === value);
+                const chosen = APPROVAL_ROLES.find(
+                  (item: TApprovalRole): boolean => item === value,
+                );
                 if (chosen !== undefined) {
                   setRole(chosen);
                 }
@@ -118,7 +128,7 @@ function DecisionDialog(props: IDecisionDialogProps): JSX.Element {
           hint={t("admin.requests.noteHint")}
           rows={3}
           value={note}
-          onChange={(event): void => {
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => {
             setNote(event.target.value);
           }}
         />
@@ -200,11 +210,12 @@ export function AccessRequestsScreen(): JSX.Element {
   const { locale } = useLanguage();
   const list = useService(TOKENS.listAccessRequests);
   const [filter, setFilter] = useState<TFilter>("pending");
-  const [decision, setDecision] = useState<TDecision | null>(null);
+  const [decision, setDecision] = useState<IDecision | null>(null);
   const [proof, setProof] = useState<IAccessRequest | null>(null);
   const { query, rows } = useCursorList<IAccessRequest>(
     ["admin", "access-requests", filter],
-    (cursor: string | null) => list.execute(filter === "all" ? null : filter, cursor),
+    (cursor: string | null): Promise<IPage<IAccessRequest>> =>
+      list.execute(filter === "all" ? null : filter, cursor),
   );
 
   const columns = useMemo(
@@ -224,7 +235,9 @@ export function AccessRequestsScreen(): JSX.Element {
         header: t("admin.requests.columns.payment"),
         cell: (row: IAccessRequest): JSX.Element => (
           <>
-            <span className="block font-mono">{row.upiReference ?? t("admin.requests.noReference")}</span>
+            <span className="block font-mono">
+              {row.upiReference ?? t("admin.requests.noReference")}
+            </span>
             {row.amountInr === null ? null : (
               <span className="block text-ink-2">{formatRupees(row.amountInr, locale)}</span>
             )}

@@ -42,7 +42,7 @@ export function PayCard(props: IPayCardProps): JSX.Element {
           alt={t("signup.pay.qrAlt")}
           width={192}
           height={192}
-          className="size-48 self-center rounded-md bg-white p-2"
+          className="bg-white size-48 self-center rounded-md p-2"
         />
       )}
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">

@@ -138,4 +138,3 @@ export function ProgressScreen(): JSX.Element {
     />
   );
 }
-

@@ -1,21 +1,27 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
-import { type ChangeEvent, type JSX, useMemo, useState } from "react";
+import { type ChangeEvent, type JSX, type SyntheticEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { MAX_INVITE_DAYS, MIN_INVITE_DAYS } from "../../../../application/use-cases/admin-invites";
 import { TOKENS } from "../../../../application/services";
-import { type ICreatedInvite, type IInvite, ROLES, type TRole } from "../../../../domain/account/types";
+import { MAX_INVITE_DAYS, MIN_INVITE_DAYS } from "../../../../application/use-cases/admin-invites";
+import {
+  type ICreatedInvite,
+  type IInvite,
+  type IPage,
+  ROLES,
+  type TRole,
+} from "../../../../domain/account/types";
 import { useService } from "../app/container-context";
 import { Button } from "../design-system/button";
 import { Card } from "../design-system/card";
 import { DataTable, type IDataColumn } from "../design-system/data-table";
 import { Dialog } from "../design-system/dialog";
-import { Select } from "../design-system/select";
+import { type ISelectOption, Select } from "../design-system/select";
 import { TextField } from "../design-system/text-field";
-import { ErrorNotice } from "../forms/error-notice";
 import { formatDateTime } from "../format/format";
 import { useLanguage } from "../format/use-language";
+import { ErrorNotice } from "../forms/error-notice";
 import { AdminPage } from "./admin-page";
 import { ListStatus } from "./list-footer";
 import { useCursorList } from "./use-cursor-list";
@@ -116,8 +122,9 @@ export function InvitesScreen(): JSX.Element {
   const [days, setDays] = useState<string>(DEFAULT_DAYS);
   const [created, setCreated] = useState<ICreatedInvite | null>(null);
   const [deleting, setDeleting] = useState<IInvite | null>(null);
-  const { query, rows } = useCursorList<IInvite>(["admin", "invites"], (cursor: string | null) =>
-    list.execute(cursor),
+  const { query, rows } = useCursorList<IInvite>(
+    ["admin", "invites"],
+    (cursor: string | null): Promise<IPage<IInvite>> => list.execute(cursor),
   );
   const refresh = (): void => {
     void queryClient.invalidateQueries({ queryKey: ["admin", "invites"] });
@@ -198,7 +205,7 @@ export function InvitesScreen(): JSX.Element {
         <form
           noValidate
           className="mt-3 flex flex-wrap items-end gap-4"
-          onSubmit={(event): void => {
+          onSubmit={(event: SyntheticEvent<HTMLFormElement>): void => {
             event.preventDefault();
             createMutation.mutate();
           }}
@@ -208,7 +215,7 @@ export function InvitesScreen(): JSX.Element {
             <Select
               label={t("admin.invites.columns.role")}
               value={role}
-              options={ROLES.map((value: TRole): { value: string; label: string } => ({
+              options={ROLES.map((value: TRole): ISelectOption => ({
                 value,
                 label: t(ROLE_KEYS[value]),
               }))}
@@ -237,7 +244,9 @@ export function InvitesScreen(): JSX.Element {
             {t("admin.invites.create")}
           </Button>
         </form>
-        {createMutation.isError ? <ErrorNotice error={createMutation.error} className="mt-3" /> : null}
+        {createMutation.isError ? (
+          <ErrorNotice error={createMutation.error} className="mt-3" />
+        ) : null}
       </Card>
       {rows.length > 0 ? (
         <DataTable
@@ -265,7 +274,9 @@ export function InvitesScreen(): JSX.Element {
         description={t("admin.invites.deleteBody")}
         closeLabel={t("nav.close")}
       >
-        {deleteMutation.isError ? <ErrorNotice error={deleteMutation.error} className="mb-3" /> : null}
+        {deleteMutation.isError ? (
+          <ErrorNotice error={deleteMutation.error} className="mb-3" />
+        ) : null}
         <div className="flex flex-wrap justify-end gap-3">
           <Button
             onClick={(): void => {

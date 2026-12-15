@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { IPendingCount } from "../../../../application/use-cases/admin-access";
 import { TOKENS } from "../../../../application/services";
+import type { IPendingCount } from "../../../../application/use-cases/admin-access";
 import { useService } from "../app/container-context";
 import { useHasPermission } from "../app/current-user";
 

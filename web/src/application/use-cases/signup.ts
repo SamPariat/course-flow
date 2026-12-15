@@ -1,4 +1,9 @@
-import type { IAccessRequestInput, IInviteSignUpInput, IMe, IPaymentInfo } from "../../domain/account/types";
+import type {
+  IAccessRequestInput,
+  IInviteSignUpInput,
+  IMe,
+  IPaymentInfo,
+} from "../../domain/account/types";
 import {
   checkDisplayName,
   checkEmail,
@@ -25,12 +30,17 @@ function present(problems: readonly (IFieldProblem | null)[]): readonly IFieldPr
 
 /** Reads how people may join and what to pay. */
 export class LoadSignupInfo {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param signup - Gateway for joining.
+   */
   public constructor(private readonly signup: ISignupGateway) {}
 
   /**
-   * Loads the public sign-up information.
+   * Runs it.
    *
-   * @returns Sign-up mode and payment details.
+   * @returns The result.
    */
   public async execute(): Promise<IPaymentInfo> {
     return this.signup.info();
@@ -39,14 +49,18 @@ export class LoadSignupInfo {
 
 /** Sends a pay-to-join request after checking it the way the server will. */
 export class RequestAccess {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param signup - Gateway for joining.
+   */
   public constructor(private readonly signup: ISignupGateway) {}
 
   /**
-   * Sends the request.
+   * Runs it.
    *
-   * @param input - The form.
-   * @returns Resolves once the server has taken it.
-   * @throws {ApiError} A validation error, or the server's refusal.
+   * @param input - What the person filled in.
+   * @returns Resolves when it is done.
    */
   public async execute(input: IAccessRequestInput): Promise<void> {
     const found = present([
@@ -68,17 +82,22 @@ export class RequestAccess {
 
 /** Joins with an invite code and switches to the saved language. */
 export class SignUpWithInvite {
+  /**
+   * Creates it with the collaborators it needs.
+   *
+   * @param signup - Gateway for joining.
+   * @param i18n - Switches the interface language.
+   */
   public constructor(
     private readonly signup: ISignupGateway,
     private readonly i18n: II18n,
   ) {}
 
   /**
-   * Creates the account and signs in.
+   * Runs it.
    *
-   * @param input - Code, email, name and password.
-   * @returns The new, signed-in person.
-   * @throws {ApiError} A validation error, `invite_invalid`, `email_taken`, or another refusal.
+   * @param input - What the person filled in.
+   * @returns The result.
    */
   public async execute(input: IInviteSignUpInput): Promise<IMe> {
     const found = present([
