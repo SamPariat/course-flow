@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  BASE_URL,
   createStudentViaApi,
   type IPageAndBrowserFixture,
   type IPageFixture,
@@ -43,7 +44,7 @@ test("sign out everywhere ends other sessions too", async ({
 }: IPageAndBrowserFixture): Promise<void> => {
   const student = await createStudentViaApi("everywhere");
   await signInThroughUi(page, student.email, student.password);
-  const other = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  const other = await browser.newPage({ baseURL: BASE_URL });
   await signInThroughUi(other, student.email, student.password);
 
   await page.goto("/settings");

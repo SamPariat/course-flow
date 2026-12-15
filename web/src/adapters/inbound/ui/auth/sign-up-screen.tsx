@@ -27,7 +27,7 @@ function RequestSent(): JSX.Element {
       <MailCheck aria-hidden="true" className="size-8 text-good" />
       <h2 className="font-serif text-lg text-ink">{t("signup.sent.title")}</h2>
       <p className="text-sm text-ink-2">{t("signup.sent.body")}</p>
-      <Link to="/sign-in" className="text-sm text-link">
+      <Link to="/sign-in" className="text-sm text-link underline">
         {t("signup.sent.toSignIn")}
       </Link>
     </Card>
@@ -140,7 +140,7 @@ export function SignUpScreen(): JSX.Element {
         {body}
         <p className="text-sm text-ink-2">
           {t("signup.haveAccount")}{" "}
-          <Link to="/sign-in" className="text-link">
+          <Link to="/sign-in" className="text-link underline">
             {t("signup.signIn")}
           </Link>
         </p>

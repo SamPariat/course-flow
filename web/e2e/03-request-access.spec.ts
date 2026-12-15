@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
+  BASE_URL,
   type IPageAndBrowserFixture,
   signInThroughUi,
   STUDENT_PASSWORD,
@@ -29,6 +30,10 @@ test("pay, request access, an admin approves, the person signs in", async ({
   });
   await page.getByLabel("Message").fill("Paid just now.");
   await page.getByRole("button", { name: "Send request" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Request sent" }).or(page.getByRole("alert")).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
 
   // Until approval they cannot sign in, and are told why.
@@ -39,7 +44,7 @@ test("pay, request access, an admin approves, the person signs in", async ({
   await expect(page.getByRole("alert")).toContainText("still waiting for an admin");
 
   // The admin sees the request with its screenshot and approves it.
-  const adminPage = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  const adminPage = await browser.newPage({ baseURL: BASE_URL });
   await signInThroughUi(adminPage, ADMIN_EMAIL, ADMIN_PASSWORD);
   await adminPage.goto("/admin/access-requests");
   const row = adminPage.getByRole("row").filter({ hasText: email });

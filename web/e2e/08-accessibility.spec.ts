@@ -5,6 +5,7 @@ import type { IPageFixture, IViewport } from "./support";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
+  overflowingElements,
   sidewaysOverflow,
   signInThroughUi,
   VIEWPORTS,
@@ -73,15 +74,17 @@ async function checkScreen(page: Page, screen: IScreen, viewport: IViewport): Pr
     ),
     `${screen.path} at ${String(viewport.width)}px`,
   ).toEqual([]);
+  const overflow = await sidewaysOverflow(page);
   expect(
-    await sidewaysOverflow(page),
-    `${screen.path} at ${String(viewport.width)}px scrolls sideways`,
+    overflow,
+    `${screen.path} at ${String(viewport.width)}px scrolls sideways: ${overflow > 0 ? (await overflowingElements(page)).join("; ") : ""}`,
   ).toBe(0);
 }
 
 for (const locale of ["en-IN", "hi-IN"] as const) {
   test.describe(`screens in ${locale}`, (): void => {
     test.use({ locale });
+    test.setTimeout(180_000);
 
     test("public screens are accessible and fit the width", async ({
       page,

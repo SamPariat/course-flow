@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
+  BASE_URL,
   type IPageAndBrowserFixture,
   signInThroughUi,
   STUDENT_PASSWORD,
@@ -20,11 +21,11 @@ test("an admin creates an invite and someone signs up with it", async ({
   expect(code.length).toBeGreaterThan(8);
   await page.getByRole("button", { name: "Close" }).click();
 
-  const visitor = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  const visitor = await browser.newPage({ baseURL: BASE_URL });
   const email = uniqueEmail("invited");
   await visitor.goto("/sign-up");
   await visitor.getByRole("tab", { name: "I have an invite code" }).click();
-  await visitor.getByLabel("Invite code").fill(code);
+  await visitor.getByLabel("Invite code", { exact: true }).fill(code);
   await visitor.getByLabel("Your name").fill("Ira Invited");
   await visitor.getByLabel("Email").fill(email);
   await visitor.getByLabel("Password").fill(STUDENT_PASSWORD);
@@ -34,10 +35,10 @@ test("an admin creates an invite and someone signs up with it", async ({
   await expect(visitor.getByRole("link", { name: "Access requests" })).toHaveCount(0);
 
   // The code works once.
-  const again = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  const again = await browser.newPage({ baseURL: BASE_URL });
   await again.goto("/sign-up");
   await again.getByRole("tab", { name: "I have an invite code" }).click();
-  await again.getByLabel("Invite code").fill(code);
+  await again.getByLabel("Invite code", { exact: true }).fill(code);
   await again.getByLabel("Your name").fill("Second Person");
   await again.getByLabel("Email").fill(uniqueEmail("second"));
   await again.getByLabel("Password").fill(STUDENT_PASSWORD);

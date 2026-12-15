@@ -152,7 +152,7 @@ export function SignInScreen(): JSX.Element {
         </form>
         <p className="mt-5 text-sm text-ink-2">
           {t("auth.signIn.noAccount")}{" "}
-          <Link to="/sign-up" className="text-link">
+          <Link to="/sign-up" className="text-link underline">
             {t("auth.signIn.join")}
           </Link>
         </p>
