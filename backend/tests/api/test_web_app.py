@@ -53,16 +53,17 @@ def test_real_files_are_served_as_they_are(web: TestClient) -> None:
     assert web.head("/assets/app.js").status_code == HTTPStatus.OK
 
 
-def test_html_csp_has_no_inline_allowance_and_allows_the_qr_data_url() -> None:
-    """Scripts and styles come only from this origin; data: images are for the QR code."""
+def test_html_csp_allows_no_inline_script_and_only_inline_style_elements() -> None:
+    """Scripts come only from this origin; inline ``<style>`` elements (Radix) are the one gap."""
     parts = [part.strip().partition(" ") for part in HTML_CSP.split(";")]
     directives = {name: value for name, _, value in parts}
     assert directives["script-src"] == "'self'"
     assert directives["style-src"] == "'self'"
+    assert directives["style-src-elem"] == "'self' 'unsafe-inline'"
     assert directives["img-src"] == "'self' data:"
     assert directives["object-src"] == "'none'"
     assert directives["frame-ancestors"] == "'none'"
-    assert "unsafe" not in HTML_CSP
+    assert HTML_CSP.count("unsafe-inline") == 1
 
 
 def test_unknown_api_paths_stay_json_404s(web: TestClient) -> None:

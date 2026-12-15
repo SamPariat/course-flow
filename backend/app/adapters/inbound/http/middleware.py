@@ -25,12 +25,17 @@ _SAME_SITE_VALUES = frozenset({"same-origin", "none"})
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
 # Content-Security-Policy for the app's own HTML pages (the React frontend served by ``make up``).
 # Everything comes from this origin. ``img-src data:`` is for the sign-up QR code, which arrives
-# as a data URL. There is no ``unsafe-inline`` anywhere: the production bundle has no inline
-# script, and the browser test (``web-e2e`` against ``make up``) shows no violations without it.
+# as a data URL. There is no ``unsafe-inline`` for scripts: the production bundle has no inline
+# script. ``style-src-elem`` allows inline ``<style>`` elements and nothing more, because the
+# browser test (``make web-e2e-prod``) showed Radix's dialogs (react-remove-scroll and
+# react-style-singleton) add a ``<style>`` element to the page when one opens, and the library
+# gives no way to attach a nonce in a Vite build. Style attributes stay blocked (``style-src``
+# is ``'self'``): React sets styles through the CSSOM, which the policy does not restrict.
 HTML_CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
-    "form-action 'self'; frame-ancestors 'none'"
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "style-src-elem 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+    "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
+    "frame-ancestors 'none'"
 )
 # Development only: Swagger UI loads its script and styles from a CDN and starts with an inline
 # script. It applies to the one docs path, which does not exist in production.

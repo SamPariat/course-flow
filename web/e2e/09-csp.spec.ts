@@ -15,8 +15,9 @@ test("the page policy refuses an inline script, and the watch notices it", async
   const policy = response?.headers()["content-security-policy"];
   // The dev server sets no policy; the production app does, and this checks it really bites.
   test.skip(policy === undefined, "no Content-Security-Policy on this server (dev server)");
-  expect(policy).toContain("script-src 'self'");
-  expect(policy).not.toContain("unsafe-inline");
+  // Scripts only from this origin: no inline script, no eval.
+  expect(policy).toContain("script-src 'self';");
+  expect(policy).not.toContain("unsafe-eval");
   await gotoSettled(page, "/sign-in");
   await page.evaluate((): void => {
     const script = document.createElement("script");
