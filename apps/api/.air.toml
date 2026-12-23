@@ -1,0 +1,23 @@
+# Rebuilds and restarts the API while you work on it. `mise run dev` starts this.
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -tags devtools -o tmp/api ./cmd/api"
+entrypoint = ["tmp/api"]
+include_ext = ["go", "sql", "cedar"]
+# Code made from other code would restart the API a second time.
+exclude_dir = ["tmp", "tools", "internal/adapters/inbound/httpapi/openapi"]
+exclude_regex = ["_test\\.go$"]
+# After a build that fails, the old program must not go on answering as if nothing happened.
+stop_on_error = true
+# An interrupt lets running requests finish, exactly as on Render.
+send_interrupt = true
+kill_delay = "5s"
+
+[log]
+# Leaves the API's own JSON lines and compiler errors.
+main_only = true
+
+[misc]
+clean_on_exit = true

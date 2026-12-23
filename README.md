@@ -25,7 +25,7 @@ mise run dev
 | ------------------------------------------ | -------------------------------------------- |
 | <http://localhost:4300>                    | The site                                     |
 | <http://localhost:4301/swagger/index.html> | REST documentation, only with `mise run dev` |
-| <http://localhost:4312>                    | Every e-mail the app sends locally           |
+| <http://localhost:4312>                    | A stand-in for Google sign-in                |
 
 `mise run up` runs the same thing in Docker, built as it is deployed. `mise tasks` lists the rest.
 
@@ -37,7 +37,7 @@ flowchart LR
   site -- /api --> api[Go API<br/>Gin, hexagonal]
   api --> db[(PostgreSQL)]
   api --> gemini[Gemini]
-  api --> mail[E-mail]
+  api --> google[Google sign-in]
   browser <-- signed links --> files[(File storage)]
 ```
 

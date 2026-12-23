@@ -14,7 +14,7 @@ You write only in `apps/api/internal/**/*_resilience_test.go` and `tests/e2e/spe
 Try at least:
 
 - The same request many times at once: ticks, tests handed in, invites with one use left, the last free storage.
-- The database, file store, mail and Gemini slow, failing or gone, and coming back.
+- The database, file store, Google sign-in and Gemini slow, failing or gone, and coming back.
 - Stopping the API in the middle of a request and of a job.
 - Limits exactly at, just under and just over, and after a restart.
 - Migrations on an empty database, on one with data, and by two copies at once.
