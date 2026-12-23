@@ -25,7 +25,7 @@ services:
     restart: unless-stopped
     volumes: ['db:/var/lib/postgresql/data']
 
-  # Stands in for Cloudflare R2.
+  # Stands in for Supabase Storage, which speaks the same S3 protocol.
   files:
     image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
     command: ['--port', ':9000', '--health', '/healthz', '--quiet', 'posix', '/data']
@@ -42,11 +42,13 @@ services:
     restart: unless-stopped
     volumes: ['files:/data']
 
-  # Catches every e-mail. Read them at http://localhost:4312.
-  mail:
+  # Stands in for Google's sign-in. It signs in whoever you say you are, so it must never leave this computer.
+  signin:
     <<: *hardened
-    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
-    ports: ['127.0.0.1:4312:8025', '127.0.0.1:4313:1025']
+    image: ghcr.io/navikt/mock-oauth2-server:8.1.0@sha256:67da92438a93d4a79d5b7104c3bca6c150a12c21d8f5de154269bec741a2d531
+    environment:
+      JSON_CONFIG: '{ "interactiveLogin": true }'
+    ports: ['127.0.0.1:4312:8080']
     tmpfs: [/tmp]
 
   api:

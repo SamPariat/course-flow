@@ -14,6 +14,7 @@ node = "26.15.1"
 pnpm = "12.30.1"
 golangci-lint = "2.16.0"
 sqlc = "1.31.1"
+air = "1.68.0"
 lefthook = "2.3.3"
 actionlint = "1.7.12"
 zizmor = "1.33.1"
@@ -37,9 +38,9 @@ run = [
 ]
 
 [tasks.dev]
-description = "Run the site and the API with live reload, next to a local database, file store and mailbox"
+description = "Run the site and the API with live reload, next to a local database, file store and sign-in stand-in"
 run = [
-  "docker compose up --wait db files mail",
+  "docker compose up --wait db files signin",
   "docker compose stop api web",
   { tasks = [
     "dev:api",
@@ -51,7 +52,7 @@ run = [
 hide = true
 dir = "apps/api"
 env = { DATABASE_URL = "postgres://courseflow:local-only@localhost:4310/courseflow?sslmode=disable", PORT = "4301" }
-run = "go run -tags devtools ./cmd/api"
+run = "air"
 
 [tasks."dev:web"]
 hide = true

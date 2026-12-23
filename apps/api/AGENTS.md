@@ -10,7 +10,7 @@ internal/domain               entities and rules. Standard library only
 internal/ports                interfaces the use cases need
 internal/app                  use cases: one struct each, with an Execute method
 internal/adapters/inbound     HTTP and GraphQL
-internal/adapters/outbound    PostgreSQL, files, e-mail, Gemini
+internal/adapters/outbound    PostgreSQL, files, Google sign-in, Gemini
 internal/platform             logging
 internal/bootstrap            settings and wiring. The only package that knows every adapter
 db/migrations                 goose
