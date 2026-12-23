@@ -2,16 +2,27 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"log/slog"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
 
 	"github.com/SamPariat/course-flow/apps/api/db"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
+)
+
+const (
+	// historyTable names its schema, because PostgreSQL would otherwise pick one by the user's name and might pick
+	// another next time.
+	historyTable = "courseflow.goose_db_version"
+
+	// schemaLock is an arbitrary number that only this step uses.
+	schemaLock = 7_203_114_250
 )
 
 // Migrator brings the database up to date.
@@ -28,14 +39,8 @@ func NewMigrator(database *Database, logger *slog.Logger) *Migrator {
 // Up applies every migration that has not run yet. A database lock makes sure two starting copies of the API never
 // migrate at the same time.
 func (m *Migrator) Up(ctx context.Context) error {
-	files, err := db.Migrations()
-	if err != nil {
-		return fmt.Errorf("read migrations: %w", err)
-	}
-
-	locker, err := lock.NewPostgresSessionLocker()
-	if err != nil {
-		return fmt.Errorf("prepare migration lock: %w", err)
+	if err := m.prepareSchema(ctx); err != nil {
+		return err
 	}
 
 	connection := stdlib.OpenDBFromPool(m.database.pool)
@@ -50,9 +55,9 @@ func (m *Migrator) Up(ctx context.Context) error {
 		}
 	}()
 
-	provider, err := goose.NewProvider(goose.DialectPostgres, connection, files, goose.WithSessionLocker(locker))
+	provider, err := newProvider(connection)
 	if err != nil {
-		return fmt.Errorf("prepare migrations: %w", err)
+		return err
 	}
 
 	results, err := provider.Up(ctx)
@@ -67,4 +72,45 @@ func (m *Migrator) Up(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// prepareSchema makes the schema that holds the history of migrations. "If not exists" is not enough on its own: two
+// copies that start together can both find it missing.
+func (m *Migrator) prepareSchema(ctx context.Context) error {
+	err := pgx.BeginFunc(ctx, m.database.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "select pg_advisory_xact_lock($1)", schemaLock); err != nil {
+			return fmt.Errorf("lock: %w", err)
+		}
+
+		if _, err := tx.Exec(ctx, "create schema if not exists courseflow"); err != nil {
+			return fmt.Errorf("create: %w", err)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("prepare schema: %w", err)
+	}
+
+	return nil
+}
+
+func newProvider(connection *sql.DB) (*goose.Provider, error) {
+	files, err := db.Migrations()
+	if err != nil {
+		return nil, fmt.Errorf("read migrations: %w", err)
+	}
+
+	locker, err := lock.NewPostgresSessionLocker()
+	if err != nil {
+		return nil, fmt.Errorf("prepare migration lock: %w", err)
+	}
+
+	provider, err := goose.NewProvider(goose.DialectPostgres, connection, files,
+		goose.WithSessionLocker(locker), goose.WithTableName(historyTable))
+	if err != nil {
+		return nil, fmt.Errorf("prepare migrations: %w", err)
+	}
+
+	return provider, nil
 }

@@ -4,11 +4,13 @@ package postgres_test
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"log/slog"
 	"sync"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go"
@@ -21,10 +23,10 @@ import (
 // image is the version Supabase runs. Keep it in step with compose.yaml.
 const image = "postgres:17.12-alpine3.24"
 
-func startDatabase(t *testing.T) logging.Secret {
+func startDatabase(t *testing.T, options ...testcontainers.ContainerCustomizer) logging.Secret {
 	t.Helper()
 
-	server, err := container.Run(t.Context(), image, container.BasicWaitStrategies())
+	server, err := container.Run(t.Context(), image, append(options, container.BasicWaitStrategies())...)
 	testcontainers.CleanupContainer(t, server)
 	require.NoError(t, err)
 
@@ -63,6 +65,36 @@ func TestMigrationsRunOnceWhenTwoCopiesStartTogether(t *testing.T) {
 	group.Wait()
 	assert.Equal(t, 1, bytes.Count(out.Bytes(), []byte(`"migration applied"`)))
 	assert.NotContains(t, string(out.Bytes()), "create schema", "SQL is never logged")
+}
+
+// PostgreSQL looks in the schema named after the user first. Locally that is `courseflow`, which the first migration
+// creates, so the history must not move there halfway.
+func TestMigrationsAreNotRunAgainAfterARestart(t *testing.T) {
+	t.Parallel()
+
+	url := startDatabase(t, container.WithUsername("courseflow"))
+
+	var out safeBuffer
+
+	logger := logging.New(&out, logging.Options{Service: "api", Release: "test", Level: slog.LevelInfo})
+
+	for range 2 {
+		database, err := postgres.Open(t.Context(), url, postgres.Limits{MaxConnections: 4}, logger)
+		require.NoError(t, err)
+		require.NoError(t, postgres.NewMigrator(database, logger).Up(t.Context()))
+		database.Close()
+	}
+
+	assert.Equal(t, 1, bytes.Count(out.Bytes(), []byte(`"migration applied"`)))
+
+	connection, err := pgx.Connect(t.Context(), url.Reveal())
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, connection.Close(context.WithoutCancel(t.Context()))) })
+
+	var public int
+	require.NoError(t, connection.QueryRow(
+		t.Context(), "select count(*) from pg_tables where schemaname = 'public'").Scan(&public))
+	assert.Zero(t, public, "Supabase publishes the public schema, so nothing may be in it")
 }
 
 func TestDatabaseThatIsNotThere(t *testing.T) {

@@ -22,9 +22,9 @@ httpapi
 isready
 jackc
 lecs
-mailpit
 modfile
 mvvm
+navikt
 neso
 networkidle
 nilaway
@@ -38,6 +38,7 @@ pkgs
 pressly
 printascii
 readyz
+schemaname
 sqlc
 sslmode
 stretchr
@@ -50,4 +51,5 @@ versity
 versitygw
 viewmodel
 wrapcheck
+xact
 zizmor
