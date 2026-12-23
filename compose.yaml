@@ -10,7 +10,7 @@ x-hardened: &hardened
 services:
   db:
     # The version Supabase runs. Keep it in step with the API's integration tests.
-    image: postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
+    image: postgres:19.0-alpine3.24@sha256:aa5f1dbf672ed8bedc75f350272ce9614808adb0891aeed17ddcc7178b210cb4
     environment:
       POSTGRES_DB: courseflow
       POSTGRES_USER: courseflow
