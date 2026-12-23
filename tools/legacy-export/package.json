@@ -1,0 +1,20 @@
+{
+  "name": "@courseflow/legacy-export",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reads courses, books and planner results out of the old app, so the new one can be checked against it.",
+  "type": "module",
+  "scripts": {
+    "export": "TZ=UTC node src/main.ts write",
+    "typecheck": "tsc --noEmit",
+    "verify": "TZ=UTC node src/main.ts check"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

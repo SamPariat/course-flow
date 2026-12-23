@@ -1,0 +1,78 @@
+# The whole app on one computer, built the way it is deployed. Every password here is for local use only.
+name: courseflow
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: unless-stopped
+
+services:
+  db:
+    # The version Supabase runs. Keep it in step with the API's integration tests.
+    image: postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
+    environment:
+      POSTGRES_DB: courseflow
+      POSTGRES_USER: courseflow
+      POSTGRES_PASSWORD: local-only
+    healthcheck:
+      test: ['CMD', 'pg_isready', '--username=courseflow', '--host=127.0.0.1']
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      start_interval: 1s
+    ports: ['127.0.0.1:4310:5432']
+    restart: unless-stopped
+    volumes: ['db:/var/lib/postgresql/data']
+
+  # Stands in for Cloudflare R2.
+  files:
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    command: ['--port', ':9000', '--health', '/healthz', '--quiet', 'posix', '/data']
+    environment:
+      ROOT_ACCESS_KEY: local-only
+      ROOT_SECRET_KEY: local-only-secret
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--spider', 'http://127.0.0.1:9000/healthz']
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      start_interval: 1s
+    ports: ['127.0.0.1:4311:9000']
+    restart: unless-stopped
+    volumes: ['files:/data']
+
+  # Catches every e-mail. Read them at http://localhost:4312.
+  mail:
+    <<: *hardened
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    ports: ['127.0.0.1:4312:8025', '127.0.0.1:4313:1025']
+    tmpfs: [/tmp]
+
+  api:
+    <<: *hardened
+    build:
+      context: apps/api
+      args:
+        TAGS: ${API_BUILD_TAGS:-}
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://courseflow:local-only@db:5432/courseflow?sslmode=disable
+      # The Docker networks the web container can be on.
+      TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    ports: ['127.0.0.1:4301:8080']
+
+  web:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ['127.0.0.1:4300:8080']
+    tmpfs: [/config, /data]
+
+volumes:
+  db:
+  files:

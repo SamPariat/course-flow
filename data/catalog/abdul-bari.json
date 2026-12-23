@@ -1,0 +1,2785 @@
+{
+ "udemy": [
+  {
+   "section": 1,
+   "name": "Before we Start",
+   "lectures": [
+    {
+     "id": "U1-1",
+     "title": "Instructor's Note",
+     "seconds": 142
+    },
+    {
+     "id": "U1-4",
+     "title": "Introduction",
+     "seconds": 802
+    }
+   ]
+  },
+  {
+   "section": 2,
+   "name": "Essential C and C++ Concepts",
+   "lectures": [
+    {
+     "id": "U2-1",
+     "title": "Arrays Basics",
+     "seconds": 383
+    },
+    {
+     "id": "U2-2",
+     "title": "Practice : Arrays Basics",
+     "seconds": 817
+    },
+    {
+     "id": "U2-3",
+     "title": "Structures",
+     "seconds": 1106
+    },
+    {
+     "id": "U2-4",
+     "title": "Practice : Structures",
+     "seconds": 649
+    },
+    {
+     "id": "U2-5",
+     "title": "Pointers",
+     "seconds": 661
+    },
+    {
+     "id": "U2-6",
+     "title": "Practice : Pointers",
+     "seconds": 881
+    },
+    {
+     "id": "U2-7",
+     "title": "Reference in C++",
+     "seconds": 236
+    },
+    {
+     "id": "U2-8",
+     "title": "Practice : Reference",
+     "seconds": 315
+    },
+    {
+     "id": "U2-9",
+     "title": "Pointer to Structure",
+     "seconds": 363
+    },
+    {
+     "id": "U2-10",
+     "title": "Practice : Pointer to Structure",
+     "seconds": 404
+    },
+    {
+     "id": "U2-11",
+     "title": "Functions",
+     "seconds": 739
+    },
+    {
+     "id": "U2-12",
+     "title": "Practice : Functions",
+     "seconds": 337
+    },
+    {
+     "id": "U2-13",
+     "title": "Parameter Passing Methods",
+     "seconds": 843
+    },
+    {
+     "id": "U2-14",
+     "title": "Practice : Parameter Passing Methods",
+     "seconds": 680
+    },
+    {
+     "id": "U2-15",
+     "title": "Array as Parameter",
+     "seconds": 447
+    },
+    {
+     "id": "U2-16",
+     "title": "Practice : Array as Parameter",
+     "seconds": 815
+    },
+    {
+     "id": "U2-17",
+     "title": "Structure as Parameter",
+     "seconds": 632
+    },
+    {
+     "id": "U2-18",
+     "title": "Practice : Structure as Parameter",
+     "seconds": 665
+    },
+    {
+     "id": "U2-19",
+     "title": "Structures and Functions (Must Watch)",
+     "seconds": 315
+    },
+    {
+     "id": "U2-20",
+     "title": "Converting a C program to a C++ class (Must Watch)",
+     "seconds": 568
+    },
+    {
+     "id": "U2-21",
+     "title": "Practice : Monolithic Program",
+     "seconds": 290
+    },
+    {
+     "id": "U2-22",
+     "title": "Practice : Modular Program",
+     "seconds": 310
+    },
+    {
+     "id": "U2-23",
+     "title": "Practice : Structure and Functions",
+     "seconds": 309
+    },
+    {
+     "id": "U2-24",
+     "title": "Practice : Object-Oriented Program",
+     "seconds": 376
+    },
+    {
+     "id": "U2-25",
+     "title": "C++ Class and Constructor",
+     "seconds": 592
+    },
+    {
+     "id": "U2-26",
+     "title": "Practice : C++ Class",
+     "seconds": 335
+    },
+    {
+     "id": "U2-27",
+     "title": "Template classes",
+     "seconds": 649
+    },
+    {
+     "id": "U2-28",
+     "title": "Practice : Template Class",
+     "seconds": 617
+    }
+   ]
+  },
+  {
+   "section": 3,
+   "name": "Required Setup for Programming",
+   "lectures": [
+    {
+     "id": "U3-1",
+     "title": "Online C and C++ compiler",
+     "seconds": 252
+    },
+    {
+     "id": "U3-2",
+     "title": "Setup CodeBlocks and Settings",
+     "seconds": 530
+    },
+    {
+     "id": "U3-3",
+     "title": "Setup Dev-C++ and Settings",
+     "seconds": 350
+    },
+    {
+     "id": "U3-4",
+     "title": "Debugging using Dev-C++",
+     "seconds": 439
+    },
+    {
+     "id": "U3-5",
+     "title": "Debugging using CodeBlocks",
+     "seconds": 375
+    },
+    {
+     "id": "U3-6",
+     "title": "Setup Visual Studio",
+     "seconds": 369
+    },
+    {
+     "id": "U3-7",
+     "title": "Debugging using Visual Studio",
+     "seconds": 362
+    },
+    {
+     "id": "U3-8",
+     "title": "Setup Xcode",
+     "seconds": 352
+    }
+   ]
+  },
+  {
+   "section": 4,
+   "name": "Introduction",
+   "lectures": [
+    {
+     "id": "U4-1",
+     "title": "Introduction",
+     "seconds": 808
+    },
+    {
+     "id": "U4-2",
+     "title": "Stack vs Heap Memory",
+     "seconds": 539
+    },
+    {
+     "id": "U4-3",
+     "title": "Stack vs Heap. Continued…",
+     "seconds": 787
+    },
+    {
+     "id": "U4-4",
+     "title": "Physical vs Logical Data Structures",
+     "seconds": 436
+    },
+    {
+     "id": "U4-5",
+     "title": "ADT",
+     "seconds": 870
+    },
+    {
+     "id": "U4-6",
+     "title": "Time and Space Complexity",
+     "seconds": 1099
+    },
+    {
+     "id": "U4-7",
+     "title": "Time and Space Complexity from Code",
+     "seconds": 543
+    }
+   ]
+  },
+  {
+   "section": 5,
+   "name": "Recursion",
+   "lectures": [
+    {
+     "id": "U5-1",
+     "title": "How Recursion Works ( Tracing )",
+     "seconds": 1144
+    },
+    {
+     "id": "U5-2",
+     "title": "Generalising Recursion",
+     "seconds": 127
+    },
+    {
+     "id": "U5-3",
+     "title": "How Recursion uses Stack",
+     "seconds": 647
+    },
+    {
+     "id": "U5-4",
+     "title": "Recurrence Relation - Time Complexity of Recursion",
+     "seconds": 667
+    },
+    {
+     "id": "U5-5",
+     "title": "Lets Code Recursion",
+     "seconds": 693
+    },
+    {
+     "id": "U5-6",
+     "title": "Static and Global Variables in Recursion",
+     "seconds": 509
+    },
+    {
+     "id": "U5-7",
+     "title": "Let's Code Static and Global in Recursion",
+     "seconds": 421
+    },
+    {
+     "id": "U5-8",
+     "title": "Tail Recursion",
+     "seconds": 441
+    },
+    {
+     "id": "U5-9",
+     "title": "Head Recursion",
+     "seconds": 294
+    },
+    {
+     "id": "U5-10",
+     "title": "Tree Recursion",
+     "seconds": 1047
+    },
+    {
+     "id": "U5-11",
+     "title": "Let's Code Tree Recursion",
+     "seconds": 336
+    },
+    {
+     "id": "U5-12",
+     "title": "Indirect Recursion",
+     "seconds": 278
+    },
+    {
+     "id": "U5-13",
+     "title": "Let's Code Indirect Recursion",
+     "seconds": 190
+    },
+    {
+     "id": "U5-14",
+     "title": "Nested Recursion",
+     "seconds": 425
+    },
+    {
+     "id": "U5-15",
+     "title": "Let's Code Nested Recursion",
+     "seconds": 149
+    },
+    {
+     "id": "U5-16",
+     "title": "Sum of Natural Number using Recursion",
+     "seconds": 621
+    },
+    {
+     "id": "U5-17",
+     "title": "Let's Code Sum of N using Recursion",
+     "seconds": 269
+    },
+    {
+     "id": "U5-18",
+     "title": "Factorial using Recursion",
+     "seconds": 280
+    },
+    {
+     "id": "U5-19",
+     "title": "Let's Code Factorial using Recursion",
+     "seconds": 298
+    },
+    {
+     "id": "U5-20",
+     "title": "Power using Recursion",
+     "seconds": 819
+    },
+    {
+     "id": "U5-21",
+     "title": "Let's Code Power Recursion",
+     "seconds": 209
+    },
+    {
+     "id": "U5-22",
+     "title": "Taylor Series using Recursion",
+     "seconds": 858
+    },
+    {
+     "id": "U5-23",
+     "title": "Let's Code Taylor Series using Recursion",
+     "seconds": 231
+    },
+    {
+     "id": "U5-24",
+     "title": "Taylor Series using Horner's Rule",
+     "seconds": 658
+    },
+    {
+     "id": "U5-25",
+     "title": "Let's Code Taylor Series Horner's Rule - Recursion",
+     "seconds": 129
+    },
+    {
+     "id": "U5-26",
+     "title": "Let's Code Taylor Series Iterative",
+     "seconds": 122
+    },
+    {
+     "id": "U5-27",
+     "title": "Fibonacci Series using Recursion - Memoization",
+     "seconds": 1173
+    },
+    {
+     "id": "U5-28",
+     "title": "Let's Code Fibonacci",
+     "seconds": 776
+    },
+    {
+     "id": "U5-29",
+     "title": "nCr using Recursion",
+     "seconds": 564
+    },
+    {
+     "id": "U5-30",
+     "title": "Let's Code nCr using Recursion",
+     "seconds": 290
+    },
+    {
+     "id": "U5-31",
+     "title": "Tower of Hanoi Problem",
+     "seconds": 1572
+    },
+    {
+     "id": "U5-32",
+     "title": "Let's Code Tower of Hanoi",
+     "seconds": 218
+    },
+    {
+     "id": "U5-33",
+     "title": "Quiz 1 Solutions",
+     "seconds": 1870
+    }
+   ]
+  },
+  {
+   "section": 6,
+   "name": "Arrays Representations",
+   "lectures": [
+    {
+     "id": "U6-1",
+     "title": "Introduction to Array",
+     "seconds": 251
+    },
+    {
+     "id": "U6-2",
+     "title": "Declarations of Array",
+     "seconds": 369
+    },
+    {
+     "id": "U6-3",
+     "title": "Demo - Array Declaration",
+     "seconds": 294
+    },
+    {
+     "id": "U6-4",
+     "title": "Static vs Dynamic Arrays",
+     "seconds": 527
+    },
+    {
+     "id": "U6-5",
+     "title": "Demo - Static vs Dynamic Array",
+     "seconds": 281
+    },
+    {
+     "id": "U6-6",
+     "title": "How to Increase Array Size",
+     "seconds": 309
+    },
+    {
+     "id": "U6-7",
+     "title": "Demo - Increasing Array Size",
+     "seconds": 466
+    },
+    {
+     "id": "U6-8",
+     "title": "2D Arrays",
+     "seconds": 637
+    },
+    {
+     "id": "U6-9",
+     "title": "Demo - 2D Array",
+     "seconds": 406
+    },
+    {
+     "id": "U6-10",
+     "title": "Array Representation by Compiler",
+     "seconds": 523
+    },
+    {
+     "id": "U6-11",
+     "title": "Row Major Formula for 2D Arrays",
+     "seconds": 577
+    },
+    {
+     "id": "U6-12",
+     "title": "Column Major Formula for 2D Arrays",
+     "seconds": 390
+    },
+    {
+     "id": "U6-13",
+     "title": "Formulas for nD Arrays",
+     "seconds": 670
+    },
+    {
+     "id": "U6-14",
+     "title": "Formulas for 3D Arrays",
+     "seconds": 217
+    },
+    {
+     "id": "U6-15",
+     "title": "Solutions for Quiz 2",
+     "seconds": 905
+    }
+   ]
+  },
+  {
+   "section": 7,
+   "name": "Array ADT",
+   "lectures": [
+    {
+     "id": "U7-1",
+     "title": "Array ADT",
+     "seconds": 274
+    },
+    {
+     "id": "U7-2",
+     "title": "Demo - Array ADT",
+     "seconds": 783
+    },
+    {
+     "id": "U7-3",
+     "title": "Inserting in an Array",
+     "seconds": 664
+    },
+    {
+     "id": "U7-4",
+     "title": "Let's Code Insert",
+     "seconds": 409
+    },
+    {
+     "id": "U7-5",
+     "title": "Deleting from Array",
+     "seconds": 388
+    },
+    {
+     "id": "U7-6",
+     "title": "Let's Code Delete",
+     "seconds": 346
+    },
+    {
+     "id": "U7-7",
+     "title": "Linear Search",
+     "seconds": 691
+    },
+    {
+     "id": "U7-8",
+     "title": "Improving Linear Search",
+     "seconds": 258
+    },
+    {
+     "id": "U7-9",
+     "title": "Let's Code Linear Search",
+     "seconds": 386
+    },
+    {
+     "id": "U7-10",
+     "title": "Binary Search",
+     "seconds": 598
+    },
+    {
+     "id": "U7-11",
+     "title": "Binary Search Algorithm",
+     "seconds": 427
+    },
+    {
+     "id": "U7-12",
+     "title": "Let's Code Binary Search",
+     "seconds": 418
+    },
+    {
+     "id": "U7-13",
+     "title": "Analysis of Binary Search",
+     "seconds": 766
+    },
+    {
+     "id": "U7-14",
+     "title": "Average Case Analysis of Binary Search",
+     "seconds": 685
+    },
+    {
+     "id": "U7-15",
+     "title": "Get( ) Set( ) Avg( ) Max( ) functions on Array",
+     "seconds": 874
+    },
+    {
+     "id": "U7-16",
+     "title": "Let's Code Get() Set() Max() on Array",
+     "seconds": 536
+    },
+    {
+     "id": "U7-17",
+     "title": "Reverse and Shift an Array",
+     "seconds": 667
+    },
+    {
+     "id": "U7-18",
+     "title": "Let's Code Reversing an Array",
+     "seconds": 337
+    },
+    {
+     "id": "U7-19",
+     "title": "Check if Array is Sorted",
+     "seconds": 945
+    },
+    {
+     "id": "U7-20",
+     "title": "Let's Code to check if Array is Sorted",
+     "seconds": 637
+    },
+    {
+     "id": "U7-21",
+     "title": "Merging Arrays",
+     "seconds": 529
+    },
+    {
+     "id": "U7-22",
+     "title": "Let's Code to Merge Arrays",
+     "seconds": 473
+    },
+    {
+     "id": "U7-23",
+     "title": "Set operations on Array - Union, Intersection and Difference",
+     "seconds": 721
+    },
+    {
+     "id": "U7-24",
+     "title": "Let's Code Set operations on Array",
+     "seconds": 563
+    },
+    {
+     "id": "U7-25",
+     "title": "Let's Code a Menu Driven program for Arrays",
+     "seconds": 448
+    },
+    {
+     "id": "U7-26",
+     "title": "Let's convert C program for Array to C++",
+     "seconds": 942
+    },
+    {
+     "id": "U7-27",
+     "title": "Let's Put all together in C++ program for Array",
+     "seconds": 1008
+    },
+    {
+     "id": "U7-28",
+     "title": "Student Challenge : Finding Single Missing Element in an Array",
+     "seconds": 659
+    },
+    {
+     "id": "U7-29",
+     "title": "Student Challenge : Finding Multiple Missing Elements in an Array",
+     "seconds": 485
+    },
+    {
+     "id": "U7-30",
+     "title": "Student Challenge : Finding Missing Element in an Array Method 2",
+     "seconds": 483
+    },
+    {
+     "id": "U7-31",
+     "title": "Student Challenge Finding Duplicates in a Sorted Array",
+     "seconds": 773
+    },
+    {
+     "id": "U7-32",
+     "title": "Student Challenge : Finding Duplicates in Sorted Array using Hashing",
+     "seconds": 449
+    },
+    {
+     "id": "U7-33",
+     "title": "Student Challenge : Finding Duplicates in a Unsorted Array",
+     "seconds": 792
+    },
+    {
+     "id": "U7-34",
+     "title": "Student Challenge : Finding a Pair of Elements with sum K",
+     "seconds": 783
+    },
+    {
+     "id": "U7-35",
+     "title": "Student Challenge : Finding a Pair of Elements with sum K in Sorted Array",
+     "seconds": 455
+    },
+    {
+     "id": "U7-36",
+     "title": "Student Challenge : Finding Max and Min in a single Scan",
+     "seconds": 541
+    },
+    {
+     "id": "U7-37",
+     "title": "Solutions for Quiz 3",
+     "seconds": 775
+    }
+   ]
+  },
+  {
+   "section": 8,
+   "name": "Strings",
+   "lectures": [
+    {
+     "id": "U8-1",
+     "title": "Introduction to Strings",
+     "seconds": 1284
+    },
+    {
+     "id": "U8-2",
+     "title": "Finding Length of a String",
+     "seconds": 279
+    },
+    {
+     "id": "U8-3",
+     "title": "Changing Case of a String",
+     "seconds": 483
+    },
+    {
+     "id": "U8-4",
+     "title": "Counting Words and Vowels in a String",
+     "seconds": 535
+    },
+    {
+     "id": "U8-5",
+     "title": "Validating a String",
+     "seconds": 362
+    },
+    {
+     "id": "U8-6",
+     "title": "Reversing a String",
+     "seconds": 524
+    },
+    {
+     "id": "U8-7",
+     "title": "Comparing Strings and Checking Palindrome",
+     "seconds": 662
+    },
+    {
+     "id": "U8-8",
+     "title": "Finding Duplicates in a String",
+     "seconds": 774
+    },
+    {
+     "id": "U8-9",
+     "title": "Finding Duplicates in a String using Bitwise Operations",
+     "seconds": 1509
+    },
+    {
+     "id": "U8-10",
+     "title": "Checking if 2 Strings are Anagram (distinct letters)",
+     "seconds": 818
+    },
+    {
+     "id": "U8-11",
+     "title": "Permutation of String",
+     "seconds": 1891
+    }
+   ]
+  },
+  {
+   "section": 9,
+   "name": "Matrices",
+   "lectures": [
+    {
+     "id": "U9-1",
+     "title": "Section Introduction",
+     "seconds": 59
+    },
+    {
+     "id": "U9-2",
+     "title": "Diagonal Matrix",
+     "seconds": 520
+    },
+    {
+     "id": "U9-4",
+     "title": "Let's Code Diagonal Matrix",
+     "seconds": 466
+    },
+    {
+     "id": "U9-5",
+     "title": "C++ class for Diagonal Matrix",
+     "seconds": 822
+    },
+    {
+     "id": "U9-6",
+     "title": "Let's Code C++ class for Diagonal matrix",
+     "seconds": 423
+    },
+    {
+     "id": "U9-7",
+     "title": "Lower Triangular Matrix Row-Major Mapping",
+     "seconds": 566
+    },
+    {
+     "id": "U9-8",
+     "title": "Lower Triangular Matrix Column-Major Mapping",
+     "seconds": 397
+    },
+    {
+     "id": "U9-9",
+     "title": "Let's Code Lower Triangular Matrix in C",
+     "seconds": 768
+    },
+    {
+     "id": "U9-10",
+     "title": "Let's Code Lower Triangular Matrix in C++",
+     "seconds": 585
+    },
+    {
+     "id": "U9-11",
+     "title": "Upper Triangular Matrix Row-Major Mapping",
+     "seconds": 406
+    },
+    {
+     "id": "U9-12",
+     "title": "Upper Triangular Matrix Column-Major Mapping",
+     "seconds": 201
+    },
+    {
+     "id": "U9-13",
+     "title": "Symmetric Matrix",
+     "seconds": 152
+    },
+    {
+     "id": "U9-14",
+     "title": "Tri-Diagonal and Tri-Band Matrix",
+     "seconds": 581
+    },
+    {
+     "id": "U9-15",
+     "title": "Toeplitz Matrix",
+     "seconds": 435
+    },
+    {
+     "id": "U9-16",
+     "title": "Menu Driven Program for Matrices",
+     "seconds": 897
+    },
+    {
+     "id": "U9-17",
+     "title": "Menu Driven Program for Matrices using Functions",
+     "seconds": 293
+    },
+    {
+     "id": "U9-n1",
+     "title": "How to Write C++ Classes for All Matrices",
+     "seconds": 716
+    }
+   ]
+  },
+  {
+   "section": 10,
+   "name": "Sparse Matrix and Polynomial Representation",
+   "lectures": [
+    {
+     "id": "U10-1",
+     "title": "Sparse Matrix Representation",
+     "seconds": 526
+    },
+    {
+     "id": "U10-2",
+     "title": "Addition of Sparse Matrices",
+     "seconds": 557
+    },
+    {
+     "id": "U10-3",
+     "title": "Array Representation of Sparse Matrix",
+     "seconds": 681
+    },
+    {
+     "id": "U10-4",
+     "title": "Let's Code to Create Sparse Matrix",
+     "seconds": 625
+    },
+    {
+     "id": "U10-5",
+     "title": "Program for Adding Sparse Matrix",
+     "seconds": 920
+    },
+    {
+     "id": "U10-6",
+     "title": "Let's Code to Add Sparse Matrix",
+     "seconds": 812
+    },
+    {
+     "id": "U10-7",
+     "title": "Let's Code Sparse Matrix using C++",
+     "seconds": 549
+    },
+    {
+     "id": "U10-8",
+     "title": "Let's Code Sparse Matrix using C++ Continued….",
+     "seconds": 876
+    },
+    {
+     "id": "U10-9",
+     "title": "Polynomial Representation",
+     "seconds": 625
+    },
+    {
+     "id": "U10-10",
+     "title": "Polynomial Evaluation",
+     "seconds": 244
+    },
+    {
+     "id": "U10-11",
+     "title": "Polynomial Addition",
+     "seconds": 538
+    },
+    {
+     "id": "U10-12",
+     "title": "Let's Code Polynomial",
+     "seconds": 1043
+    }
+   ]
+  },
+  {
+   "section": 11,
+   "name": "Linked List",
+   "lectures": [
+    {
+     "id": "U11-1",
+     "title": "Why we need Dynamic Data Structure Linked List",
+     "seconds": 556
+    },
+    {
+     "id": "U11-2",
+     "title": "About Linked List",
+     "seconds": 597
+    },
+    {
+     "id": "U11-3",
+     "title": "More About Linked List",
+     "seconds": 472
+    },
+    {
+     "id": "U11-4",
+     "title": "Display Linked List",
+     "seconds": 341
+    },
+    {
+     "id": "U11-5",
+     "title": "Let's Code Display for Linked List",
+     "seconds": 618
+    },
+    {
+     "id": "U11-6",
+     "title": "Recursive Display of Linked List",
+     "seconds": 826
+    },
+    {
+     "id": "U11-7",
+     "title": "Let's Code Recursive Display for Linked List",
+     "seconds": 231
+    },
+    {
+     "id": "U11-8",
+     "title": "Counting Nodes in a Linked List",
+     "seconds": 633
+    },
+    {
+     "id": "U11-9",
+     "title": "Sum of All Elements in a Linked List",
+     "seconds": 239
+    },
+    {
+     "id": "U11-10",
+     "title": "Let's Code Count and Sum",
+     "seconds": 439
+    },
+    {
+     "id": "U11-11",
+     "title": "Maximum Element in a Linked List",
+     "seconds": 382
+    },
+    {
+     "id": "U11-12",
+     "title": "Let's Code Max for Linked List",
+     "seconds": 211
+    },
+    {
+     "id": "U11-13",
+     "title": "Searching in a Linked List",
+     "seconds": 277
+    },
+    {
+     "id": "U11-14",
+     "title": "Improve Searching in Linked List",
+     "seconds": 508
+    },
+    {
+     "id": "U11-15",
+     "title": "Let's Code Searching in Linked List",
+     "seconds": 478
+    },
+    {
+     "id": "U11-16",
+     "title": "Inserting in a Linked List",
+     "seconds": 995
+    },
+    {
+     "id": "U11-17",
+     "title": "Let's Code Insert for Linked List",
+     "seconds": 394
+    },
+    {
+     "id": "U11-18",
+     "title": "Creating a Linked List using Insert",
+     "seconds": 143
+    },
+    {
+     "id": "U11-19",
+     "title": "Creating a Linked List by Inserting at Last",
+     "seconds": 423
+    },
+    {
+     "id": "U11-20",
+     "title": "Inserting in a Sorted Linked List",
+     "seconds": 418
+    },
+    {
+     "id": "U11-21",
+     "title": "Let's Code Insert in Sorted Linked List",
+     "seconds": 346
+    },
+    {
+     "id": "U11-22",
+     "title": "Deleting from Linked List",
+     "seconds": 724
+    },
+    {
+     "id": "U11-23",
+     "title": "Let's Code Delete on Linked List",
+     "seconds": 364
+    },
+    {
+     "id": "U11-24",
+     "title": "Check if a Linked List is Sorted",
+     "seconds": 494
+    },
+    {
+     "id": "U11-25",
+     "title": "Let's Code to check if Linked List is Sorted",
+     "seconds": 158
+    },
+    {
+     "id": "U11-26",
+     "title": "Remove Duplicates from Sorted Linked List",
+     "seconds": 360
+    },
+    {
+     "id": "U11-27",
+     "title": "Let's Code to Remove Duplicates from Sorted Linked List",
+     "seconds": 165
+    },
+    {
+     "id": "U11-28",
+     "title": "Reversing a Linked List",
+     "seconds": 410
+    },
+    {
+     "id": "U11-29",
+     "title": "Reversing using Sliding Pointers",
+     "seconds": 626
+    },
+    {
+     "id": "U11-30",
+     "title": "Recursive Reverse for Linked List",
+     "seconds": 258
+    },
+    {
+     "id": "U11-31",
+     "title": "Let's Code Reversing a Linked List",
+     "seconds": 396
+    },
+    {
+     "id": "U11-32",
+     "title": "Concatenating 2 Linked Lists",
+     "seconds": 184
+    },
+    {
+     "id": "U11-33",
+     "title": "Merging 2 Linked Lists",
+     "seconds": 863
+    },
+    {
+     "id": "U11-34",
+     "title": "Let's Code to Concatenate and Merge Linked Lists",
+     "seconds": 516
+    },
+    {
+     "id": "U11-35",
+     "title": "Check for LOOP in Linked List",
+     "seconds": 556
+    },
+    {
+     "id": "U11-36",
+     "title": "Let's Code to Check LOOP",
+     "seconds": 249
+    },
+    {
+     "id": "U11-37",
+     "title": "Let's Code a C++ class for Linked List",
+     "seconds": 401
+    },
+    {
+     "id": "U11-38",
+     "title": "Circular Linked List",
+     "seconds": 415
+    },
+    {
+     "id": "U11-39",
+     "title": "Display Circular Linked List",
+     "seconds": 509
+    },
+    {
+     "id": "U11-40",
+     "title": "Let's Code Circular Linked List",
+     "seconds": 426
+    },
+    {
+     "id": "U11-41",
+     "title": "Inserting in a Circular Linked List",
+     "seconds": 621
+    },
+    {
+     "id": "U11-42",
+     "title": "Let's Code Insert for a Circular Linked List",
+     "seconds": 356
+    },
+    {
+     "id": "U11-43",
+     "title": "Deleting From Circular Linked List",
+     "seconds": 395
+    },
+    {
+     "id": "U11-44",
+     "title": "Let's Code Delete for Circular Linked List",
+     "seconds": 297
+    },
+    {
+     "id": "U11-45",
+     "title": "Doubly Linked List",
+     "seconds": 252
+    },
+    {
+     "id": "U11-46",
+     "title": "Let's Code Doubly Linked List",
+     "seconds": 326
+    },
+    {
+     "id": "U11-47",
+     "title": "Insert in a Doubly Linked List",
+     "seconds": 566
+    },
+    {
+     "id": "U11-48",
+     "title": "Let's Code Insert for Doubly Linked List",
+     "seconds": 254
+    },
+    {
+     "id": "U11-49",
+     "title": "Deleting from Doubly Linked List",
+     "seconds": 489
+    },
+    {
+     "id": "U11-50",
+     "title": "Let's Code Delete for Doubly Linked List",
+     "seconds": 254
+    },
+    {
+     "id": "U11-51",
+     "title": "Reverse a Doubly Linked List",
+     "seconds": 327
+    },
+    {
+     "id": "U11-52",
+     "title": "Let's Code Reverse for Doubly Linked List",
+     "seconds": 140
+    },
+    {
+     "id": "U11-53",
+     "title": "Circular Doubly Linked List",
+     "seconds": 441
+    },
+    {
+     "id": "U11-54",
+     "title": "Comparison of Linked List",
+     "seconds": 669
+    },
+    {
+     "id": "U11-55",
+     "title": "Comparison of Array with Linked List",
+     "seconds": 653
+    },
+    {
+     "id": "U11-56",
+     "title": "Student Challenge : Finding Middle Element of a Linked List.",
+     "seconds": 627
+    },
+    {
+     "id": "U11-57",
+     "title": "Student Challenge : Finding Intersecting point of Two Linked List",
+     "seconds": 531
+    }
+   ]
+  },
+  {
+   "section": 12,
+   "name": "Sparse Matrix and Polynomial using Linked List",
+   "lectures": [
+    {
+     "id": "U12-1",
+     "title": "Student Challenge : Sparse Matrix using Linked List",
+     "seconds": 582
+    },
+    {
+     "id": "U12-2",
+     "title": "Student Challenge: Polynomial Representation using Linked List",
+     "seconds": 428
+    },
+    {
+     "id": "U12-3",
+     "title": "Let's Code Polynomial",
+     "seconds": 513
+    }
+   ]
+  },
+  {
+   "section": 13,
+   "name": "Stack",
+   "lectures": [
+    {
+     "id": "U13-1",
+     "title": "Introduction to Stack",
+     "seconds": 731
+    },
+    {
+     "id": "U13-2",
+     "title": "Stack using Array",
+     "seconds": 592
+    },
+    {
+     "id": "U13-3",
+     "title": "Implementation of Stack using Array",
+     "seconds": 1012
+    },
+    {
+     "id": "U13-4",
+     "title": "Let's Code Stack using Array",
+     "seconds": 761
+    },
+    {
+     "id": "U13-5",
+     "title": "Stack using Linked List",
+     "seconds": 320
+    },
+    {
+     "id": "U13-6",
+     "title": "Stack Operations using Linked List",
+     "seconds": 532
+    },
+    {
+     "id": "U13-7",
+     "title": "Let's Code Stack using Linked List",
+     "seconds": 442
+    },
+    {
+     "id": "U13-8",
+     "title": "Let's Code C++ class for Stack using Linked List",
+     "seconds": 369
+    },
+    {
+     "id": "U13-9",
+     "title": "Parenthesis Matching",
+     "seconds": 399
+    },
+    {
+     "id": "U13-10",
+     "title": "Program for Parenthesis Matching",
+     "seconds": 497
+    },
+    {
+     "id": "U13-11",
+     "title": "Let's Code Parenthesis Matching",
+     "seconds": 254
+    },
+    {
+     "id": "U13-12",
+     "title": "More on Parenthesis Matching",
+     "seconds": 387
+    },
+    {
+     "id": "U13-13",
+     "title": "Infix to Postfix Conversion",
+     "seconds": 1055
+    },
+    {
+     "id": "U13-15",
+     "title": "Associativity and Unary Operators",
+     "seconds": 796
+    },
+    {
+     "id": "U13-16",
+     "title": "Infix to Postfix using Stack Method 1",
+     "seconds": 425
+    },
+    {
+     "id": "U13-17",
+     "title": "Infix to Postfix using Stack Method 2",
+     "seconds": 200
+    },
+    {
+     "id": "U13-18",
+     "title": "Program for Infix to Postfix Conversion",
+     "seconds": 513
+    },
+    {
+     "id": "U13-19",
+     "title": "Let's Code Infix to Postfix Conversion",
+     "seconds": 540
+    },
+    {
+     "id": "U13-20",
+     "title": "Student Challenge: Infix to Postfix with Associativity and Parenthesis",
+     "seconds": 570
+    },
+    {
+     "id": "U13-21",
+     "title": "Evaluation of Postfix Expression",
+     "seconds": 599
+    },
+    {
+     "id": "U13-22",
+     "title": "Program for Evaluation of Postfix",
+     "seconds": 470
+    },
+    {
+     "id": "U13-n1",
+     "title": "Let's Code Evaluation of Postfix",
+     "seconds": 309
+    }
+   ]
+  },
+  {
+   "section": 14,
+   "name": "Queues",
+   "lectures": [
+    {
+     "id": "U14-1",
+     "title": "Queue ADT",
+     "seconds": 272
+    },
+    {
+     "id": "U14-2",
+     "title": "Queue using Single Pointer",
+     "seconds": 226
+    },
+    {
+     "id": "U14-3",
+     "title": "Queue using Two Pointers",
+     "seconds": 465
+    },
+    {
+     "id": "U14-4",
+     "title": "Implementing Queue using Array",
+     "seconds": 519
+    },
+    {
+     "id": "U14-5",
+     "title": "Let's Code Queue using Array",
+     "seconds": 394
+    },
+    {
+     "id": "U14-6",
+     "title": "Let's Code Queue in C++",
+     "seconds": 356
+    },
+    {
+     "id": "U14-7",
+     "title": "Drawback of Queue using Array",
+     "seconds": 270
+    },
+    {
+     "id": "U14-8",
+     "title": "Circular Queue",
+     "seconds": 653
+    },
+    {
+     "id": "U14-9",
+     "title": "Let's Code Circular Queue",
+     "seconds": 193
+    },
+    {
+     "id": "U14-10",
+     "title": "Queue using Linked List",
+     "seconds": 462
+    },
+    {
+     "id": "U14-11",
+     "title": "Let's Code Queue using Linked List",
+     "seconds": 329
+    },
+    {
+     "id": "U14-12",
+     "title": "Double Ended Queue DEQUEUE",
+     "seconds": 308
+    },
+    {
+     "id": "U14-13",
+     "title": "Priority Queues",
+     "seconds": 675
+    },
+    {
+     "id": "U14-14",
+     "title": "Queue using 2 Stacks",
+     "seconds": 403
+    }
+   ]
+  },
+  {
+   "section": 15,
+   "name": "Trees",
+   "lectures": [
+    {
+     "id": "U15-1",
+     "title": "Terminology",
+     "seconds": 683
+    },
+    {
+     "id": "U15-2",
+     "title": "Number of Binary Trees using N Nodes",
+     "seconds": 751
+    },
+    {
+     "id": "U15-3",
+     "title": "Height vs Nodes in Binary Tree",
+     "seconds": 766
+    },
+    {
+     "id": "U15-4",
+     "title": "Internal Nodes vs External Nodes in Binary Tree",
+     "seconds": 200
+    },
+    {
+     "id": "U15-5",
+     "title": "Strict Binary Tree",
+     "seconds": 141
+    },
+    {
+     "id": "U15-6",
+     "title": "Height vs Node of Strict Binary Tree",
+     "seconds": 234
+    },
+    {
+     "id": "U15-7",
+     "title": "Internal vs External Nodes of Strict Binary Trees",
+     "seconds": 85
+    },
+    {
+     "id": "U15-8",
+     "title": "n-ary Trees",
+     "seconds": 370
+    },
+    {
+     "id": "U15-9",
+     "title": "Analysis of n-Ary Trees",
+     "seconds": 495
+    },
+    {
+     "id": "U15-10",
+     "title": "Representation of Binary Tree",
+     "seconds": 319
+    },
+    {
+     "id": "U15-11",
+     "title": "Linked Representation of Binary Tree",
+     "seconds": 209
+    },
+    {
+     "id": "U15-12",
+     "title": "Full vs Complete Binary Tree",
+     "seconds": 357
+    },
+    {
+     "id": "U15-13",
+     "title": "Strict vs Complete Binary Tree",
+     "seconds": 253
+    },
+    {
+     "id": "U15-14",
+     "title": "Binary Tree Traversals",
+     "seconds": 541
+    },
+    {
+     "id": "U15-15",
+     "title": "Binary Tree Traversal Easy Method 1",
+     "seconds": 169
+    },
+    {
+     "id": "U15-16",
+     "title": "Binary Tree Traversal Easy Method 2",
+     "seconds": 204
+    },
+    {
+     "id": "U15-17",
+     "title": "Binary Tree Traversal Easy Method 3",
+     "seconds": 263
+    },
+    {
+     "id": "U15-18",
+     "title": "Creating Binary Tree",
+     "seconds": 469
+    },
+    {
+     "id": "U15-19",
+     "title": "Program to Create Binary Tree",
+     "seconds": 252
+    },
+    {
+     "id": "U15-20",
+     "title": "Let's Code Creating Binary Tree",
+     "seconds": 796
+    },
+    {
+     "id": "U15-21",
+     "title": "Let's Code Creating Binary Tree in C++",
+     "seconds": 1414
+    },
+    {
+     "id": "U15-22",
+     "title": "Preorder Tree Traversal",
+     "seconds": 770
+    },
+    {
+     "id": "U15-23",
+     "title": "Inorder Tree Traversals Functions",
+     "seconds": 600
+    },
+    {
+     "id": "U15-24",
+     "title": "Iterative Preorder",
+     "seconds": 580
+    },
+    {
+     "id": "U15-25",
+     "title": "Iterative Inorder",
+     "seconds": 559
+    },
+    {
+     "id": "U15-26",
+     "title": "Let's Code Iterative Traversals",
+     "seconds": 328
+    },
+    {
+     "id": "U15-28",
+     "title": "Level Order Traversal",
+     "seconds": 381
+    },
+    {
+     "id": "U15-29",
+     "title": "Let's Code Level Order Traversal",
+     "seconds": 220
+    },
+    {
+     "id": "U15-30",
+     "title": "Can we Generate Tree from Traversals",
+     "seconds": 388
+    },
+    {
+     "id": "U15-31",
+     "title": "Generating Tree from Traversals",
+     "seconds": 434
+    },
+    {
+     "id": "U15-32",
+     "title": "Height and Count of Binary Tree",
+     "seconds": 569
+    },
+    {
+     "id": "U15-n1",
+     "title": "Let's Code Height and Count",
+     "seconds": 195
+    },
+    {
+     "id": "U15-n2",
+     "title": "Student Challenge : Count Leaf Nodes of a Binary Tree",
+     "seconds": 632
+    }
+   ]
+  },
+  {
+   "section": 16,
+   "name": "Binary Search Trees",
+   "lectures": [
+    {
+     "id": "U16-1",
+     "title": "BST intro",
+     "seconds": 322
+    },
+    {
+     "id": "U16-2",
+     "title": "Searching in a Binary Search Tree",
+     "seconds": 595
+    },
+    {
+     "id": "U16-3",
+     "title": "Inserting in a Binary Search Tree",
+     "seconds": 398
+    },
+    {
+     "id": "U16-n1",
+     "title": "Recursive Insert in Binary Search Tree",
+     "seconds": 399
+    },
+    {
+     "id": "U16-4",
+     "title": "Creating a Binary Search Tree",
+     "seconds": 167
+    },
+    {
+     "id": "U16-5",
+     "title": "Let's code Binary Search Tree",
+     "seconds": 839
+    },
+    {
+     "id": "U16-6",
+     "title": "Deleting from Binary Search Tree",
+     "seconds": 607
+    },
+    {
+     "id": "U16-7",
+     "title": "Let's Code Recursive Insert and Delete on BST",
+     "seconds": 1158
+    },
+    {
+     "id": "U16-8",
+     "title": "Generating BST from Preorder",
+     "seconds": 537
+    },
+    {
+     "id": "U16-9",
+     "title": "Program for Generating BST from Preorder",
+     "seconds": 376
+    },
+    {
+     "id": "U16-10",
+     "title": "Drawbacks of Binary Search Tree",
+     "seconds": 279
+    }
+   ]
+  },
+  {
+   "section": 17,
+   "name": "AVL Trees",
+   "lectures": [
+    {
+     "id": "U17-1",
+     "title": "Introduction to AVL Trees",
+     "seconds": 366
+    },
+    {
+     "id": "U17-2",
+     "title": "Inserting in AVL with Rotations",
+     "seconds": 882
+    },
+    {
+     "id": "U17-3",
+     "title": "General form of AVL Rotations",
+     "seconds": 814
+    },
+    {
+     "id": "U17-5",
+     "title": "Let's Code LL Rotation on AVL",
+     "seconds": 1109
+    },
+    {
+     "id": "U17-6",
+     "title": "Let's Code LR Rotation on AVL",
+     "seconds": 323
+    },
+    {
+     "id": "U17-4",
+     "title": "Generating AVL Tree",
+     "seconds": 767
+    },
+    {
+     "id": "U17-7",
+     "title": "Deletion from AVL Tree with Rotations",
+     "seconds": 480
+    },
+    {
+     "id": "U17-8",
+     "title": "Height Analysis of AVL Trees",
+     "seconds": 750
+    }
+   ]
+  },
+  {
+   "section": 18,
+   "name": "Search Trees",
+   "lectures": [
+    {
+     "id": "U18-1",
+     "title": "2-3 Trees",
+     "seconds": 2061
+    },
+    {
+     "id": "U18-2",
+     "title": "2-3-4 Trees",
+     "seconds": 802
+    },
+    {
+     "id": "U18-3",
+     "title": "Red-Black Trees Introduction",
+     "seconds": 314
+    },
+    {
+     "id": "U18-4",
+     "title": "Red-Black Tree creation",
+     "seconds": 1374
+    },
+    {
+     "id": "U18-5",
+     "title": "Red-Black Trees vs 2-3-4 Trees",
+     "seconds": 301
+    },
+    {
+     "id": "U18-n1",
+     "title": "Creating Red-Black Tree similar to Creating 2-3-4 Tree",
+     "seconds": 686
+    },
+    {
+     "id": "U18-6",
+     "title": "Red-Black Tree Deletion Cases",
+     "seconds": 894
+    },
+    {
+     "id": "U18-n2",
+     "title": "Red-Black Tree Deletion Examples",
+     "seconds": 568
+    },
+    {
+     "id": "U18-n3",
+     "title": "Red-Black Tree vs 2-3-4 Tree Deletion",
+     "seconds": 719
+    }
+   ]
+  },
+  {
+   "section": 19,
+   "name": "Heap",
+   "lectures": [
+    {
+     "id": "U19-1",
+     "title": "Introduction to Heap",
+     "seconds": 244
+    },
+    {
+     "id": "U19-2",
+     "title": "Inserting in a Heap",
+     "seconds": 460
+    },
+    {
+     "id": "U19-3",
+     "title": "Program to Insert in a Heap",
+     "seconds": 262
+    },
+    {
+     "id": "U19-4",
+     "title": "Creating a Heap",
+     "seconds": 677
+    },
+    {
+     "id": "U19-5",
+     "title": "Deleting from Heap and Heap Sort",
+     "seconds": 754
+    },
+    {
+     "id": "U19-6",
+     "title": "Let's Code Heap Sort",
+     "seconds": 900
+    },
+    {
+     "id": "U19-7",
+     "title": "Heapify - Faster Method for creating Heap",
+     "seconds": 527
+    },
+    {
+     "id": "U19-8",
+     "title": "Heap as Priority Queue",
+     "seconds": 444
+    }
+   ]
+  },
+  {
+   "section": 20,
+   "name": "Sorting Techniques",
+   "lectures": [
+    {
+     "id": "U20-1",
+     "title": "Criteria used for Analysing Sorts",
+     "seconds": 514
+    },
+    {
+     "id": "U20-2",
+     "title": "Bubble Sort",
+     "seconds": 1209
+    },
+    {
+     "id": "U20-3",
+     "title": "Let's Code Bubble Sort",
+     "seconds": 389
+    },
+    {
+     "id": "U20-4",
+     "title": "Insertion Sort",
+     "seconds": 363
+    },
+    {
+     "id": "U20-5",
+     "title": "Insertion Sort Continued…",
+     "seconds": 545
+    },
+    {
+     "id": "U20-6",
+     "title": "Program for Insertion Sort",
+     "seconds": 305
+    },
+    {
+     "id": "U20-7",
+     "title": "Analysis of Insertion Sort",
+     "seconds": 262
+    },
+    {
+     "id": "U20-8",
+     "title": "Let's Code Insertion Sort",
+     "seconds": 154
+    },
+    {
+     "id": "U20-9",
+     "title": "Comparing Bubble and Insertion Sort",
+     "seconds": 161
+    },
+    {
+     "id": "U20-10",
+     "title": "Selection Sort",
+     "seconds": 668
+    },
+    {
+     "id": "U20-n1",
+     "title": "Program for Selection Sort",
+     "seconds": 161
+    },
+    {
+     "id": "U20-11",
+     "title": "Analysis of Selection Sort",
+     "seconds": 189
+    },
+    {
+     "id": "U20-12",
+     "title": "Let's Code Selection Sort",
+     "seconds": 145
+    },
+    {
+     "id": "U20-13",
+     "title": "Idea behind Quick Sort",
+     "seconds": 396
+    },
+    {
+     "id": "U20-14",
+     "title": "Quick Sort",
+     "seconds": 503
+    },
+    {
+     "id": "U20-15",
+     "title": "Analysis of Quick Sort",
+     "seconds": 612
+    },
+    {
+     "id": "U20-16",
+     "title": "Analysis of Quick Sort Continued….",
+     "seconds": 752
+    },
+    {
+     "id": "U20-17",
+     "title": "Let's Code Quick Sort",
+     "seconds": 393
+    },
+    {
+     "id": "U20-18",
+     "title": "Merging",
+     "seconds": 1028
+    },
+    {
+     "id": "U20-19",
+     "title": "Iterative Merge Sort",
+     "seconds": 688
+    },
+    {
+     "id": "U20-20",
+     "title": "Let's Code Iterative Merge Sort",
+     "seconds": 461
+    },
+    {
+     "id": "U20-21",
+     "title": "Recursive Merge Sort",
+     "seconds": 1081
+    },
+    {
+     "id": "U20-22",
+     "title": "Let's Code Recursive Merge Sort",
+     "seconds": 167
+    },
+    {
+     "id": "U20-23",
+     "title": "Count Sort",
+     "seconds": 721
+    },
+    {
+     "id": "U20-24",
+     "title": "Let's Code Count Sort",
+     "seconds": 386
+    },
+    {
+     "id": "U20-25",
+     "title": "Bin / Bucket Sort",
+     "seconds": 610
+    },
+    {
+     "id": "U20-26",
+     "title": "Radix Sort",
+     "seconds": 861
+    },
+    {
+     "id": "U20-27",
+     "title": "Shell Sort",
+     "seconds": 1279
+    },
+    {
+     "id": "U20-28",
+     "title": "Let's Code Shell Sort",
+     "seconds": 186
+    }
+   ]
+  },
+  {
+   "section": 21,
+   "name": "Hashing Technique",
+   "lectures": [
+    {
+     "id": "U21-1",
+     "title": "Introduction to Hashing",
+     "seconds": 960
+    },
+    {
+     "id": "U21-2",
+     "title": "Chaining",
+     "seconds": 904
+    },
+    {
+     "id": "U21-3",
+     "title": "Let's Code Chaining",
+     "seconds": 412
+    },
+    {
+     "id": "U21-4",
+     "title": "Linear Probing",
+     "seconds": 1042
+    },
+    {
+     "id": "U21-5",
+     "title": "Let's Code Linear Probing",
+     "seconds": 580
+    },
+    {
+     "id": "U21-6",
+     "title": "Quadratic Probing",
+     "seconds": 282
+    },
+    {
+     "id": "U21-7",
+     "title": "Double Hashing",
+     "seconds": 566
+    },
+    {
+     "id": "U21-8",
+     "title": "Hash Function Ideas",
+     "seconds": 590
+    }
+   ]
+  },
+  {
+   "section": 22,
+   "name": "Graphs",
+   "lectures": [
+    {
+     "id": "U22-1",
+     "title": "Introduction to Graphs",
+     "seconds": 523
+    },
+    {
+     "id": "U22-2",
+     "title": "Representation of Undirected Graph",
+     "seconds": 844
+    },
+    {
+     "id": "U22-3",
+     "title": "Representation of Directed Graphs",
+     "seconds": 392
+    },
+    {
+     "id": "U22-4",
+     "title": "Breadth First Search",
+     "seconds": 1064
+    },
+    {
+     "id": "U22-5",
+     "title": "Program for BFS",
+     "seconds": 541
+    },
+    {
+     "id": "U22-6",
+     "title": "Depth First Search",
+     "seconds": 633
+    },
+    {
+     "id": "U22-7",
+     "title": "Program for DFS",
+     "seconds": 250
+    },
+    {
+     "id": "U22-8",
+     "title": "Let's Code BFS & DFS",
+     "seconds": 747
+    },
+    {
+     "id": "U22-n1",
+     "title": "Disjoint Subsets",
+     "seconds": 831
+    }
+   ]
+  },
+  {
+   "section": 23,
+   "name": "Recurrence Relations",
+   "lectures": [
+    {
+     "id": "U23-1",
+     "title": "What are Recurrence Relations ?",
+     "seconds": 91
+    },
+    {
+     "id": "U23-2",
+     "title": "Decreasing Function T(n)=T(n-1)+1",
+     "seconds": 1070
+    },
+    {
+     "id": "U23-3",
+     "title": "RR - T(n)=T(n-1)+n",
+     "seconds": 876
+    },
+    {
+     "id": "U23-4",
+     "title": "RR - T(n)=2T(n-1)+1",
+     "seconds": 619
+    },
+    {
+     "id": "U23-5",
+     "title": "Master Theorem for Decreasing Function",
+     "seconds": 721
+    },
+    {
+     "id": "U23-6",
+     "title": "Dividing Function T(n)=T(n/2)+1",
+     "seconds": 671
+    },
+    {
+     "id": "U23-7",
+     "title": "RR - T(n)=T(n/2)+n",
+     "seconds": 691
+    },
+    {
+     "id": "U23-8",
+     "title": "RR - T(n)=2T(n/2)+1",
+     "seconds": 592
+    },
+    {
+     "id": "U23-9",
+     "title": "RR - T(n)=2T(n/2)+n",
+     "seconds": 548
+    },
+    {
+     "id": "U23-10",
+     "title": "RR - T(n)=2T(n/2)+n2",
+     "seconds": 582
+    },
+    {
+     "id": "U23-11",
+     "title": "Master Theorem for Dividing Functions",
+     "seconds": 1022
+    },
+    {
+     "id": "U23-12",
+     "title": "Recurrence Relation for Root Functions",
+     "seconds": 616
+    },
+    {
+     "id": "U23-13",
+     "title": "Master Theorem for Root Functions",
+     "seconds": 671
+    }
+   ]
+  },
+  {
+   "section": 24,
+   "name": "Asymptotic Notations",
+   "lectures": [
+    {
+     "id": "U24-1",
+     "title": "Comparison of Functions",
+     "seconds": 1081
+    },
+    {
+     "id": "U24-2",
+     "title": "Why Asymptotic Notations?",
+     "seconds": 565
+    },
+    {
+     "id": "U24-3",
+     "title": "Asymptotic Notations",
+     "seconds": 1215
+    },
+    {
+     "id": "U24-4",
+     "title": "Using Asymptotic Notations",
+     "seconds": 1080
+    },
+    {
+     "id": "U24-5",
+     "title": "Best and Worst Case Analysis",
+     "seconds": 1114
+    }
+   ]
+  },
+  {
+   "section": 25,
+   "name": "Divide and Conquer",
+   "lectures": [
+    {
+     "id": "U25-1",
+     "title": "Algorithm Strategies",
+     "seconds": 134
+    },
+    {
+     "id": "U25-2",
+     "title": "Divide and Conquer - Introduction",
+     "seconds": 591
+    },
+    {
+     "id": "U25-3",
+     "title": "Binary Search using Divide and Conquer",
+     "seconds": 1036
+    },
+    {
+     "id": "U25-4",
+     "title": "Merge Sort Introduction",
+     "seconds": 1228
+    },
+    {
+     "id": "U25-5",
+     "title": "K-Way Merging",
+     "seconds": 605
+    },
+    {
+     "id": "U25-6",
+     "title": "Iterative Merge Sort",
+     "seconds": 1548
+    },
+    {
+     "id": "U25-7",
+     "title": "Recursive Merge Sort",
+     "seconds": 1253
+    },
+    {
+     "id": "U25-8",
+     "title": "Strassen's Matrix Multiplication",
+     "seconds": 1624
+    }
+   ]
+  },
+  {
+   "section": 26,
+   "name": "Greedy Method",
+   "lectures": [
+    {
+     "id": "U26-1",
+     "title": "What are Optimization Problems ?",
+     "seconds": 691
+    },
+    {
+     "id": "U26-2",
+     "title": "Greedy Method - Introduction",
+     "seconds": 555
+    },
+    {
+     "id": "U26-3",
+     "title": "Knapsack Problem - Fractional",
+     "seconds": 1831
+    },
+    {
+     "id": "U26-4",
+     "title": "Knapsack Algorithm",
+     "seconds": 884
+    },
+    {
+     "id": "U26-5",
+     "title": "Minimum Cost Spanning Tree - Introduction",
+     "seconds": 670
+    },
+    {
+     "id": "U26-6",
+     "title": "Kruskal's Method - MST",
+     "seconds": 737
+    },
+    {
+     "id": "U26-7",
+     "title": "Kruskal's Algorithm",
+     "seconds": 1794
+    },
+    {
+     "id": "U26-8",
+     "title": "Prim's Method - MST",
+     "seconds": 658
+    },
+    {
+     "id": "U26-9",
+     "title": "Prim's Algorithm",
+     "seconds": 2207
+    },
+    {
+     "id": "U26-10",
+     "title": "Dijkstra - Single Source Shortest Path",
+     "seconds": 1431
+    },
+    {
+     "id": "U26-11",
+     "title": "Dijkstra Algorithm",
+     "seconds": 1370
+    },
+    {
+     "id": "U26-12",
+     "title": "Optimal Merge Pattern",
+     "seconds": 1211
+    }
+   ]
+  },
+  {
+   "section": 27,
+   "name": "Dynamic Programming",
+   "lectures": [
+    {
+     "id": "U27-1",
+     "title": "Dynamic Programming - Introduction",
+     "seconds": 1047
+    },
+    {
+     "id": "U27-2",
+     "title": "Recursion and Dynamic Programming",
+     "seconds": 536
+    },
+    {
+     "id": "U27-3",
+     "title": "0/1 Knapsack Problem",
+     "seconds": 721
+    },
+    {
+     "id": "U27-4",
+     "title": "0/1 Knapsack using Sets Method",
+     "seconds": 1863
+    },
+    {
+     "id": "U27-5",
+     "title": "0/1 Knapsack using Recursion",
+     "seconds": 1749
+    },
+    {
+     "id": "U27-6",
+     "title": "0/1 Knapsack using Memoization",
+     "seconds": 1263
+    },
+    {
+     "id": "U27-7",
+     "title": "0/1 Knapsack using Tabulation",
+     "seconds": 1760
+    },
+    {
+     "id": "U27-8",
+     "title": "Matrix Chain Multiplication - Introduction",
+     "seconds": 992
+    },
+    {
+     "id": "U27-9",
+     "title": "Matrix Chain Multiplication using Recursion",
+     "seconds": 1698
+    },
+    {
+     "id": "U27-10",
+     "title": "Matrix Chain Multiplication using Memoization",
+     "seconds": 1176
+    },
+    {
+     "id": "U27-11",
+     "title": "Matrix Chain Multiplication using Tabulation",
+     "seconds": 1447
+    },
+    {
+     "id": "U27-12",
+     "title": "Longest Common Subsequence",
+     "seconds": 682
+    },
+    {
+     "id": "U27-13",
+     "title": "LCS - Recursion",
+     "seconds": 1235
+    },
+    {
+     "id": "U27-14",
+     "title": "LCS - Memoization",
+     "seconds": 732
+    },
+    {
+     "id": "U27-15",
+     "title": "LCS - Tabulation",
+     "seconds": 1254
+    },
+    {
+     "id": "U27-16",
+     "title": "Max Subarray Sum",
+     "seconds": 1124
+    },
+    {
+     "id": "U27-17",
+     "title": "Max Subarray Sum - Improvement",
+     "seconds": 289
+    },
+    {
+     "id": "U27-18",
+     "title": "Max Subarray Sum using DP",
+     "seconds": 940
+    },
+    {
+     "id": "U27-19",
+     "title": "Kadane's Max Subarray Sum",
+     "seconds": 650
+    },
+    {
+     "id": "U27-20",
+     "title": "Max Subarray Sum using Divide and Conquer",
+     "seconds": 923
+    }
+   ]
+  },
+  {
+   "section": 28,
+   "name": "Backtracking",
+   "lectures": [
+    {
+     "id": "U28-1",
+     "title": "Recursion - BruteForce - Backtracking - What is What",
+     "seconds": 1053
+    },
+    {
+     "id": "U28-2",
+     "title": "Backtracking - Introduction",
+     "seconds": 1808
+    },
+    {
+     "id": "U28-3",
+     "title": "N-Queens Problem - Introduction",
+     "seconds": 640
+    },
+    {
+     "id": "U28-4",
+     "title": "N-Queens Problem - Solution",
+     "seconds": 1092
+    },
+    {
+     "id": "U28-5",
+     "title": "N-Queens Algorithm",
+     "seconds": 1319
+    },
+    {
+     "id": "U28-6",
+     "title": "Permutation Problem",
+     "seconds": 1372
+    },
+    {
+     "id": "U28-7",
+     "title": "Permutation Problem - Bounding Function",
+     "seconds": 769
+    },
+    {
+     "id": "U28-8",
+     "title": "Rat in Maze Problem",
+     "seconds": 1555
+    },
+    {
+     "id": "U28-9",
+     "title": "Sudoku Solver",
+     "seconds": 1858
+    },
+    {
+     "id": "U28-10",
+     "title": "PDF for All Programs",
+     "seconds": 8
+    }
+   ]
+  }
+ ],
+ "youtube": [
+  {
+   "unit": "Fundamentals & Complexity",
+   "videos": [
+    {
+     "title": "1. Introduction to Algorithms",
+     "minutes": 12
+    },
+    {
+     "title": "1.1 Priori Analysis and Posteriori Testing",
+     "minutes": 2
+    },
+    {
+     "title": "1.2 Characteristics of Algorithm",
+     "minutes": 6
+    },
+    {
+     "title": "1.3 How Write and Analyze Algorithm",
+     "minutes": 11
+    },
+    {
+     "title": "1.4 Frequency Count Method",
+     "minutes": 13
+    },
+    {
+     "title": "1.5.1 Time Complexity #1",
+     "minutes": 10
+    },
+    {
+     "title": "1.5.2 Time Complexity Example #2",
+     "minutes": 15
+    },
+    {
+     "title": "1.5.3 Time Complexity of While and if #3",
+     "minutes": 22
+    },
+    {
+     "title": "1.6 Classes of functions",
+     "minutes": 4
+    },
+    {
+     "title": "1.7 Compare Class of Functions",
+     "minutes": 6
+    },
+    {
+     "title": "1.8.1 Asymptotic Notations Big Oh - Omega - Theta #1",
+     "minutes": 16
+    },
+    {
+     "title": "1.8.2 Asymptotic Notations - Big Oh - Omega - Theta #2",
+     "minutes": 11
+    },
+    {
+     "title": "1.9 Properties of Asymptotic Notations",
+     "minutes": 12
+    },
+    {
+     "title": "1.10.1 Comparison of Functions #1",
+     "minutes": 10
+    },
+    {
+     "title": "1.10.2 Comparison of Functions #2",
+     "minutes": 11
+    },
+    {
+     "title": "1.11 Best Worst and Average Case Analysis",
+     "minutes": 19
+    },
+    {
+     "title": "1.12 Disjoint Sets Data Structure - Weighted Union and Collapsing Find",
+     "minutes": 27
+    }
+   ]
+  },
+  {
+   "unit": "Recurrence & Divide and Conquer",
+   "videos": [
+    {
+     "title": "2 Divide And Conquer",
+     "minutes": 8
+    },
+    {
+     "title": "2.1.1 Recurrence Relation (T(n)= T(n-1) + 1) #1",
+     "minutes": 14
+    },
+    {
+     "title": "2.1.2 Recurrence Relation (T(n)= T(n-1) + n) #2",
+     "minutes": 16
+    },
+    {
+     "title": "2.1.3 Recurrence Relation (T(n)= T(n-1) + log n) #3",
+     "minutes": 13
+    },
+    {
+     "title": "2.1.4 Recurrence Relation T(n)=2 T(n-1)+1 #4",
+     "minutes": 11
+    },
+    {
+     "title": "2.2 Masters Theorem Decreasing Function",
+     "minutes": 9
+    },
+    {
+     "title": "2.3.1 Recurrence Relation Dividing Function T(n)=T(n/2)+1 #1",
+     "minutes": 9
+    },
+    {
+     "title": "2.3.2 Recurrence Relation Dividing [ T(n)=T(n/2)+ n] #2",
+     "minutes": 8
+    },
+    {
+     "title": "2.3.3 Recurrence Relation [ T(n)= 2T(n/2) +n] #3",
+     "minutes": 12
+    },
+    {
+     "title": "2.4.1 Masters Theorem in Algorithms for Dividing Function #1",
+     "minutes": 17
+    },
+    {
+     "title": "2.4.2 Examples for Master Theorem #2",
+     "minutes": 6
+    },
+    {
+     "title": "2.5 Root function (Recurrence Relation)",
+     "minutes": 6
+    },
+    {
+     "title": "2.6.1 Binary Search Iterative Method",
+     "minutes": 20
+    },
+    {
+     "title": "2.6.2 Binary Search Recursive Method",
+     "minutes": 8
+    },
+    {
+     "title": "2.6.3 Heap - Heap Sort - Heapify - Priority Queues",
+     "minutes": 52
+    },
+    {
+     "title": "2.7.1 Two Way MergeSort - Iterative method",
+     "minutes": 21
+    },
+    {
+     "title": "2.7.2 Merge Sort Algorithm",
+     "minutes": 21
+    },
+    {
+     "title": "2.7.3 MergeSort in-depth Analysis",
+     "minutes": 14
+    },
+    {
+     "title": "2.8.1 QuickSort Algorithm",
+     "minutes": 14
+    },
+    {
+     "title": "2.8.2 QuickSort Analysis",
+     "minutes": 12
+    },
+    {
+     "title": "2.9 Strassens Matrix Multiplication",
+     "minutes": 24
+    }
+   ]
+  },
+  {
+   "unit": "Greedy Method",
+   "videos": [
+    {
+     "title": "3. Greedy Method - Introduction",
+     "minutes": 13
+    },
+    {
+     "title": "3.1 Knapsack Problem - Greedy Method",
+     "minutes": 16
+    },
+    {
+     "title": "3.2 Job Sequencing with Deadlines - Greedy Method",
+     "minutes": 14
+    },
+    {
+     "title": "3.3 Optimal Merge Pattern - Greedy Method",
+     "minutes": 10
+    },
+    {
+     "title": "3.4 Huffman Coding - Greedy Method",
+     "minutes": 18
+    },
+    {
+     "title": "3.5 Prims and Kruskals Algorithms - Greedy Method",
+     "minutes": 21
+    },
+    {
+     "title": "3.6 Dijkstra Algorithm - Single Source Shortest Path - Greedy Method",
+     "minutes": 19
+    }
+   ]
+  },
+  {
+   "unit": "Dynamic Programming",
+   "videos": [
+    {
+     "title": "4 Principle of Optimality - Dynamic Programming introduction",
+     "minutes": 15
+    },
+    {
+     "title": "4.1 MultiStage Graph - Dynamic Programming",
+     "minutes": 22
+    },
+    {
+     "title": "4.1.1 MultiStage Graph (Program) - Dynamic Programming",
+     "minutes": 15
+    },
+    {
+     "title": "4.2 All Pairs Shortest Path (Floyd-Warshall) - Dynamic Programming",
+     "minutes": 15
+    },
+    {
+     "title": "4.3 Matrix Chain Multiplication - Dynamic Programming",
+     "minutes": 23
+    },
+    {
+     "title": "[New] Matrix Chain Multiplication using Dynamic Programming Formula",
+     "minutes": 53
+    },
+    {
+     "title": "4.3.1 Matrix Chain Multiplication (Program) - Dynamic Programming",
+     "minutes": 19
+    },
+    {
+     "title": "4.4 Bellman Ford Algorithm - Single Source Shortest Path - Dynamic Programming",
+     "minutes": 18
+    },
+    {
+     "title": "4.5 0/1 Knapsack - Two Methods - Dynamic Programming",
+     "minutes": 29
+    },
+    {
+     "title": "4.5.1 0/1 Knapsack Problem (Program) - Dynamic Programming",
+     "minutes": 17
+    },
+    {
+     "title": "4.6 Optimal Binary Search Tree (Successful Search Only) - Dynamic Programming",
+     "minutes": 31
+    },
+    {
+     "title": "4.6.2 [New] Optimal Binary Search Tree Successful and Unsuccessful Probability - Dynamic Programming",
+     "minutes": 57
+    },
+    {
+     "title": "4.7 [New] Traveling Salesman Problem - Dynamic Programming using Formula",
+     "minutes": 18
+    },
+    {
+     "title": "4.8 Reliability Design - Dynamic Programming",
+     "minutes": 27
+    },
+    {
+     "title": "4.9 Longest Common Subsequence (LCS) - Recursion and Dynamic Programming",
+     "minutes": 24
+    }
+   ]
+  },
+  {
+   "unit": "Graph Traversals, Backtracking & B&B",
+   "videos": [
+    {
+     "title": "5.1 Graph Traversals - BFS & DFS - Breadth First Search and Depth First Search",
+     "minutes": 19
+    },
+    {
+     "title": "5.2 Articulation Point and Biconnected Components",
+     "minutes": 9
+    },
+    {
+     "title": "6 Introduction to Backtracking - Brute Force Approach",
+     "minutes": 9
+    },
+    {
+     "title": "6.1 N Queens Problem using Backtracking",
+     "minutes": 14
+    },
+    {
+     "title": "6.2 Sum Of Subsets Problem - Backtracking",
+     "minutes": 13
+    },
+    {
+     "title": "6.3 Graph Coloring Problem - Backtracking",
+     "minutes": 16
+    },
+    {
+     "title": "6.4 Hamiltonian Cycle - Backtracking",
+     "minutes": 19
+    },
+    {
+     "title": "7 Branch and Bound Introduction",
+     "minutes": 10
+    },
+    {
+     "title": "7.1 Job Sequencing with Deadline - Branch and Bound",
+     "minutes": 11
+    },
+    {
+     "title": "7.2 0/1 Knapsack using Branch and Bound",
+     "minutes": 11
+    },
+    {
+     "title": "7.3 Traveling Salesman Problem - Branch and Bound",
+     "minutes": 25
+    }
+   ]
+  },
+  {
+   "unit": "NP-Completeness, Strings, Trees & Simplified",
+   "videos": [
+    {
+     "title": "8. NP-Hard and NP-Complete Problems",
+     "minutes": 32
+    },
+    {
+     "title": "8.1 NP-Hard Graph Problem - Clique Decision Problem",
+     "minutes": 18
+    },
+    {
+     "title": "9.1 Knuth-Morris-Pratt KMP String Matching Algorithm",
+     "minutes": 19
+    },
+    {
+     "title": "9.2 Rabin-Karp String Matching Algorithm",
+     "minutes": 24
+    },
+    {
+     "title": "10.1 AVL Tree - Insertion and Rotations",
+     "minutes": 44
+    },
+    {
+     "title": "10.2 B Trees and B+ Trees. How they are useful in Databases",
+     "minutes": 40
+    },
+    {
+     "title": "Asymptotic Notations - Simplified",
+     "minutes": 23
+    },
+    {
+     "title": "Hashing Technique - Simplified",
+     "minutes": 18
+    },
+    {
+     "title": "Shortest Path Algorithms (Dijkstra and Bellman-Ford) - Simplified",
+     "minutes": 27
+    },
+    {
+     "title": "BFS DFS - Simplified",
+     "minutes": 20
+    },
+    {
+     "title": "Tower of Hanoi Problem - Made Easy",
+     "minutes": 10
+    },
+    {
+     "title": "Row-Major and Column-Major Mapping",
+     "minutes": 20
+    },
+    {
+     "title": "Merge Sort Algorithm - Hindi",
+     "minutes": 17
+    }
+   ]
+  }
+ ]
+}

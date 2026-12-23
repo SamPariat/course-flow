@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["legacy/**"],
+  "workspaces": {
+    ".": {},
+    "apps/web": {
+      "entry": ["src/app/**/{page,layout,not-found,robots,sitemap}.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx,css}"]
+    },
+    "tools/*": { "project": ["src/**/*.ts"] }
+  }
+}

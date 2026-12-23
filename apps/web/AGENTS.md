@@ -1,0 +1,38 @@
+# The website
+
+Next.js 16 with a **static export**: no Next server, no server actions, no route handlers. An address with an id uses a
+query (`/topics/view?id=…`), because unknown path ids cannot be exported. The guides for the installed version are in
+`node_modules/next/dist/docs/`: read them before relying on memory.
+
+## Layers (MVVM)
+
+```text
+src/app/                          routes: metadata and one view each. Server components only
+src/features/<name>/model/        classes: entities, repositories. No React
+src/features/<name>/viewmodel/    hooks, such as useTodayViewModel. The only place that uses TanStack Query
+src/features/<name>/view/         components. They draw what the view model gives them
+src/shared/{api,config,logging}   classes every feature uses
+src/shared/providers/             AppContainer, which builds all shared objects
+src/shared/ui/                    the UI kit, on Radix
+```
+
+`app → view → viewmodel → model → shared`. ESLint refuses any other direction.
+
+## Rules
+
+- **Everything outside components and hooks is a class.** `model`, `shared/api` and `shared/logging` export classes and
+  types only. Classes get what they need through the constructor.
+- **`'use client'`** belongs in leaf views, view models and providers. Never in a `page.tsx` or `layout.tsx`.
+- Check every answer from outside with a Zod schema kept on the class: `static readonly schema`.
+- Forms use TanStack Form with a Zod schema.
+- `index.css`, `motion.css` and `depth.css` are copies of the old app's. Do not touch them. Copy class names from
+  `legacy/src` exactly.
+- Interactive parts use Radix, styled to look like the old ones.
+- Report errors through `Logger`. `console` is a lint error.
+
+## Bringing a screen over
+
+1. Read the old screen in `legacy/src/pages` and its tests in `legacy/tests`.
+2. Build it in the layers above, with tests beside the files: `*.test.ts(x)`.
+3. Set `ported: true` for it in `tests/parity/src/screens.ts`.
+4. `mise run test:parity` must pass at all three sizes.

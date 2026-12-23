@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The same tasks as `mise run check`, side by side.
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Web, tasks: 'check:web', node: true, go: false }
+          - { name: API, tasks: 'check:api', node: false, go: true }
+          - { name: Repository, tasks: 'check:repo', node: true, go: false }
+          - { name: Database, tasks: 'test:db', node: false, go: true }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: Install packages
+        if: matrix.node
+        run: pnpm install --frozen-lockfile
+      - name: Keep Go modules and builds between runs
+        if: matrix.go
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ matrix.name }}-${{ hashFiles('apps/api/go.sum', 'apps/api/tools/go.sum') }}
+          restore-keys: go-${{ matrix.name }}-
+      - name: Run the checks
+        env:
+          TASKS: ${{ matrix.tasks }}
+        run: mise run "$TASKS"
+
+  stack:
+    name: Browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: Install packages and a browser
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @courseflow/e2e exec playwright install --with-deps chromium
+      - name: Start everything
+        run: mise run up
+      - name: Test
+        run: mise run test:e2e
+      - name: Show the logs of a failed run
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests
+          path: tests/e2e/results
+          retention-days: 7

@@ -1,0 +1,197 @@
+[
+ {
+  "id": "se_nptel",
+  "position": 1,
+  "subjectKey": "se",
+  "name": "Software Engineering (NPTEL · Prof. Rajib Mall)",
+  "source": "NPTEL IIT Kharagpur · 60 lectures, 12 weeks (Lec 1–60)",
+  "teacher": "Prof. Rajib Mall, NPTEL",
+  "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf8oZR3DpKMvYhZKga90JVt",
+  "secondaryUrl": null,
+  "colour": "#d28e05",
+  "lectures": 60,
+  "hours": 28.17,
+  "chosenByDefault": true,
+  "homework": {
+   "books": "Pressman 7th ed., with Sommerville and Rajib Mall",
+   "lastLecture": 60
+  }
+ },
+ {
+  "id": "cn_full",
+  "position": 2,
+  "subjectKey": "cn",
+  "name": "Computer Networks (Neso Full - 8 Ch)",
+  "source": "Neso Academy (Prabhu Subramanian)",
+  "teacher": "Neso Academy, Prabhu Subramanian",
+  "url": "https://www.nesoacademy.org/cs/06-computer-networks",
+  "secondaryUrl": null,
+  "colour": "#e24d8b",
+  "lectures": 248,
+  "hours": 36.54,
+  "chosenByDefault": true,
+  "homework": {
+   "books": "Forouzan 4th ed., with Tanenbaum and Kurose",
+   "lastLecture": 248
+  }
+ },
+ {
+  "id": "os_full",
+  "position": 3,
+  "subjectKey": "os",
+  "name": "Operating System (Neso Full - 12 Ch)",
+  "source": "Neso Academy (Jaison Joshy)",
+  "teacher": "Neso Academy, Jaison Joshy",
+  "url": "https://www.nesoacademy.org/cs/03-operating-system",
+  "secondaryUrl": null,
+  "colour": "#e76624",
+  "lectures": 216,
+  "hours": 46.44,
+  "chosenByDefault": true,
+  "homework": {
+   "books": "Galvin 10th ed., with Stallings and OSTEP",
+   "lastLecture": 216
+  }
+ },
+ {
+  "id": "adc_ef",
+  "position": 4,
+  "subjectKey": "adc",
+  "name": "Analog & Digital Comm (Engineering Funda)",
+  "source": "Prof. Hitesh Dholakiya · Analog (98 Lecs, 18.42h) + Digital (120 Lecs, 26.15h)",
+  "teacher": "Engineering Funda, Hitesh Dholakiya",
+  "url": "https://youtube.com/playlist?list=PLgwJf8NK-2e7uyUYrpgUUQowmRuKxRdwp",
+  "secondaryUrl": "https://youtube.com/playlist?list=PLgwJf8NK-2e5PngHbdEadEun5XPvnn00N",
+  "colour": "#00a888",
+  "lectures": 218,
+  "hours": 44.57,
+  "chosenByDefault": true,
+  "homework": {
+   "books": "Lathi, Couch and Haykin",
+   "lastLecture": 218
+  }
+ },
+ {
+  "id": "ab_dsa_algo",
+  "position": 5,
+  "subjectKey": "daa",
+  "name": "DAA — Abdul Bari C++ DSA → Algorithms",
+  "source": "Udemy Sec 1–22 (56.85h) → YT Algo M1–M11 (24.06h)",
+  "teacher": "Abdul Bari, Udemy and YouTube",
+  "url": "https://www.udemy.com/course/datastructurescncpp/",
+  "secondaryUrl": null,
+  "colour": "#338ced",
+  "lectures": 465,
+  "hours": 80.91,
+  "chosenByDefault": true,
+  "homework": {
+   "books": "Horowitz–Sahni and CLRS, with Goodrich–Tamassia and Kleinberg–Tardos",
+   "lastLecture": 484
+  }
+ },
+ {
+  "id": "adc",
+  "position": 6,
+  "subjectKey": "adc",
+  "name": "Analog & Digital Communication (Saket Sir)",
+  "source": "GATE ACADEMY GLOBAL (Saket Sir · 31 Lecs)",
+  "teacher": "Gate Academy, Saket Verma",
+  "url": "https://www.youtube.com/playlist?list=PLb2wGSuEdRG_cYGoxBqtjiA3GuDNc89Xz",
+  "secondaryUrl": null,
+  "colour": "#00a888",
+  "lectures": 31,
+  "hours": 58.21,
+  "chosenByDefault": false,
+  "homework": {
+   "books": "Lathi, Couch and Haykin",
+   "lastLecture": 31
+  }
+ },
+ {
+  "id": "os_gate",
+  "position": 7,
+  "subjectKey": "os",
+  "name": "Operating System (GATE 2022)",
+  "source": "Unacademy (Vishavdeep Sir)",
+  "teacher": "Unacademy, Vishvadeep Gothi",
+  "url": "https://www.youtube.com/results?search_query=vishvadeep+gothi+operating+system",
+  "secondaryUrl": null,
+  "colour": "#e76624",
+  "lectures": 62,
+  "hours": 52.66,
+  "chosenByDefault": false,
+  "homework": {
+   "books": "Galvin 10th ed., with Stallings and OSTEP",
+   "lastLecture": 216
+  }
+ },
+ {
+  "id": "os_yt",
+  "position": 8,
+  "subjectKey": "os",
+  "name": "Operating System (YouTube Free)",
+  "source": "Neso Academy YT",
+  "teacher": "",
+  "url": "https://www.youtube.com/playlist?list=PLBlnK6fEyqRiVhbXDGLXDk_OQAeuVcp2O",
+  "secondaryUrl": null,
+  "colour": "#e76624",
+  "lectures": 77,
+  "hours": 16.89,
+  "chosenByDefault": false,
+  "homework": {
+   "books": "Galvin 10th ed., with Stallings and OSTEP",
+   "lastLecture": 216
+  }
+ },
+ {
+  "id": "cn_yt",
+  "position": 9,
+  "subjectKey": "cn",
+  "name": "Computer Networks (YouTube Free)",
+  "source": "Neso Academy YT",
+  "teacher": "",
+  "url": "https://www.youtube.com/playlist?list=PLBlnK6fEyqRgMCUAG0XRw78UA8qnv6jEx",
+  "secondaryUrl": null,
+  "colour": "#e24d8b",
+  "lectures": 135,
+  "hours": 18.77,
+  "chosenByDefault": false,
+  "homework": {
+   "books": "Forouzan 4th ed., with Tanenbaum and Kurose",
+   "lastLecture": 248
+  }
+ },
+ {
+  "id": "striver",
+  "position": 10,
+  "subjectKey": "daa",
+  "name": "DAA — Striver's A2Z-DSA Playlist",
+  "source": "take U forward",
+  "teacher": "take U forward",
+  "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz",
+  "secondaryUrl": null,
+  "colour": "#338ced",
+  "lectures": 315,
+  "hours": 114.54,
+  "chosenByDefault": false,
+  "homework": null
+ },
+ {
+  "id": "ab_yt_only",
+  "position": 11,
+  "subjectKey": "daa",
+  "name": "DAA — Abdul Bari Algorithms Only (YT)",
+  "source": "Abdul Bari YouTube (84 Lecs)",
+  "teacher": "Abdul Bari, YouTube",
+  "url": "https://www.youtube.com/playlist?list=PLDN4rrl48XKpZkf03iYFl-O29szjTrs_O",
+  "secondaryUrl": null,
+  "colour": "#338ced",
+  "lectures": 84,
+  "hours": 24.06,
+  "chosenByDefault": false,
+  "homework": {
+   "books": "Horowitz–Sahni and CLRS, with Goodrich–Tamassia and Kleinberg–Tardos",
+   "lastLecture": 484
+  }
+ }
+]

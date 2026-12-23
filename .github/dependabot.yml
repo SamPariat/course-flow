@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore:
+      # These draw the pages. They stay at the old app's versions until its look is signed off.
+      - dependency-name: tailwindcss
+      - dependency-name: '@tailwindcss/postcss'
+      - dependency-name: '@fontsource*'
+      # typescript-eslint does not support a newer one yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
+    groups:
+      npm: { patterns: ['*'], update-types: [minor, patch] }
+  - package-ecosystem: gomod
+    directories: [/apps/api, /apps/api/tools]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      go: { patterns: ['*'], update-types: [minor, patch] }
+  - package-ecosystem: docker
+    directories: [/apps/api, /apps/web]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

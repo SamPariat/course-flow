@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+/apps/api/bin/
+/tests/*/results/
+/tests/*/report/
+/tests/*/results-setup/
+
+# Old app: assets copied from its packages at build time
+/legacy/public/pdfjs/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+mise.local.toml
+.claude/settings.local.json
+.claude/worktrees/
+
+# Machine files
+.DS_Store
+*.log
+.idea/*
+!.idea/inspectionProfiles/
+.vscode/

@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "url": "http://localhost:4300",
+      "port": 4300
+    },
+    {
+      "name": "old app",
+      "url": "http://localhost:4303",
+      "port": 4303
+    }
+  ]
+}

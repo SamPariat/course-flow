@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "CourseFlow Speed",
+  "version": "1.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvzi9sqH3enDaGnB+JwJmKipg9+dBJKOq4L9AKd+Ejm9l/9NHrqmlgjW2cP+gqRHq3jhJFu6yFP3dfpViEgHhnRe4HyhTnLQvG6hTg8XeoIgAIjIuguRa95+gZ58o5PyMoVZSe9V9I1iOVQpc49i6ugRfcP6dVqegAQgXslBrIpgHjTi8+C/93RCHojCDYjw0Dj77MK3+NIjVL3kmDbbFZjNbxxneKb8X7ipiGh7T7jAUDELpveyO+F3k+Mp7NROpT7T5M9dzZAy6M0450SfNbV9au0r4vT7r8bjtHSWcqT5icmicFzeE8nKNo3OiWJapuxODMpePIvObethC6i9LowIDAQAB",
+  "description": "Plays YouTube lectures inside CourseFlow at up to 4x. Works only on the site addresses you allow.",
+  "permissions": ["storage"],
+  "icons": { "192": "icon.png" },
+  "action": { "default_title": "CourseFlow Speed settings", "default_popup": "options.html" },
+  "options_ui": { "page": "options.html", "open_in_tab": false },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube-nocookie.com/embed/*", "https://www.youtube.com/embed/*"],
+      "js": ["sites.js", "speed.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ]
+}

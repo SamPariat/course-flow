@@ -1,0 +1,24 @@
+packages:
+  - apps/web
+  - extensions/*
+  - tools/*
+  - tests/*
+
+# Exact versions only, and nothing published in the last day (a common window for hijacked releases).
+savePrefix: ''
+minimumReleaseAge: 1440
+strictPeerDependencies: true
+engineStrict: true
+
+# Packages may not run install scripts unless listed here.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  squawk-cli: true
+  unrs-resolver: true
+
+catalog:
+  '@types/node': 26.6.12
+  typescript: 6.0.3
+  vitest: 5.1.2
+  zod: 4.6.7

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CourseFlow Speed</title>
+<style>
+  body { margin: 0; padding: 18px 20px; min-width: 330px; background: #090707; color: #d0c9c0; font: 14px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0 0 2px; font-size: 17px; color: #f4efe7; }
+  p { margin: 0 0 12px; color: #a9a19a; font-size: 13px; }
+  label.on { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; color: #f4efe7; }
+  input[type=checkbox] { width: 17px; height: 17px; accent-color: #e07a74; }
+  ul { list-style: none; margin: 0 0 10px; padding: 0; border: 1px solid #25211e; border-radius: 8px; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; overflow-wrap: anywhere; }
+  li + li { border-top: 1px solid #25211e; }
+  form { display: flex; gap: 8px; }
+  input[type=text] { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid #46403c; border-radius: 8px; background: #110f0d; color: #f4efe7; font: inherit; }
+  button { padding: 7px 14px; border: 1px solid #632221; border-radius: 99px; background: #581f1e; color: #f4efe7; font: inherit; font-weight: 600; cursor: pointer; }
+  li button { padding: 2px 10px; border-color: #46403c; background: none; font-weight: 400; font-size: 12.5px; }
+  :focus-visible { outline: 2px solid #e07a74; outline-offset: 2px; }
+  #asking { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #632221; border-radius: 8px; background: #1a1210; }
+  #asking p { margin: 0 0 8px; color: #d0c9c0; }
+  #asking b { color: #f4efe7; overflow-wrap: anywhere; }
+  #asking button + button { margin-left: 6px; border-color: #46403c; background: none; font-weight: 400; }
+  #version { margin: 8px 0 0; font-size: 12px; }
+  #msg { min-height: 20px; margin: 8px 0 0; color: #e07a74; }
+</style>
+</head>
+<body>
+<h1>CourseFlow Speed</h1>
+<p>Plays YouTube lectures inside CourseFlow at up to 4x. It collects nothing.</p>
+<label class="on"><input type="checkbox" id="on"> On</label>
+<div id="asking" role="group" aria-label="A site is asking" hidden>
+<p><b id="asking-site"></b> asks to speed up its YouTube videos. Allow it if this is your CourseFlow.</p>
+<button type="button" id="allow">Allow this site</button><button type="button" id="ignore">No</button>
+</div>
+<p id="sites-h">Works only on these site addresses:</p>
+<ul id="sites" aria-labelledby="sites-h"></ul>
+<form id="add"><input type="text" id="site" aria-label="Your site's address" placeholder="your-site.vercel.app" autocomplete="off" spellcheck="false"><button>Add</button></form>
+<p id="msg" role="status"></p>
+<p id="version"></p>
+<script src="sites.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
