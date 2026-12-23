@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en-GB",
+  "allowCompoundWords": false,
+  "caseSensitive": false,
+  "useGitignore": true,
+  "dictionaries": [
+    "project",
+    "typescript",
+    "node",
+    "npm",
+    "golang",
+    "softwareTerms",
+    "html",
+    "css",
+    "sql",
+    "docker",
+    "bash"
+  ],
+  "dictionaryDefinitions": [{ "name": "project", "path": "./tools/words.txt", "addWords": true }],
+  "ignorePaths": [
+    "legacy",
+    "data",
+    "pnpm-lock.yaml",
+    "mise.lock",
+    "**/go.{mod,sum}",
+    "apps/api/internal/adapters/inbound/httpapi/openapi",
+    "apps/web/src/app/*.css",
+    "tests/fixtures",
+    "tools/words.txt"
+  ],
+  "overrides": [{ "filename": "**/*.{go,ts,tsx,mjs,css}", "dictionaries": ["project", "en_us"] }]
+}

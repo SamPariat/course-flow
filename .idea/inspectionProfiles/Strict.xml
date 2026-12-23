@@ -1,0 +1,14 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Strict" />
+    <!-- Everything the IDE has on by default, and the ones below as errors. -->
+    <inspection_tool class="GoUnhandledErrorResult" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="GoUnusedExportedFunction" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="GoVetCopyLock" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="GoMaybeNil" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="JSUnusedGlobalSymbols" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="JSIgnoredPromiseFromCall" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="TypeScriptValidateTypes" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="Eslint" enabled="true" level="ERROR" enabled_by_default="true" />
+  </profile>
+</component>

@@ -1,0 +1,50 @@
+{
+  "name": "courseflow",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "description": "CourseFlow: a minimal academic workspace with workload-based study plans, time tracking and progress analytics.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "preview": "vite preview",
+    "schema": "esbuild scripts/gen-schema.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/gen-schema.mjs --log-level=warning && node node_modules/.tmp/gen-schema.mjs",
+    "videos": "node scripts/video-ids.mjs",
+    "test": "npm run schema && node scripts/run-tests.mjs",
+    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "test:e2e": "bash tests/run_e2e.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "dompurify": "3.5.1",
+    "katex": "0.19.1",
+    "lucide-react": "0.577.0",
+    "marked": "16.4.2",
+    "pdfjs-dist": "^6.5.438",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "react-router-dom": "7.18.7",
+    "recharts": "3.11.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@tailwindcss/vite": "4.1.18",
+    "@types/node": "^22.20.8",
+    "@types/react": "19.1.12",
+    "@types/react-dom": "19.1.9",
+    "@vitejs/plugin-react": "5.2.0",
+    "axe-core": "^4.14.1",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.1.18",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

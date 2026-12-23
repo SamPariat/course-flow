@@ -1,0 +1,100 @@
+//go:build integration
+
+package postgres_test
+
+import (
+	"bytes"
+	"errors"
+	"log/slog"
+	"sync"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"github.com/testcontainers/testcontainers-go"
+	container "github.com/testcontainers/testcontainers-go/modules/postgres"
+
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
+	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
+)
+
+// image is the version Supabase runs. Keep it in step with compose.yaml.
+const image = "postgres:17.12-alpine3.24"
+
+func startDatabase(t *testing.T) logging.Secret {
+	t.Helper()
+
+	server, err := container.Run(t.Context(), image, container.BasicWaitStrategies())
+	testcontainers.CleanupContainer(t, server)
+	require.NoError(t, err)
+
+	return logging.NewSecret(server.MustConnectionString(t.Context(), "sslmode=disable"))
+}
+
+func TestMigrationsRunOnceWhenTwoCopiesStartTogether(t *testing.T) {
+	t.Parallel()
+
+	url := startDatabase(t)
+
+	var (
+		out   safeBuffer
+		group sync.WaitGroup
+	)
+
+	logger := logging.New(&out, logging.Options{Service: "api", Release: "test", Level: slog.LevelInfo})
+
+	for range 2 {
+		group.Go(func() {
+			database, err := postgres.Open(t.Context(), url, postgres.Limits{MaxConnections: 4}, logger)
+			if err != nil {
+				t.Errorf("open: %v", err)
+
+				return
+			}
+			defer database.Close()
+
+			assert.NoError(t, errors.Join(
+				postgres.NewMigrator(database, logger).Up(t.Context()),
+				database.Check(t.Context()),
+			))
+		})
+	}
+
+	group.Wait()
+	assert.Equal(t, 1, bytes.Count(out.Bytes(), []byte(`"migration applied"`)))
+	assert.NotContains(t, string(out.Bytes()), "create schema", "SQL is never logged")
+}
+
+func TestDatabaseThatIsNotThere(t *testing.T) {
+	t.Parallel()
+
+	logger := slog.New(slog.DiscardHandler)
+	url := logging.NewSecret("postgres://owner:canary-password@127.0.0.1:1/db")
+
+	database, err := postgres.Open(t.Context(), url, postgres.Limits{MaxConnections: 1}, logger)
+	require.NoError(t, err, "opening does not connect, so the API can start first")
+	t.Cleanup(database.Close)
+
+	err = database.Check(t.Context())
+	require.Error(t, err)
+	assert.NotContains(t, err.Error(), "canary-password")
+}
+
+type safeBuffer struct {
+	mu     sync.Mutex
+	buffer bytes.Buffer
+}
+
+func (b *safeBuffer) Write(data []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.buffer.Write(data)
+}
+
+func (b *safeBuffer) Bytes() []byte {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return bytes.Clone(b.buffer.Bytes())
+}

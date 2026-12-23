@@ -1,0 +1,171 @@
+/*
+ * Everything that moves. <html data-motion> is full, calm or off (src/lib/motion.ts):
+ *   full  all of it;  calm  only the small answers to a click;  off  nothing.
+ * Only transform and opacity are animated (and stroke length, on small line drawings), so the page never reflows for it.
+ * Whatever an animation starts from is only ever set inside the animation: with it off, every page is simply complete.
+ */
+html[data-motion='off'] :is(*, *::before, *::after),
+html[data-motion='off']::view-transition-group(*),
+html[data-motion='off']::view-transition-old(*),
+html[data-motion='off']::view-transition-new(*) { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) :is(*, *::before, *::after) { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+/* In a tab you are not looking at, and beside a playing lecture, the background holds still. */
+html[data-away] :is(*, *::before, *::after) { animation-play-state: paused !important; }
+html[data-watching] .ambient { animation-play-state: paused !important; }
+
+/* ------------------------------------------------------------- answers to a click (full and calm) */
+
+.glide { transition: transform 0.38s var(--ease-glide), width 0.38s var(--ease-glide), height 0.38s var(--ease-glide), opacity 0.15s; }
+:root { --ease-glide: cubic-bezier(0.3, 1.25, 0.45, 1); }
+
+/* A tick you make: the mark is drawn from its left end, and one ring opens. */
+@keyframes tick-draw { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes tick-ring { from { opacity: 0.8; transform: scale(0.6); } to { opacity: 0; transform: scale(2.1); } }
+input[type='checkbox'][data-ticked]::before { transform-origin: left center; animation: tick-draw 0.26s 0.04s var(--ease-out-quint) both; }
+input[type='checkbox'][data-ticked]::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 999px; border: 2px solid var(--color-sprout-400); pointer-events: none;
+  animation: tick-ring 0.55s var(--ease-out-quint) both;
+}
+
+/* Bars slide to their value. */
+.bar { transform: translateX(calc(var(--v) - 100%)); transition: transform 0.7s var(--ease-out-quint); }
+html[data-motion='full'] .bar { @starting-style { transform: translateX(-100%); } }
+
+/* Windows spring open and glide away; the page behind dims with them. */
+dialog { transition: opacity 0.18s ease-in, transform 0.18s ease-in, display 0.18s allow-discrete, overlay 0.18s allow-discrete; }
+dialog:not([open]) { opacity: 0; transform: translateY(10px) scale(0.98); pointer-events: none; }
+dialog::backdrop { transition: opacity 0.18s, display 0.18s allow-discrete, overlay 0.18s allow-discrete; }
+dialog:not([open])::backdrop { opacity: 0; }
+@keyframes spring-in { from { opacity: 0; transform: translateY(18px) scale(0.94); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } }
+dialog[open] { animation: spring-in 0.36s var(--ease-glide); }
+dialog[open]::backdrop { animation: fade-in 0.2s; }
+.toast-in { animation: spring-in 0.36s var(--ease-glide) both; }
+.toast-out { opacity: 0; transform: translateY(8px) scale(0.97); transition: opacity 0.18s ease-in, transform 0.18s ease-in; }
+
+.ring-left { transition: stroke-dashoffset 1s linear; }
+@keyframes ring-pulse { 50% { opacity: 0.45; transform: rotate(-90deg) scale(1.16); } }
+.ring-pulse { transform: rotate(-90deg); animation: ring-pulse 1s ease-in-out infinite; }
+
+/* ------------------------------------------------------------- inside the site (full) */
+
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+html[data-motion='full'] .page-enter { animation: page-in 0.34s var(--ease-out-quint) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+html:is([data-motion='full'], [data-motion='calm']) .rise { animation: rise 0.3s var(--ease-out-quint) both; }
+
+/* A card that grows into its page. The page stays usable: the moving picture never takes a click. */
+::view-transition { pointer-events: none; }
+::view-transition-group(stage) { animation-duration: 0.42s; animation-timing-function: var(--ease-out-quint); z-index: 1; }
+::view-transition-old(stage), ::view-transition-new(stage) { height: 100%; width: 100%; object-fit: cover; object-position: top left; overflow: clip; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.26s; }
+
+/* The streak's flame, while the streak is alive; it flares when the day's list is finished. */
+@keyframes flame {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  22% { transform: scale(0.97, 1.05) skewX(1.6deg); }
+  47% { transform: scale(1.03, 0.96) skewX(-1.4deg); }
+  71% { transform: scale(0.98, 1.04) skewX(-2deg); }
+}
+@keyframes flare { 0% { transform: scale(1); } 28% { transform: scale(1.5, 1.75) skewX(-4deg); } 55% { transform: scale(1.22, 1.4) skewX(4deg); } 100% { transform: scale(1); } }
+.flame { transform-origin: 50% 92%; }
+html[data-motion='full'] .flame { animation: flame 2.4s ease-in-out infinite; }
+html[data-motion='full'][data-flare] .flame { animation: flare 1.3s var(--ease-out-quint) 2; }
+
+/* The light beams drift. The page's copy and the top bar's keep the same clock (Backdrop.tsx), so they stay one picture. */
+@keyframes drift { from { transform: translateX(0) scaleX(1); } to { transform: translateX(-46px) scaleX(1.05); } }
+.beams { transform-origin: 100% 0; }
+html[data-motion='full'] .beams { animation: drift 26s ease-in-out infinite alternate; }
+
+/* A band of light across the silver letters (Logo.tsx). The letters themselves are never touched. */
+@keyframes glint { from { transform: translateX(-340px); } to { transform: translateX(760px); } }
+.glint { opacity: 0; }
+html[data-motion='full'] :is(.glint-now, a:hover) .glint { opacity: 1; animation: glint 1.5s var(--glint-wait, 0s) cubic-bezier(0.45, 0, 0.3, 1) both; }
+
+/* ------------------------------------------------------------- the homepage (full) */
+
+/* The lamp. --lamp-x and --lamp-y are the bulb's place in the picture as it is drawn (Hero.tsx). */
+.hero-light { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.hero-dark { background: #090707; }
+.hero-bulb { background: radial-gradient(circle calc(var(--lamp-s) * 230px) at var(--lamp-x) var(--lamp-y), rgb(255 226 190 / 0.5), rgb(255 190 130 / 0.16) 34%, transparent 70%); }
+/* The cone's soft edges come from the gradient itself: a blur here would be worked out again on every frame. */
+.hero-cone {
+  background: conic-gradient(from 128deg at var(--lamp-x) calc(var(--lamp-y) - var(--lamp-s) * 34px), transparent 0deg, rgb(255 206 160 / 0.3) 17deg, rgb(255 214 170 / 0.36) 50deg, rgb(255 206 160 / 0.3) 80deg, transparent 104deg);
+  mask-image: radial-gradient(circle calc(var(--lamp-s) * 370px) at var(--lamp-x) var(--lamp-y), transparent 4%, #000 14%, rgb(0 0 0 / 0.35) 62%, transparent);
+  transform-origin: var(--lamp-x) var(--lamp-y);
+}
+.hero-spill { inset: -10% -5% -10% -60%; background: radial-gradient(ellipse 46% 60% at 58% 38%, rgb(255 205 165 / 0.17), rgb(179 68 68 / 0.07) 52%, transparent 74%); }
+
+@keyframes lamp-dark { 0% { opacity: 1; } 9% { opacity: 1; } 11% { opacity: 0.35; } 14% { opacity: 0.95; } 24% { opacity: 0.95; } 26% { opacity: 0.2; } 29% { opacity: 0.8; } 36% { opacity: 0.72; } 60%, 100% { opacity: 0; } }
+@keyframes lamp-bulb { 0%, 9% { opacity: 0; } 11% { opacity: 0.9; } 14% { opacity: 0.05; } 24% { opacity: 0.05; } 26% { opacity: 1; } 29% { opacity: 0.25; } 36% { opacity: 0.4; } 52% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes lamp-cone { 0%, 32% { opacity: 0; transform: scale(0.7); } 62% { opacity: 1; transform: scale(1.04); } 100% { opacity: 0.6; transform: none; } }
+@keyframes lamp-spill { 0%, 36% { opacity: 0; transform: translateX(26%) scale(0.5); } 72% { opacity: 1; } 100% { opacity: 0.5; transform: none; } }
+@keyframes lamp-breathe { to { opacity: var(--low); } }
+html[data-motion='full'] .hero-dark { animation: lamp-dark 1.9s linear both; }
+html[data-motion='full'] .hero-bulb { --low: 0.42; animation: lamp-bulb 1.9s linear both, lamp-breathe 5s 1.9s ease-in-out infinite alternate; }
+html[data-motion='full'] .hero-cone { --low: 0.42; animation: lamp-cone 1.9s var(--ease-out-quint) both, lamp-breathe 5s 1.9s ease-in-out infinite alternate; }
+html[data-motion='full'] .hero-spill { animation: lamp-spill 2.3s var(--ease-out-quint) both; }
+
+/* The headline is readable from the first moment; the light only lifts it. */
+@keyframes lit { from { opacity: 0.3; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+html[data-motion='full'] .hero-line { animation: lit 0.95s var(--ease-out-quint) both; animation-delay: var(--d, 0s); }
+/* "Flow." is uncovered from left to right: a window slides open while the word inside it stays where it is. */
+.write { display: inline-block; overflow: clip; padding: 0.12em 0.14em 0.16em 0.06em; margin: -0.12em -0.14em -0.16em -0.06em; vertical-align: baseline; }
+.write > * { display: inline-block; }
+@keyframes write-window { from { opacity: 0; transform: translateX(-100%); } 6% { opacity: 1; } to { transform: none; } }
+@keyframes write-word { from { transform: translateX(100%); } to { transform: none; } }
+html[data-motion='full'] .write { animation: write-window 1.05s 0.42s cubic-bezier(0.6, 0.05, 0.3, 1) both; }
+html[data-motion='full'] .write > * { animation: write-word 1.05s 0.42s cubic-bezier(0.6, 0.05, 0.3, 1) both; }
+.underline-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+html[data-motion='full'] .underline-draw { animation: draw 0.7s 1.25s var(--ease-out-quint) both; }
+
+/* Depth under the pointer: the desk and its light move against the page. --px and --py run from -1 to 1. */
+.hero-depth { transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -8px), 0) scale(1.035); transform-origin: 70% 50%; }
+.hero-lean { transform: translate3d(calc(var(--px, 0) * 46px), calc(var(--py, 0) * 22px), 0); position: absolute; inset: 0; }
+
+/* The red waves roll, each at its own speed; two thin lines run through them. */
+@keyframes roll-a { to { transform: scale(1.12, 0.8); } }
+@keyframes roll-b { to { transform: scale(0.9, 1.14); } }
+@keyframes roll-c { to { transform: scale(1.1, 0.78); } }
+@keyframes stream { to { transform: translateX(-50%); } }
+html[data-motion='full'] .wave-a { animation: roll-a 7s ease-in-out infinite alternate; }
+html[data-motion='full'] .wave-b { animation: roll-b 9.5s ease-in-out infinite alternate; }
+html[data-motion='full'] .wave-c { animation: roll-c 8.2s ease-in-out infinite alternate; }
+html[data-motion='full'] .wave-line { animation: stream 26s linear infinite; }
+html[data-motion='full'] .wave-line.back { animation-duration: 41s; animation-direction: reverse; }
+
+/* Cards arrive one after another; a soft light follows the pointer across them. */
+@keyframes arrive { from { opacity: 0; transform: translateY(34px) scale(0.965); } to { opacity: 1; transform: none; } }
+html[data-motion='full'] [data-arrive='wait'] { opacity: 0; }
+html[data-motion='full'] [data-arrive='go'] { animation: arrive 0.75s var(--ease-out-quint) both; animation-delay: var(--d, 0s); }
+.glow { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s; }
+.glow::before {
+  content: ''; position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(224 122 116 / 0.2), rgb(179 68 68 / 0.08) 45%, transparent 70%);
+  transform: translate(var(--gx, 0), var(--gy, 0));
+}
+@media (hover: hover) { html[data-motion='full'] :hover > .glow { opacity: 1; } }
+
+/* The line from step 1 to step 3 follows the scrolling where the browser can tie the two together; elsewhere it draws once. */
+.step-line { transform-origin: left; }
+@keyframes line-on { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes step-lit { from { opacity: 0.28; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+.step-num { transform-origin: left bottom; display: inline-block; }
+@keyframes settle { from { opacity: 0.35; transform: perspective(1400px) rotateX(24deg) translateY(50px) scale(0.92); } to { opacity: 1; transform: perspective(1400px) rotateX(0deg) translateY(0) scale(1); } }
+.shot { transform-origin: 50% 100%; }
+html[data-motion='full'] [data-draw='go'] .step-line { animation: line-on 0.7s linear both; animation-delay: calc(var(--i) * 0.6s); }
+html[data-motion='full'] [data-draw='go'] .step-num { animation: step-lit 0.5s var(--ease-out-quint) both; animation-delay: calc(var(--i) * 0.6s); }
+html[data-motion='full'] [data-draw='wait'] .step-line { transform: scaleX(0); }
+html[data-motion='full'] .shot[data-arrive='go'] { animation: settle 0.9s var(--ease-out-quint) both; }
+@supports (animation-timeline: view()) {
+  html[data-motion='full'] .steps { view-timeline: --steps block; }
+  html[data-motion='full'] [data-draw] .step-line { transform: none; animation: line-on linear both; animation-timeline: --steps; animation-range: entry calc(30% + var(--i) * 34%) cover calc(26% + var(--i) * 13%); }
+  html[data-motion='full'] [data-draw] .step-num { animation: step-lit linear both; animation-timeline: --steps; animation-range: entry calc(30% + var(--i) * 34%) cover calc(16% + var(--i) * 13%); }
+  html[data-motion='full'] .shot[data-arrive] { opacity: 1; animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; animation-delay: 0s; }
+}
+/* Arrows lean the way they go. */
+.go-arrow { transition: transform 0.25s var(--ease-glide); }
+:is(a, button, li):hover > .go-arrow, .group:hover .go-arrow { transform: translateX(4px); }

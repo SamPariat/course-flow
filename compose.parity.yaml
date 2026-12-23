@@ -1,0 +1,17 @@
+# Adds the old app next to the new one, for `mise run test:parity`.
+services:
+  legacy:
+    build:
+      context: legacy
+      dockerfile: ../tests/parity/legacy.Dockerfile
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--spider', 'http://127.0.0.1:8080/']
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      start_interval: 1s
+    ports: ['127.0.0.1:4303:8080']
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    tmpfs: [/config, /data]

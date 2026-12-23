@@ -1,0 +1,14 @@
+legacy
+data
+pnpm-lock.yaml
+mise.lock
+apps/api/internal/adapters/inbound/httpapi/openapi
+# Copied unchanged from the old app, so a comparison stays a plain diff.
+apps/web/src/app/*.css
+.next
+out
+coverage
+next-env.d.ts
+*.gen.ts
+tests/**/report
+tests/**/results

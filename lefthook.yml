@@ -1,0 +1,32 @@
+# Quick checks on what is being committed. CI repeats them on everything.
+min_version: 2.3.0
+glob_matcher: doublestar
+no_tty: true
+output: [summary, failure]
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: '**/*.{ts,tsx,mjs,js,json,css,md,yml,yaml}'
+      exclude: ['legacy/**', 'data/**']
+      run: mise exec -- pnpm exec prettier --check --log-level warn {staged_files}
+    - name: lint web
+      glob: '**/*.{ts,tsx,mjs}'
+      exclude: ['legacy/**']
+      run: mise exec -- pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
+    - name: lint api
+      root: apps/api
+      glob: '**/*.go'
+      run: mise exec -- golangci-lint run ./... && mise exec -- golangci-lint fmt --diff
+    - name: spelling
+      exclude: ['legacy/**', 'data/**']
+      run: mise exec -- pnpm exec cspell --no-progress --no-summary --no-must-find-files {staged_files}
+    - name: workflows
+      glob: '.github/**/*.yml'
+      run: mise exec -- actionlint {staged_files}
+
+pre-push:
+  jobs:
+    - name: everything
+      run: mise run check

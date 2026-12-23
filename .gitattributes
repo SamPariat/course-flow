@@ -1,0 +1,5 @@
+* text=auto eol=lf
+legacy/** linguist-vendored
+**/generated/** linguist-generated
+mise.lock linguist-generated
+pnpm-lock.yaml linguist-generated

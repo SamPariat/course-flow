@@ -1,0 +1,240 @@
+# Every tool this repo uses, at one exact version. `mise.lock` holds their checksums.
+#   mise install      install everything below
+#   mise tasks        list what you can run
+min_version = "2026.12.15"
+
+[settings]
+lockfile = true
+# Use only what is pinned here, never a version file left in a subfolder (legacy/.nvmrc).
+idiomatic_version_file_enable_tools = []
+
+[tools]
+go = "1.27.5"
+node = "26.15.1"
+pnpm = "12.30.1"
+golangci-lint = "2.16.0"
+sqlc = "1.31.1"
+lefthook = "2.3.3"
+actionlint = "1.7.12"
+zizmor = "1.33.1"
+hadolint = "2.17.0"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+jq = "1.8.2"
+
+[env]
+# Go must never quietly download another toolchain: the version above is the version used.
+GOTOOLCHAIN = "local"
+
+# ---- Everyday ----
+
+[tasks.setup]
+description = "Install packages, git hooks and the test browser"
+run = [
+  "pnpm install --frozen-lockfile",
+  "lefthook install",
+  "pnpm --filter @courseflow/e2e exec playwright install chromium",
+]
+
+[tasks.dev]
+description = "Run the site and the API with live reload, next to a local database, file store and mailbox"
+run = [
+  "docker compose up --wait db files mail",
+  "docker compose stop api web",
+  { tasks = [
+    "dev:api",
+    "dev:web",
+  ] },
+]
+
+[tasks."dev:api"]
+hide = true
+dir = "apps/api"
+env = { DATABASE_URL = "postgres://courseflow:local-only@localhost:4310/courseflow?sslmode=disable", PORT = "4301" }
+run = "go run -tags devtools ./cmd/api"
+
+[tasks."dev:web"]
+hide = true
+run = "pnpm --filter @courseflow/web run dev"
+
+[tasks.up]
+description = "Build and start everything in Docker, the way it is deployed: http://localhost:4300"
+run = "docker compose up --build --wait"
+
+[tasks.down]
+description = "Stop the Docker stack. The data stays"
+run = "docker compose down"
+
+[tasks.logs]
+description = "Follow the API's log, one readable line for each entry"
+run = '''
+docker compose logs api --follow --no-log-prefix |
+  jq -r '"\(.time[11:19]) \(.level) \(.msg) \(del(.time, .level, .msg, .service, .release) | to_entries | map("\(.key)=\(.value)") | join(" "))"'
+'''
+
+[tasks.fmt]
+description = "Format every file"
+depends = ["fmt:*"]
+
+[tasks."fmt:prettier"]
+hide = true
+run = "pnpm exec prettier --write --log-level warn ."
+
+[tasks."fmt:go"]
+hide = true
+dir = "apps/api"
+run = "golangci-lint fmt"
+
+[tasks."fmt:mise"]
+hide = true
+run = "mise fmt"
+
+[tasks.gen]
+description = "Regenerate code that is made from other code"
+dir = "apps/api"
+run = "go tool -modfile=tools/go.mod swag init --quiet --generalInfo router.go --dir internal/adapters/inbound/httpapi,internal/app/health --output internal/adapters/inbound/httpapi/openapi --outputTypes go,json --parseInternal"
+
+# ---- Checks ----
+
+[tasks.check]
+description = "Everything that has to pass before a commit is merged, except the browser tests"
+depends = ["check:web", "check:api", "check:repo"]
+
+[tasks."check:web"]
+description = "Lint, types, dead code and unit tests of all TypeScript"
+depends = ["web:*"]
+
+[tasks."web:lint"]
+hide = true
+run = "pnpm exec eslint --max-warnings 0 ."
+
+[tasks."web:types"]
+hide = true
+run = "pnpm --recursive --parallel --aggregate-output run typecheck && pnpm exec tsc --noEmit"
+
+[tasks."web:unused"]
+hide = true
+run = "pnpm exec knip --treat-config-hints-as-errors"
+
+[tasks."web:test"]
+hide = true
+run = "pnpm --recursive --aggregate-output run test"
+
+[tasks."check:api"]
+description = "Lint, unit tests with the race detector, vulnerabilities, nil and dead code of the API"
+depends = ["api:*"]
+
+[tasks."api:lint"]
+hide = true
+dir = "apps/api"
+run = ["golangci-lint run ./...", "golangci-lint fmt --diff"]
+
+[tasks."api:tidy"]
+hide = true
+dir = "apps/api"
+run = ["go mod tidy -diff", "go mod verify"]
+
+[tasks."api:test"]
+hide = true
+dir = "apps/api"
+run = "go test -race -shuffle=on ./..."
+
+[tasks."api:vulnerabilities"]
+hide = true
+dir = "apps/api"
+run = "go tool -modfile=tools/go.mod govulncheck -tags devtools ./..."
+
+[tasks."api:nil"]
+hide = true
+dir = "apps/api"
+run = "go tool -modfile=tools/go.mod nilaway -include-pkgs=github.com/SamPariat/course-flow ./..."
+
+[tasks."api:unused"]
+hide = true
+dir = "apps/api"
+run = '''
+found=$(go tool -modfile=tools/go.mod deadcode -test -tags devtools,integration ./...)
+if [ -n "$found" ]; then
+  echo "$found"
+  exit 1
+fi
+'''
+
+[tasks."check:repo"]
+description = "Formatting, spelling, Markdown, SQL, Dockerfiles, workflows and the exported catalogue"
+depends = ["repo:*"]
+
+[tasks."repo:format"]
+hide = true
+run = "pnpm exec prettier --check . && mise fmt --check"
+
+[tasks."repo:spelling"]
+hide = true
+run = "pnpm exec cspell --no-progress --no-summary '**/*'"
+
+[tasks."repo:markdown"]
+hide = true
+run = "pnpm exec markdownlint-cli2"
+
+[tasks."repo:sql"]
+hide = true
+run = "pnpm exec squawk --pg-version 17.0 apps/api/db/migrations/*.sql"
+
+[tasks."repo:docker"]
+hide = true
+run = "hadolint apps/*/Dockerfile && docker compose config --quiet"
+
+[tasks."repo:workflows"]
+hide = true
+run = "actionlint && zizmor --quiet --pedantic --offline .github"
+
+[tasks."repo:catalog"]
+hide = true
+env = { TZ = "UTC" }
+run = "pnpm --filter @courseflow/legacy-export run verify"
+
+# ---- Slower tests ----
+
+[tasks."test:db"]
+description = "API tests against a real PostgreSQL, started for the test"
+dir = "apps/api"
+run = "go test -tags integration -shuffle=on ./internal/adapters/outbound/..."
+
+[tasks."test:e2e"]
+description = "Browser tests against the running Docker stack"
+run = "pnpm --filter @courseflow/e2e exec playwright test"
+
+[tasks."test:parity"]
+description = "Compare every screen that has come over with the old app, pixel by pixel"
+run = [
+  "docker compose -f compose.yaml -f compose.parity.yaml up --build --wait",
+  "pnpm --filter @courseflow/parity exec playwright test",
+]
+
+[tasks."test:parity:self"]
+description = "Compare the old app with itself, to show the comparison can be trusted"
+env = { PARITY = "self" }
+run = [
+  "docker compose -f compose.yaml -f compose.parity.yaml up --build --wait legacy",
+  "pnpm --filter @courseflow/parity exec playwright test",
+]
+
+[tasks."inspect:ide"]
+description = "Run the inspections of your installed WebStorm and GoLand"
+run = "tools/inspect-ide.sh"
+
+[tasks."repo:shell"]
+hide = true
+run = "shellcheck tools/*.sh && shfmt --diff tools/*.sh"
+
+[tasks."api:generated"]
+hide = true
+dir = "apps/api"
+run = '''
+fresh=$(mktemp -d)
+go tool -modfile=tools/go.mod swag init --quiet --generalInfo router.go --dir internal/adapters/inbound/httpapi,internal/app/health --output "$fresh/openapi" --outputTypes go,json --parseInternal
+if ! diff -r "$fresh/openapi" internal/adapters/inbound/httpapi/openapi; then
+  echo "Out of date. Run: mise run gen"
+  exit 1
+fi
+'''

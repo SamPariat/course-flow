@@ -1,0 +1,36 @@
+{
+  "name": "@courseflow/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build && node ../../tools/static-csp/src/main.ts out",
+    "dev": "next dev --port 4300",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "5.3.1",
+    "@fontsource/newsreader": "5.3.1",
+    "@fontsource/young-serif": "5.3.1",
+    "@tanstack/react-query": "5.108.9",
+    "axios": "1.22.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.18",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "catalog:",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "happy-dom": "21.0.4",
+    "tailwindcss": "4.1.18",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

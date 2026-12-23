@@ -1,0 +1,108 @@
+{
+ "presets": [
+  {
+   "id": "p8",
+   "title": "Engineering Funda for ADC, Abdul Bari DSA and Algorithms for DAA",
+   "ids": [
+    "se_nptel",
+    "cn_full",
+    "os_full",
+    "adc_ef",
+    "ab_dsa_algo"
+   ]
+  },
+  {
+   "id": "p1",
+   "title": "Saket Sir for ADC, Abdul Bari DSA and Algorithms for DAA",
+   "ids": [
+    "se_nptel",
+    "cn_full",
+    "os_full",
+    "adc",
+    "ab_dsa_algo"
+   ]
+  },
+  {
+   "id": "p2",
+   "title": "Saket Sir for ADC, Abdul Bari on YouTube only for DAA",
+   "ids": [
+    "se_nptel",
+    "cn_full",
+    "os_full",
+    "adc",
+    "ab_yt_only"
+   ]
+  },
+  {
+   "id": "p3",
+   "title": "Saket Sir for ADC, GATE lectures for OS, Abdul Bari on YouTube only for DAA",
+   "ids": [
+    "se_nptel",
+    "cn_full",
+    "os_gate",
+    "adc",
+    "ab_yt_only"
+   ]
+  },
+  {
+   "id": "p4",
+   "title": "Saket Sir for ADC, Striver A2Z for DAA",
+   "ids": [
+    "se_nptel",
+    "cn_full",
+    "os_full",
+    "adc",
+    "striver"
+   ]
+  },
+  {
+   "id": "p5",
+   "title": "Free YouTube playlists for every subject",
+   "ids": [
+    "adc",
+    "os_yt",
+    "os_gate",
+    "se_nptel",
+    "striver",
+    "cn_yt"
+   ]
+  }
+ ],
+ "flex": [
+  {
+   "val": 0,
+   "label": "Exact (0m)"
+  },
+  {
+   "val": 0.16666666666666666,
+   "label": "±10m"
+  },
+  {
+   "val": 0.25,
+   "label": "±15m"
+  },
+  {
+   "val": 0.3333333333333333,
+   "label": "±20m"
+  },
+  {
+   "val": 0.5,
+   "label": "±30m"
+  }
+ ],
+ "speeds": [
+  1,
+  1.25,
+  1.5,
+  1.75,
+  2,
+  2.25,
+  2.5,
+  2.75,
+  3,
+  3.25,
+  3.5,
+  3.75,
+  4
+ ]
+}
