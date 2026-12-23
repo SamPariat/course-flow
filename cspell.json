@@ -30,5 +30,8 @@
     "tests/fixtures",
     "tools/words.txt"
   ],
-  "overrides": [{ "filename": "**/*.{go,ts,tsx,mjs,css}", "dictionaries": ["project", "en_us"] }]
+  "overrides": [
+    { "filename": "**/*.{go,ts,tsx,mjs,css}", "dictionaries": ["project", "en_us"] },
+    { "filename": "**/made-up-language*.ts", "ignoreRegExpList": ["/[^\\s']*[^\\u0000-\\u007f][^\\s']*/g"] }
+  ]
 }

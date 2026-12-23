@@ -72,6 +72,8 @@ jobs:
         run: mise run up
       - name: Test
         run: mise run test:e2e
+      - name: Test in the made-up language
+        run: mise run test:languages
       - name: Show the logs of a failed run
         if: failure()
         run: docker compose logs --no-color

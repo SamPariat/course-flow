@@ -7,19 +7,23 @@ import './motion.css';
 import './depth.css';
 
 import type { Metadata, Viewport } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { siteConfig } from '@/shared/config/site-config';
 import { AppProviders } from '@/shared/providers/app-providers';
 
-export const metadata: Metadata = {
-  metadataBase: siteConfig.origin,
-  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  manifest: '/manifest.webmanifest',
-  icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('site');
+  return {
+    metadataBase: siteConfig.origin,
+    title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+    description: t('description'),
+    applicationName: siteConfig.name,
+    manifest: '/manifest.webmanifest',
+    icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -28,9 +32,10 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
 };
 
-export default function RootLayout({ children }: { readonly children: ReactNode }) {
+export default async function RootLayout({ children }: { readonly children: ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="en" className="dark">
+    <html lang={locale} className="dark">
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

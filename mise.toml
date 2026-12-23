@@ -33,6 +33,7 @@ GOTOOLCHAIN = "local"
 description = "Install packages, git hooks and the test browser"
 run = [
   "pnpm install --frozen-lockfile",
+  { task = "typegen" },
   "lefthook install",
   "pnpm --filter @courseflow/e2e exec playwright install chromium",
 ]
@@ -105,12 +106,19 @@ depends = ["check:web", "check:api", "check:repo"]
 description = "Lint, types, dead code and unit tests of all TypeScript"
 depends = ["web:*"]
 
+[tasks.typegen]
+hide = true
+description = "Write the types of the routes and the messages"
+run = "pnpm --filter @courseflow/web exec next typegen"
+
 [tasks."web:lint"]
 hide = true
+depends = ["typegen"]
 run = "pnpm exec eslint --max-warnings 0 ."
 
 [tasks."web:types"]
 hide = true
+depends = ["typegen"]
 run = "pnpm --recursive --parallel --aggregate-output run typecheck && pnpm exec tsc --noEmit"
 
 [tasks."web:unused"]
@@ -189,8 +197,17 @@ run = "hadolint apps/*/Dockerfile && docker compose config --quiet"
 hide = true
 run = "actionlint && zizmor --quiet --pedantic --offline .github"
 
+[tasks."legacy:packages"]
+hide = true
+description = "Install the old app's packages, which reading its catalogue needs"
+dir = "legacy"
+sources = ["package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+run = "npm ci --ignore-scripts --no-audit --no-fund"
+
 [tasks."repo:catalog"]
 hide = true
+depends = ["legacy:packages"]
 env = { TZ = "UTC" }
 run = "pnpm --filter @courseflow/legacy-export run verify"
 
@@ -203,7 +220,14 @@ run = "go test -tags integration -shuffle=on ./internal/adapters/outbound/..."
 
 [tasks."test:e2e"]
 description = "Browser tests against the running Docker stack"
-run = "pnpm --filter @courseflow/e2e exec playwright test"
+run = "pnpm --filter @courseflow/e2e exec playwright test --project=chromium"
+
+[tasks."test:languages"]
+description = "Build the site in a made-up language, and look for English left on a page and for broken layouts"
+run = [
+  "docker compose -f compose.yaml -f compose.languages.yaml up --build --wait web-made-up",
+  "pnpm --filter @courseflow/e2e exec playwright test --project=made-up-language",
+]
 
 [tasks."test:parity"]
 description = "Compare every screen that has come over with the old app, pixel by pixel"

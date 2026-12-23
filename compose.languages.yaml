@@ -1,0 +1,7 @@
+# Adds the site built in a made-up language, for `mise run test:languages`.
+services:
+  web-made-up:
+    extends: { file: compose.yaml, service: web }
+    build:
+      args: { MADE_UP_LANGUAGE: '1' }
+    ports: !override ['127.0.0.1:4304:8080']

@@ -12,6 +12,7 @@ src/features/<name>/model/        classes: entities, repositories. No React
 src/features/<name>/viewmodel/    hooks, such as useTodayViewModel. The only place that uses TanStack Query
 src/features/<name>/view/         components. They draw what the view model gives them
 src/shared/{api,config,logging}   classes every feature uses
+src/shared/i18n/                  message set-up, and the made-up language that tests it
 src/shared/providers/             AppContainer, which builds all shared objects
 src/shared/ui/                    the UI kit, on Radix
 ```
@@ -30,9 +31,23 @@ src/shared/ui/                    the UI kit, on Radix
 - Interactive parts use Radix, styled to look like the old ones.
 - Report errors through `Logger`. `console` is a lint error.
 
+## Texts
+
+English only for now, but written so that another language means translating files, not changing screens.
+
+- **No text in a component.** It goes in `messages/en/<feature>.json`, listed in `messages/en/index.ts`. ESLint refuses
+  text in JSX, `aria-label`, `title`, `alt` and `placeholder`.
+- Views and view models use `useTranslations('<feature>')`. Pages use `getTranslations`, and wrap client views in
+  `<Messages of={['<feature>']}>` so the browser gets only those files.
+- Classes return codes and data, never sentences. An API error is shown by its `code`; its `message` is for developers.
+- Plurals and values belong in the message: `{count, plural, one {# day} other {# days}}`. Never join pieces of text.
+- Write numbers and dates through one shared class with the old app's formats, not in the message.
+- Course and lecture names, books and what students write are content. Put `translate="no"` on their element.
+- `mise run test:languages` builds the site in a made-up language and fails on English that was left behind.
+
 ## Bringing a screen over
 
 1. Read the old screen in `legacy/src/pages` and its tests in `legacy/tests`.
 2. Build it in the layers above, with tests beside the files: `*.test.ts(x)`.
 3. Set `ported: true` for it in `tests/parity/src/screens.ts`.
-4. `mise run test:parity` must pass at all three sizes.
+4. `mise run test:parity` must pass at all three sizes, and `mise run test:languages` on the new page.

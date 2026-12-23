@@ -3,8 +3,6 @@ import { z } from 'zod';
 /** Settings baked into the site when it is built. */
 class SiteConfig {
   public readonly name = 'CourseFlow';
-  public readonly description =
-    'Plan your university courses day by day, watch each lecture with your notes beside it, and see what is left.';
   /** Where the site lives, for canonical links and social cards. */
   public readonly origin: URL;
   /** The commit this build came from. */

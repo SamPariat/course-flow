@@ -1,12 +1,14 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import axios, { AxiosHeaders } from 'axios';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RestClient } from '@/shared/api/rest-client';
 import { AppContainer } from '@/shared/providers/app-container';
 import { ContainerContext } from '@/shared/providers/container-context';
 
+import { messages } from '../../../../messages/en';
 import { ServiceStatusRepository } from '../model/service-status-repository';
 
 import { ServiceStatusLine } from './service-status-line';
@@ -21,7 +23,9 @@ function show(answer: () => unknown) {
   render(
     <ContainerContext value={Object.assign(container, { serviceStatus })}>
       <QueryClientProvider client={container.queries}>
-        <ServiceStatusLine />
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <ServiceStatusLine />
+        </NextIntlClientProvider>
       </QueryClientProvider>
     </ContainerContext>,
   );

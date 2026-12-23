@@ -6,12 +6,13 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "allowJs": true,
+    "allowArbitraryExtensions": true,
     "checkJs": true,
     "incremental": true,
     "skipLibCheck": true,
     "paths": { "@/*": ["./src/*"] },
     "plugins": [{ "name": "next" }]
   },
-  "include": ["next-env.d.ts", ".next/types/**/*.ts", "src", "*.ts", "*.mjs"],
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", "messages", "src", "*.ts", "*.mjs"],
   "exclude": ["node_modules", "out"]
 }

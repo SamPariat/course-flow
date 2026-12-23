@@ -25,6 +25,7 @@ policies                      Cedar
 - Request structs carry `json` and `validate` tags and are read with `InputReader`, which refuses unknown fields.
 - Every use case names its Cedar action and asks the `Authorizer` first. Postgres row level security checks again.
 - Something the caller may not see is "not found", never "not allowed".
+- The API never writes a sentence for students. It answers with a code and values; the website picks the words.
 - Wrap errors with what you were doing: `fmt.Errorf("open database: %w", err)`. Never put values in them.
 - Log with `slog.LogAttrs`, a fixed message and the `logging.Key…` names. Secrets are `logging.Secret`.
 - Tables go in the `courseflow` schema. A migration sets `lock_timeout`, and one that was merged is never edited.

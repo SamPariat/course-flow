@@ -8,7 +8,7 @@ const problemSchema = z.object({
 });
 type Problem = z.infer<typeof problemSchema>;
 
-/** A request the API refused, or one that never reached it. */
+/** A request the API refused, or one that never reached it. Show a text chosen by `code`: `message` is for developers. */
 export class ApiError extends Error {
   public override readonly name = 'ApiError';
   public readonly code: string;
@@ -28,11 +28,7 @@ export class ApiError extends Error {
     const problem = problemSchema.safeParse(body);
     if (problem.success) return new ApiError(problem.data, status, cause);
     const code = status === undefined ? 'UNREACHABLE' : 'UNEXPECTED_ANSWER';
-    return new ApiError(
-      { code, message: 'CourseFlow could not be reached. Try again in a moment.', requestId, fields: [] },
-      status,
-      cause,
-    );
+    return new ApiError({ code, message: 'No answer that could be read.', requestId, fields: [] }, status, cause);
   }
 
   /** The API sleeps when nobody uses it. Asking again is then the right thing to do. */
