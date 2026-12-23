@@ -4,7 +4,7 @@
   "workspaces": {
     ".": {},
     "apps/web": {
-      "entry": ["src/app/**/{page,layout,not-found,robots,sitemap}.{ts,tsx}"],
+      "entry": ["src/shared/i18n/request.ts", "src/app/**/{page,layout,not-found,robots,sitemap}.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx,css}"]
     },
     "tools/*": { "project": ["src/**/*.ts"] }

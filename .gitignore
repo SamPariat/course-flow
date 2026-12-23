@@ -6,6 +6,7 @@ dist/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+*.d.json.ts
 /apps/api/bin/
 /apps/api/tmp/
 /tests/*/results/

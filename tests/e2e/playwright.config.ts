@@ -12,5 +12,12 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: 'languages.spec.ts' },
+    {
+      name: 'made-up-language',
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4304' },
+      testMatch: 'languages.spec.ts',
+    },
+  ],
 });

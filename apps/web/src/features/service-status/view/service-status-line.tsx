@@ -1,18 +1,15 @@
 'use client';
 
-import { type ServiceStatusViewModel, useServiceStatusViewModel } from '../viewmodel/use-service-status-view-model';
+import { useTranslations } from 'next-intl';
 
-const WORDS: Readonly<Record<ServiceStatusViewModel['state'], string>> = {
-  connected: 'Connected.',
-  unavailable: 'CourseFlow cannot be reached right now.',
-  waking: 'Loading your data…',
-};
+import { useServiceStatusViewModel } from '../viewmodel/use-service-status-view-model';
 
 export function ServiceStatusLine() {
+  const t = useTranslations('service-status');
   const { state } = useServiceStatusViewModel();
   return (
     <p role="status" className="text-sm text-zinc-400">
-      {WORDS[state]}
+      {t(state)}
     </p>
   );
 }

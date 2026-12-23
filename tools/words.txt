@@ -13,6 +13,7 @@ doublestar
 excludesall
 exhaustruct
 figtree
+formatjs
 ginswagger
 gocritic
 gonic
@@ -22,6 +23,7 @@ httpapi
 isready
 jackc
 lecs
+messageformat
 modfile
 mvvm
 navikt

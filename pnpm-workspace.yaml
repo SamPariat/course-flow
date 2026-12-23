@@ -12,6 +12,9 @@ engineStrict: true
 
 # Packages may not run install scripts unless listed here.
 allowBuilds:
+  # These two ship ready-made files. Their scripts only build from source when those are missing.
+  '@parcel/watcher': false
+  '@swc/core': false
   esbuild: true
   sharp: true
   squawk-cli: true

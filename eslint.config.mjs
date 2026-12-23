@@ -8,6 +8,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import tailwind from 'eslint-plugin-better-tailwindcss';
 import boundaries from 'eslint-plugin-boundaries';
+import i18next from 'eslint-plugin-i18next';
 import { flatConfigs as importConfigs } from 'eslint-plugin-import-x';
 import a11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -23,10 +24,11 @@ const SCRIPTS = ['**/*.{ts,tsx,mts,js,mjs}'];
 
 /** What each folder of the website may import. Anything not listed is refused. */
 const layers = [
-  { from: 'app', to: ['view', 'shared-ui', 'shared-core', 'shared-providers'] },
+  { from: 'app', to: ['view', 'shared-ui', 'shared-core', 'shared-i18n', 'shared-providers'] },
   { from: 'view', to: ['view', 'viewmodel', 'shared-ui'] },
   { from: 'viewmodel', to: ['viewmodel', 'model', 'shared-core', 'shared-providers'] },
   { from: 'model', to: ['model', 'shared-core'] },
+  { from: 'shared-i18n', to: ['shared-i18n', 'shared-providers', 'messages'] },
   { from: 'shared-ui', to: ['shared-ui'] },
   { from: 'shared-core', to: ['shared-core'] },
   { from: 'shared-providers', to: ['shared-providers', 'shared-core', 'model'] },
@@ -55,6 +57,7 @@ export default defineConfig(
     '**/coverage',
     '**/next-env.d.ts',
     '**/*.gen.ts',
+    '**/*.d.json.ts',
     'tests/**/{report,results}',
   ]),
   { linterOptions: { reportUnusedDisableDirectives: 'error', reportUnusedInlineConfigs: 'error' } },
@@ -139,7 +142,7 @@ export default defineConfig(
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off', // The usual JSDoc look.
       'unicorn/no-null': 'off', // JSON, the DOM and React all speak null.
       'unicorn/number-literal-case': 'off', // Prettier writes hexadecimal in lower case.
-      'unicorn/prevent-abbreviations': 'off', // `props`, `ref` and `params` are the words React uses.
+      'unicorn/name-replacements': 'off', // `props`, `ref` and `params` are the words React uses.
       'unicorn/single-line-block-comment-style': 'off', // One-line JSDoc is easier to scan.
     },
   },
@@ -153,7 +156,7 @@ export default defineConfig(
       query.configs['flat/recommended-strict'],
       tailwind.configs['correctness-error'],
     ],
-    plugins: { boundaries },
+    plugins: { boundaries, i18next },
     languageOptions: { globals: globals.browser },
     settings: {
       next: { rootDir: 'apps/web' },
@@ -165,6 +168,8 @@ export default defineConfig(
         { type: 'view', pattern: `${WEB}/features/*/view`, capture: ['feature'] },
         { type: 'viewmodel', pattern: `${WEB}/features/*/viewmodel`, capture: ['feature'] },
         { type: 'model', pattern: `${WEB}/features/*/model`, capture: ['feature'] },
+        { type: 'messages', pattern: 'apps/web/messages' },
+        { type: 'shared-i18n', pattern: `${WEB}/shared/i18n` },
         { type: 'shared-ui', pattern: `${WEB}/shared/ui` },
         { type: 'shared-providers', pattern: `${WEB}/shared/providers` },
         { type: 'shared-core', pattern: `${WEB}/shared/{api,config,logging}` },
@@ -173,6 +178,8 @@ export default defineConfig(
     rules: {
       // `dark` switches the theme on. It is a marker, not a Tailwind class.
       'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^dark$'] }],
+      // Every text people read is in `messages/`, so another language is a matter of translating files.
+      'i18next/no-literal-string': ['error', { mode: 'jsx-only' }],
       'boundaries/no-unknown-files': 'error',
       'boundaries/no-unknown-dependencies': 'error',
       'boundaries/dependencies': [
@@ -213,7 +220,11 @@ export default defineConfig(
   },
   {
     // The framework or tool looks for the default export of these files.
-    files: [`${WEB}/app/**/{page,layout,not-found,robots,sitemap}.{ts,tsx}`, '**/*.config.{ts,mjs}'],
+    files: [
+      `${WEB}/app/**/{page,layout,not-found,robots,sitemap}.{ts,tsx}`,
+      `${WEB}/shared/i18n/request.ts`,
+      '**/*.config.{ts,mjs}',
+    ],
     rules: { 'import-x/no-default-export': 'off' },
   },
   {
@@ -232,6 +243,7 @@ export default defineConfig(
       '@typescript-eslint/no-restricted-imports': 'off',
       '@typescript-eslint/require-await': 'off',
       'boundaries/dependencies': 'off',
+      'i18next/no-literal-string': 'off',
       'unicorn/consistent-boolean-name': 'off', // It takes a mock that answers `true` for a boolean.
     },
   },

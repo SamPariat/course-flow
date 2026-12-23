@@ -14,16 +14,17 @@ tests. `CLAUDE.md` points here.
 
 ## Commands
 
-| Command                | What it does                                               |
-| ---------------------- | ---------------------------------------------------------- |
-| `mise run setup`       | Packages, git hooks, test browser                          |
-| `mise run dev`         | Site and API with live reload                              |
-| `mise run up`          | Everything in Docker, as deployed: <http://localhost:4300> |
-| `mise run fmt`         | Format every file                                          |
-| `mise run check`       | Everything that must pass before a merge. About 15 seconds |
-| `mise run test:db`     | API against a real PostgreSQL                              |
-| `mise run test:e2e`    | Browser tests against the running Docker stack             |
-| `mise run test:parity` | New screens against the old app                            |
+| Command                   | What it does                                               |
+| ------------------------- | ---------------------------------------------------------- |
+| `mise run setup`          | Packages, git hooks, test browser                          |
+| `mise run dev`            | Site and API with live reload                              |
+| `mise run up`             | Everything in Docker, as deployed: <http://localhost:4300> |
+| `mise run fmt`            | Format every file                                          |
+| `mise run check`          | Everything that must pass before a merge. About 15 seconds |
+| `mise run test:db`        | API against a real PostgreSQL                              |
+| `mise run test:e2e`       | Browser tests against the running Docker stack             |
+| `mise run test:parity`    | New screens against the old app                            |
+| `mise run test:languages` | Look for text missing from the message files               |
 
 If mise is not active in your shell, put `mise exec --` in front of a tool, such as `mise exec -- go test ./...`.
 
