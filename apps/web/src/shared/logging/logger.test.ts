@@ -65,6 +65,15 @@ describe('Logger', () => {
     });
   });
 
+  // Chrome's stack starts with the message, and Firefox's frames are told apart by their @, which an address has too.
+  it('leaves out a message that holds an e-mail address', () => {
+    const error = new Error('nobody at sam@example.com');
+    Object.defineProperty(error, 'stack', { value: 'Error: nobody at sam@example.com\nrender@/app.js:3:4' });
+    logger.thrown('render_failed', error);
+    logger.flush();
+    expect(transport.batches[0]?.[0]).toMatchObject({ stack: 'render@/app.js:3:4' });
+  });
+
   it.each([undefined, null, 'text', 42, {}])('copes when %j was thrown instead of an error', (thrown) => {
     logger.thrown('script_failed', thrown);
     logger.flush();

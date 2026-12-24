@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/shared/config/zod';
 
 /** Settings baked into the site when it is built. */
 class SiteConfig {

@@ -1,0 +1,15 @@
+/* What the old app did not have. Its own stylesheets stay as they were (stylesheets.test.ts), so this comes after them. */
+
+/* The shell's bars stay on screen, so what takes the focus is scrolled clear of them (WCAG 2.4.11). */
+html:has([data-shell]) { scroll-padding-top: 4.5rem; }
+@media (max-width: 639px) {
+  html:has([data-shell]) { scroll-padding-bottom: 5rem; }
+}
+
+/* Forced colours paint backgrounds away, and with them what is chosen: say it again in the system's own colours. */
+@media (forced-colors: active) {
+  [data-on] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/* The password field has its own button to show what was typed: Edge's would be a second one. */
+input[type='password']::-ms-reveal { display: none; }

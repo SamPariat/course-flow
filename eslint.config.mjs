@@ -1,4 +1,7 @@
 // @ts-check
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import js from '@eslint/js';
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import react from '@eslint-react/eslint-plugin';
@@ -19,19 +22,33 @@ import globals from 'globals';
 import typescript from 'typescript-eslint';
 
 const WEB = 'apps/web/src';
-const TSCONFIGS = ['tsconfig.json', 'apps/*/tsconfig.json', 'tools/*/tsconfig.json', 'tests/*/tsconfig.json'];
+
+/** The classes that the old app's stylesheets define next to Tailwind's. */
+const oldClasses = [
+  ...new Set(
+    ['index', 'motion', 'depth']
+      .map((name) => readFileSync(new URL(`${WEB}/app/${name}.css`, import.meta.url), 'utf8'))
+      .flatMap((css) => css.replaceAll(/\/\*[\s\S]*?\*\//g, '').match(/(?<=\.)[a-z][a-z0-9-]*/g) ?? []),
+  ),
+];
+// Whole paths, because an editor may start ESLint in another folder than the root, and these are looked up from there.
+const WEB_FOLDER = join(import.meta.dirname, 'apps/web');
+const TSCONFIGS = globSync('{.,{apps,tests,tools}/*}/tsconfig.json', { cwd: import.meta.dirname }).map((path) =>
+  join(import.meta.dirname, path),
+);
 const SCRIPTS = ['**/*.{ts,tsx,mts,js,mjs}'];
 
 /** What each folder of the website may import. Anything not listed is refused. */
 const layers = [
   { from: 'app', to: ['view', 'shared-ui', 'shared-core', 'shared-i18n', 'shared-providers'] },
   { from: 'view', to: ['view', 'viewmodel', 'shared-ui'] },
-  { from: 'viewmodel', to: ['viewmodel', 'model', 'shared-core', 'shared-providers'] },
-  { from: 'model', to: ['model', 'shared-core'] },
+  { from: 'viewmodel', to: ['viewmodel', 'model', 'shared-core', 'shared-graphql', 'shared-providers'] },
+  { from: 'model', to: ['model', 'shared-core', 'shared-graphql'] },
   { from: 'shared-i18n', to: ['shared-i18n', 'shared-providers', 'messages'] },
   { from: 'shared-ui', to: ['shared-ui'] },
-  { from: 'shared-core', to: ['shared-core'] },
-  { from: 'shared-providers', to: ['shared-providers', 'shared-core', 'model'] },
+  { from: 'shared-core', to: ['shared-core', 'shared-graphql'] },
+  { from: 'shared-graphql', to: ['shared-graphql', 'shared-core'] },
+  { from: 'shared-providers', to: ['shared-providers', 'shared-core', 'shared-graphql', 'model'] },
 ];
 
 /** Selectors for `no-restricted-syntax`, which each file can only have one list of. */
@@ -40,6 +57,8 @@ const noClientDirective = {
   selector: 'Program > ExpressionStatement[directive="use client"]',
   message: 'Pages and layouts stay on the server. Move the interactive part into a leaf view.',
 };
+/** Zod has to be set up before the first schema, so there is one module to take it from. */
+const noDirectZod = { regex: '^zod($|/)', message: 'Import `z` from `@/shared/config/zod`.' };
 const classesOnly = ['FunctionDeclaration', 'VariableDeclaration'].map((declaration) => ({
   selector: `ExportNamedDeclaration > ${declaration}`,
   message: 'Models and API clients export classes and types only.',
@@ -47,6 +66,7 @@ const classesOnly = ['FunctionDeclaration', 'VariableDeclaration'].map((declarat
 
 export default defineConfig(
   globalIgnores([
+    '.claude/worktrees',
     'legacy',
     'data',
     'apps/api',
@@ -159,10 +179,11 @@ export default defineConfig(
     plugins: { boundaries, i18next },
     languageOptions: { globals: globals.browser },
     settings: {
-      next: { rootDir: 'apps/web' },
-      'better-tailwindcss': { cwd: 'apps/web', entryPoint: 'src/app/index.css' },
+      next: { rootDir: WEB_FOLDER },
+      'better-tailwindcss': { cwd: WEB_FOLDER, entryPoint: 'src/app/index.css' },
       // The boundaries plugin still reads the older setting. Without it, every import counts as unknown.
       'import/resolver': { typescript: { project: TSCONFIGS, noWarnOnMultipleProjects: true } },
+      'boundaries/root-path': import.meta.dirname,
       'boundaries/elements': [
         { type: 'app', pattern: `${WEB}/app` },
         { type: 'view', pattern: `${WEB}/features/*/view`, capture: ['feature'] },
@@ -171,15 +192,16 @@ export default defineConfig(
         { type: 'messages', pattern: 'apps/web/messages' },
         { type: 'shared-i18n', pattern: `${WEB}/shared/i18n` },
         { type: 'shared-ui', pattern: `${WEB}/shared/ui` },
+        { type: 'shared-graphql', pattern: `${WEB}/shared/graphql` },
         { type: 'shared-providers', pattern: `${WEB}/shared/providers` },
         { type: 'shared-core', pattern: `${WEB}/shared/{api,config,logging}` },
       ],
     },
     rules: {
-      // `dark` switches the theme on. It is a marker, not a Tailwind class.
-      'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^dark$'] }],
+      'better-tailwindcss/no-unknown-classes': ['error', { ignore: [`^(${oldClasses.join('|')})$`] }],
       // Every text people read is in `messages/`, so another language is a matter of translating files.
       'i18next/no-literal-string': ['error', { mode: 'jsx-only' }],
+      '@typescript-eslint/no-restricted-imports': ['error', { patterns: [noDirectZod] }],
       'boundaries/no-unknown-files': 'error',
       'boundaries/no-unknown-dependencies': 'error',
       'boundaries/dependencies': [
@@ -201,13 +223,19 @@ export default defineConfig(
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
-          paths: ['axios', '@tanstack/react-query', 'zod'].map((name) => ({
+          paths: ['axios', '@tanstack/react-query', '@/shared/config/zod'].map((name) => ({
             name,
             message: 'Views get everything from their view model.',
           })),
+          patterns: [noDirectZod],
         },
       ],
     },
+  },
+  {
+    // The one place that may: it is where the others get it from.
+    files: [`${WEB}/shared/config/zod.ts`],
+    rules: { '@typescript-eslint/no-restricted-imports': 'off' },
   },
   {
     files: [`${WEB}/features/*/model/**/*.ts`, `${WEB}/shared/{api,logging}/**/*.ts`],
@@ -221,14 +249,14 @@ export default defineConfig(
   {
     // The framework or tool looks for the default export of these files.
     files: [
-      `${WEB}/app/**/{page,layout,not-found,robots,sitemap}.{ts,tsx}`,
+      `${WEB}/app/**/{page,layout,not-found,error,global-error,robots,sitemap}.{ts,tsx}`,
       `${WEB}/shared/i18n/request.ts`,
       '**/*.config.{ts,mjs}',
     ],
     rules: { 'import-x/no-default-export': 'off' },
   },
   {
-    files: ['**/*.config.{ts,mjs}', 'tools/**', 'tests/**'],
+    files: ['**/*.config.{ts,mjs}', 'apps/web/codegen/**', 'tools/**', 'tests/**'],
     languageOptions: { globals: globals.node },
   },
   {
@@ -254,7 +282,7 @@ export default defineConfig(
   },
   {
     // Command-line programs print, and exit with a status.
-    files: ['tools/**/*.ts'],
+    files: ['apps/web/codegen/**/*.ts', 'tools/**/*.ts'],
     rules: { 'no-console': 'off' },
   },
 );

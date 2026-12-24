@@ -1,0 +1,83 @@
+{
+  "title": "CourseFlow · Plan your university courses day by day",
+  "menu": "Menu",
+  "pageSections": "Page sections",
+  "home": "Home",
+  "features": "Features",
+  "how": "How it works",
+  "about": "About",
+  "signIn": "Sign In",
+  "getStarted": "Get Started",
+  "open": "Open",
+  "startJourney": "Start Your Journey",
+  "continueStudying": "Continue studying",
+  "seeHow": "See how it works",
+  "motto": "Plan. Learn. Track. Achieve.",
+  "headlineFirst": "Your Study Journey, ",
+  "headlineSecond": "Now in <mark>Flow.</mark>",
+  "lead": "Plan your courses, track your progress, and achieve your goals with CourseFlow.",
+  "deskAlt": "A desk at night: a lamp, a laptop, books and a CourseFlow mug, with a note that reads plan, learn, track, achieve",
+  "featuresHeading": "What you can do",
+  "cards": {
+    "plan": {
+      "heading": "Plan your days",
+      "body": "Your courses become a day-by-day plan at the speed you watch, up to 4x."
+    },
+    "watch": {
+      "heading": "Watch your lectures",
+      "body": "Every course is a playlist, with your ticks, notes and speed kept."
+    },
+    "progress": {
+      "heading": "See real progress",
+      "body": "Lecture hours, questions and topics done, for each unit of a subject."
+    },
+    "time": {
+      "heading": "Time your study",
+      "body": "Set a timer for as long as you like and watch your study time add up."
+    }
+  },
+  "aboutHeading": "Bring structure to your learning.",
+  "aboutBody": "CourseFlow turns the courses you are taking into a dated plan, by lecture or by textbook section. Each day shows what to study, and when you miss days you can replan so the rest still fits. Your syllabus, lecture playlists, notes and questions sit beside the plan.",
+  "howHeading": "How it works",
+  "steps": {
+    "add": {
+      "heading": "Add your courses",
+      "body": "Set up the courses you are taking in Course Planner, and pick the date you want to finish by."
+    },
+    "watch": {
+      "heading": "Watch, then tick",
+      "body": "Open the day’s lectures and tick each one when you have watched it. The planner and your subjects count the same tick."
+    },
+    "replan": {
+      "heading": "Replan when you slip",
+      "body": "Missed a few days? Replan spreads what is left over the days you still have."
+    }
+  },
+  "lookHeading": "See it before you start",
+  "shots": {
+    "dashboard": {
+      "caption": "The dashboard: today’s lectures, the week ahead and how far along each course is.",
+      "alt": "The CourseFlow dashboard with study figures, today’s lectures and the week’s plan"
+    },
+    "phone": {
+      "caption": "On a phone.",
+      "alt": "The dashboard on a phone"
+    },
+    "classroom": {
+      "caption": "Course Classroom: each course as a playlist.",
+      "alt": "Course Classroom with a card for each course, showing lectures watched and hours left"
+    },
+    "subject": {
+      "caption": "A subject: lecture hours, questions and topics for each unit.",
+      "alt": "A subject page with the totals and topics of each unit"
+    },
+    "planner": {
+      "caption": "The planner: each day’s lectures on one timeline.",
+      "alt": "The Course Planner showing the lectures planned for today"
+    }
+  },
+  "dataHeading": "Your data",
+  "dataBody": "Accounts are by invitation. Signed in, your plan and progress are kept in your account and follow you to your other devices. You can download a backup from Settings at any time.",
+  "closing": "Make every study session count.",
+  "nextHeading": "Your next chapter starts here."
+}

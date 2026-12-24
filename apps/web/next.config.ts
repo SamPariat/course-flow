@@ -23,14 +23,14 @@ export default function nextConfig(phase: string): NextConfig {
     // Next.js would otherwise write its own text into AGENTS.md, upgrade prompts included. Versions here are pinned.
     agentRules: false,
     experimental: { agentUpgrade: false },
-    env: { NEXT_PUBLIC_RELEASE: (process.env['RENDER_GIT_COMMIT'] ?? 'dev').slice(0, 12) },
+    env: { NEXT_PUBLIC_RELEASE: (process.env['VERCEL_GIT_COMMIT_SHA'] ?? 'dev').slice(0, 12) },
     images: { unoptimized: true },
     poweredByHeader: false,
     reactStrictMode: true,
     typedRoutes: true,
   };
   if (phase === PHASE_DEVELOPMENT_SERVER) {
-    // On Render and in Docker the server in front of the site does this. While developing, Next.js does.
+    // On Vercel and in Docker the server in front of the site does this. While developing, Next.js does.
     return withMessages({
       ...shared,
       // eslint-disable-next-line @typescript-eslint/require-await -- Next.js asks for a function that returns a promise.

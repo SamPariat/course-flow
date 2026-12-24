@@ -13,6 +13,6 @@
     "paths": { "@/*": ["./src/*"] },
     "plugins": [{ "name": "next" }]
   },
-  "include": ["next-env.d.ts", ".next/types/**/*.ts", "messages", "src", "*.ts", "*.mjs"],
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", "codegen", "messages", "src", "*.ts", "*.mjs"],
   "exclude": ["node_modules", "out"]
 }

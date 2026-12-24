@@ -1,53 +1,64 @@
-import axios, { type AxiosInstance, isAxiosError } from 'axios';
-import type { z } from 'zod';
+import axios, { type AxiosInstance } from 'axios';
 
+import type { z } from '@/shared/config/zod';
 import type { Logger } from '@/shared/logging/logger';
 
-import { ApiError } from './api-error';
+import { ApiCaller } from './api-caller';
+import { SessionGate } from './session-gate';
 
-/** Long enough for the API to wake up: Render takes up to a minute. */
-const TIMEOUT_MS = 75_000;
+export interface RestOptions {
+  readonly signal?: AbortSignal | undefined;
+  /** For an address that only answers a signed-in person. */
+  readonly isPrivate?: boolean;
+}
+
+type NewRequestId = () => string;
 
 /** Calls the API's REST addresses and checks that every answer has the expected shape. */
 export class RestClient {
-  readonly #http: AxiosInstance;
-  readonly #logger: Logger;
-  readonly #newRequestId: () => string;
+  readonly #api: ApiCaller;
 
   public constructor(
     logger: Logger,
-    http: AxiosInstance = axios.create({ baseURL: '/api/v1', timeout: TIMEOUT_MS }),
-    newRequestId: () => string = () => crypto.randomUUID(),
+    // eslint-disable-next-line unicorn/prefer-options-parameter -- `(logger, http)` is how features outside this layer build it.
+    http: AxiosInstance = axios.create({ baseURL: '/api/v1', timeout: ApiCaller.timeoutMs }),
+    { newRequestId, gate = new SessionGate() }: { newRequestId?: NewRequestId; gate?: SessionGate } = {},
   ) {
-    this.#logger = logger;
-    this.#http = http;
-    this.#newRequestId = newRequestId;
+    this.#api = new ApiCaller(logger, gate, http, newRequestId);
   }
 
-  public async get<Answer>(path: string, answer: z.ZodType<Answer>, signal?: AbortSignal): Promise<Answer> {
-    const requestId = this.#newRequestId();
-    try {
-      const response = await this.#http.get<unknown>(path, {
-        headers: { 'X-Request-Id': requestId },
-        ...(signal !== undefined && { signal }),
-      });
-      return answer.parse(response.data);
-    } catch (error) {
-      if (axios.isCancel(error)) throw error;
-      throw this.#report(error, requestId);
-    }
+  public async get<Answer>(
+    path: string,
+    answer: z.ZodType<Answer>,
+    options?: RestOptions | AbortSignal,
+  ): Promise<Answer> {
+    const settings = options instanceof AbortSignal ? { signal: options } : options;
+    return this.#api.call({ ...settings, method: 'get', url: path, read: (data) => answer.parse(data) });
   }
 
-  #report(cause: unknown, requestId: string): ApiError {
-    const response = isAxiosError<unknown>(cause) ? cause.response : undefined;
-    const error = ApiError.from(cause, requestId, response?.status, response?.data);
-    this.#logger.log({
-      level: error.isWorthRetrying ? 'warn' : 'error',
-      event: 'request_failed',
-      requestId: error.requestId,
-      errorCode: error.code,
-      ...(error.status !== undefined && { status: error.status }),
-    });
-    return error;
+  /** A `POST` that answers with something. */
+  public async post<Answer>(
+    path: string,
+    body: object,
+    answer: z.ZodType<Answer>,
+    options?: RestOptions,
+  ): Promise<Answer> {
+    const read = (data: unknown) => answer.parse(data);
+    return this.#api.call({ ...options, method: 'post', url: path, body, isChange: true, read });
+  }
+
+  /** A `POST` that answers 204. */
+  public async send(path: string, body: object, options?: RestOptions): Promise<void> {
+    await this.#api.call({ ...options, method: 'post', url: path, body, isChange: true, read: () => null });
+  }
+
+  /** A `PUT` that answers 204. */
+  public async put(path: string, body: object, options?: RestOptions): Promise<void> {
+    await this.#api.call({ ...options, method: 'put', url: path, body, isChange: true, read: () => null });
+  }
+
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- the same shape as `get`, and only one can be left out.
+  public async delete(path: string, body: object = {}, options?: RestOptions): Promise<void> {
+    await this.#api.call({ ...options, method: 'delete', url: path, body, isChange: true, read: () => null });
   }
 }
