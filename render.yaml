@@ -1,38 +1,9 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
-# Two free services: the site as plain files that never sleep, and the API in Docker.
+# The API, in Docker on the free plan. The website is on Vercel: see vercel.json.
 previews:
   generation: 'off'
 
 services:
-  - type: web
-    name: courseflow
-    runtime: static
-    autoDeployTrigger: checksPass
-    buildCommand: npm install --global pnpm@12.30.1 && pnpm install --frozen-lockfile --filter @courseflow/web --filter @courseflow/static-csp && pnpm --filter @courseflow/web run build
-    staticPublishPath: apps/web/out
-    buildFilter:
-      paths: [apps/web/**, tools/static-csp/**, pnpm-lock.yaml, pnpm-workspace.yaml, render.yaml]
-    envVars:
-      - key: NODE_VERSION
-        value: 26.15.1
-      # The address people see, such as https://courseflow.onrender.com.
-      - key: NEXT_PUBLIC_SITE_ORIGIN
-        sync: false
-    routes:
-      # Same address for the site and the API, so the sign-in cookie is a first-party one.
-      - type: rewrite
-        source: /api/*
-        destination: https://courseflow-api.onrender.com/api/*
-    headers:
-      - { path: /*, name: X-Content-Type-Options, value: nosniff }
-      - { path: /*, name: Referrer-Policy, value: strict-origin-when-cross-origin }
-      - { path: /*, name: X-Frame-Options, value: DENY }
-      - { path: /*, name: Permissions-Policy, value: 'camera=(), microphone=(), geolocation=()' }
-      # The rest of the policy is in each page, because it lists that page's own scripts.
-      - { path: /*, name: Content-Security-Policy, value: "frame-ancestors 'none'" }
-      - { path: /*, name: Strict-Transport-Security, value: max-age=31536000; includeSubDomains }
-      - { path: /_next/static/*, name: Cache-Control, value: 'public, max-age=31536000, immutable' }
-
   - type: web
     name: courseflow-api
     runtime: docker
@@ -44,7 +15,13 @@ services:
     healthCheckPath: /healthz
     buildFilter:
       paths: [apps/api/**, render.yaml]
+    # All entered in Render's dashboard. .env.prod.example explains each.
     envVars:
-      # Supabase's session pooler address, entered in Render's dashboard.
       - key: DATABASE_URL
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: SITE_PROXY_SECRET
+        sync: false
+      - key: OWNER_SETUP_CODE
         sync: false

@@ -1,6 +1,6 @@
 {
   "globs": ["**/*.md"],
-  "ignores": ["**/node_modules", "legacy", "tests/**/results"],
+  "ignores": ["**/node_modules", "legacy", "tests/**/results", "tests/**/report", "**/out", ".claude/worktrees"],
   "config": {
     "MD013": false,
     "MD033": { "allowed_elements": ["br", "details", "div", "h1", "img", "p", "picture", "source", "summary"] },

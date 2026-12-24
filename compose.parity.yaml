@@ -1,6 +1,6 @@
 # Adds the old app next to the new one, for `mise run test:parity`.
 services:
-  legacy:
+  legacy: &legacy
     build:
       context: legacy
       dockerfile: ../tests/parity/legacy.Dockerfile
@@ -15,3 +15,15 @@ services:
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
     tmpfs: [/config, /data]
+
+  # The old app built with accounts, for the screens it words differently then. The address and the key are made up:
+  # they connect to nothing, and the comparison answers or blocks every request to them.
+  legacy-accounts:
+    <<: *legacy
+    build:
+      context: legacy
+      dockerfile: ../tests/parity/legacy.Dockerfile
+      args:
+        VITE_SUPABASE_URL: https://accounts-parity.invalid
+        VITE_SUPABASE_ANON_KEY: sb_publishable_made_up
+    ports: ['127.0.0.1:4305:8080']

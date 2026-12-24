@@ -5,6 +5,7 @@
   "allowCompoundWords": false,
   "caseSensitive": false,
   "useGitignore": true,
+  "words": ["codegen", "graphqls", "prefault", "refetched", "refetches"],
   "dictionaries": [
     "project",
     "typescript",
@@ -26,12 +27,19 @@
     "mise.lock",
     "**/go.{mod,sum}",
     "apps/api/internal/adapters/inbound/httpapi/openapi",
+    "apps/api/internal/adapters/inbound/graphqlapi/generated",
+    "apps/api/internal/adapters/inbound/graphqlapi/model",
+    "apps/api/internal/adapters/inbound/graphqlapi/resolvers/*_resolvers.go",
+    "apps/api/internal/adapters/outbound/postgres/queries",
     "apps/web/src/app/*.css",
     "tests/fixtures",
+    "**/*.gen.ts",
+    "apps/api/internal/adapters/inbound/graphqlapi/operations.json",
     "tools/words.txt"
   ],
   "overrides": [
     { "filename": "**/*.{go,ts,tsx,mjs,css}", "dictionaries": ["project", "en_us"] },
+    { "filename": "docs/parity-matrix.md", "ignoreRegExpList": ["/`(?:e2e|unit)\\/[^`]+`/g"] },
     { "filename": "**/made-up-language*.ts", "ignoreRegExpList": ["/[^\\s']*[^\\u0000-\\u007f][^\\s']*/g"] }
   ]
 }

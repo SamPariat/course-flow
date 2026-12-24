@@ -39,9 +39,9 @@ run = [
 ]
 
 [tasks.dev]
-description = "Run the site and the API with live reload, next to a local database, file store and sign-in stand-in"
+description = "Beta: the site and the API with live reload, and the database of .env.beta"
 run = [
-  "docker compose up --wait db files signin",
+  "node tools/env-check/src/main.ts beta --file-only",
   "docker compose stop api web",
   { tasks = [
     "dev:api",
@@ -52,20 +52,36 @@ run = [
 [tasks."dev:api"]
 hide = true
 dir = "apps/api"
-env = { DATABASE_URL = "postgres://courseflow:local-only@localhost:4310/courseflow?sslmode=disable", PORT = "4301" }
 run = "air"
+
+[tasks."dev:api".env]
+_.file = "{{config_root}}/.env.beta"
+PORT = "4301"
+SITE_URL = "http://localhost:4300"
+COOKIE_SECURE = "false"
 
 [tasks."dev:web"]
 hide = true
 run = "pnpm --filter @courseflow/web run dev"
 
+[tasks."env:check"]
+description = "Check .env.beta or .env.prod, and that the database answers: mise run env:check beta"
+run = "node tools/env-check/src/main.ts"
+
 [tasks.up]
-description = "Build and start everything in Docker, the way it is deployed: http://localhost:4300"
-run = "docker compose up --build --wait"
+description = "Beta in Docker, built the way it is deployed: http://localhost:4300"
+run = [
+  "node tools/env-check/src/main.ts beta --file-only",
+  "docker compose up --build --wait --remove-orphans",
+]
+
+[tasks."up:test"]
+description = "The same app with a database of its own and no keys, as the browser tests use it: http://localhost:4300"
+run = "docker compose -f compose.yaml -f compose.test.yaml up --build --wait"
 
 [tasks.down]
-description = "Stop the Docker stack. The data stays"
-run = "docker compose down"
+description = "Stop everything in Docker. The data stays"
+run = "docker compose -f compose.yaml -f compose.test.yaml down --remove-orphans"
 
 [tasks.logs]
 description = "Follow the API's log, one readable line for each entry"
@@ -91,12 +107,22 @@ run = "golangci-lint fmt"
 hide = true
 run = "mise fmt"
 
+# cspell:words gqlgen
 [tasks.gen]
 description = "Regenerate code that is made from other code"
+depends = ["gen:web"]
 dir = "apps/api"
-run = "go tool -modfile=tools/go.mod swag init --quiet --generalInfo router.go --dir internal/adapters/inbound/httpapi,internal/app/health --output internal/adapters/inbound/httpapi/openapi --outputTypes go,json --parseInternal"
+run = [
+  "go tool -modfile=tools/go.mod swag init --quiet --generalInfo router.go --dir internal/adapters/inbound/httpapi,internal/app/health --output internal/adapters/inbound/httpapi/openapi --outputTypes go,json --parseInternal",
+  "sqlc generate",
+  "go tool -modfile=tools/go.mod gqlgen generate",
+]
 
 # ---- Checks ----
+
+[tasks."gen:web"]
+hide = true
+run = "pnpm --filter @courseflow/web run gen"
 
 [tasks.check]
 description = "Everything that has to pass before a commit is merged, except the browser tests"
@@ -129,6 +155,10 @@ run = "pnpm exec knip --treat-config-hints-as-errors"
 hide = true
 run = "pnpm --recursive --aggregate-output run test"
 
+[tasks."web:generated"]
+hide = true
+run = "pnpm --filter @courseflow/web run gen --check"
+
 [tasks."check:api"]
 description = "Lint, unit tests with the race detector, vulnerabilities, nil and dead code of the API"
 depends = ["api:*"]
@@ -146,7 +176,11 @@ run = ["go mod tidy -diff", "go mod verify"]
 [tasks."api:test"]
 hide = true
 dir = "apps/api"
-run = "go test -race -shuffle=on ./..."
+# Twice: the devtools tag builds the API explorer in, which changes what some addresses answer.
+run = [
+  "go test -race -shuffle=on ./...",
+  "go test -shuffle=on -tags devtools ./...",
+]
 
 [tasks."api:vulnerabilities"]
 hide = true
@@ -191,7 +225,7 @@ run = "pnpm exec squawk --pg-version 17.0 apps/api/db/migrations/*.sql"
 
 [tasks."repo:docker"]
 hide = true
-run = "hadolint apps/*/Dockerfile && docker compose config --quiet"
+run = "hadolint apps/*/Dockerfile && docker compose config --quiet && docker compose -f compose.yaml -f compose.test.yaml config --quiet"
 
 [tasks."repo:workflows"]
 hide = true
@@ -216,23 +250,29 @@ run = "pnpm --filter @courseflow/legacy-export run verify"
 [tasks."test:db"]
 description = "API tests against a real PostgreSQL, started for the test"
 dir = "apps/api"
-run = "go test -tags integration -shuffle=on ./internal/adapters/outbound/..."
+run = "go test -tags integration -shuffle=on ./..."
 
 [tasks."test:e2e"]
-description = "Browser tests against the running Docker stack"
+description = "Browser tests against the test stack, which it starts"
+depends = ["up:test"]
 run = "pnpm --filter @courseflow/e2e exec playwright test --project=chromium"
 
 [tasks."test:languages"]
 description = "Build the site in a made-up language, and look for English left on a page and for broken layouts"
 run = [
-  "docker compose -f compose.yaml -f compose.languages.yaml up --build --wait web-made-up",
+  "docker compose -f compose.yaml -f compose.test.yaml -f compose.languages.yaml up --build --wait web-made-up",
   "pnpm --filter @courseflow/e2e exec playwright test --project=made-up-language",
 ]
+
+[tasks."test:seo"]
+depends = ["up:test"]
+description = "Score the public pages with Lighthouse: search engines, accessibility and speed"
+run = "pnpm --filter @courseflow/e2e exec playwright test --project=lighthouse"
 
 [tasks."test:parity"]
 description = "Compare every screen that has come over with the old app, pixel by pixel"
 run = [
-  "docker compose -f compose.yaml -f compose.parity.yaml up --build --wait",
+  "docker compose -f compose.yaml -f compose.test.yaml -f compose.parity.yaml up --build --wait",
   "pnpm --filter @courseflow/parity exec playwright test",
 ]
 
@@ -240,7 +280,7 @@ run = [
 description = "Compare the old app with itself, to show the comparison can be trusted"
 env = { PARITY = "self" }
 run = [
-  "docker compose -f compose.yaml -f compose.parity.yaml up --build --wait legacy",
+  "docker compose -f compose.yaml -f compose.test.yaml -f compose.parity.yaml up --build --wait legacy legacy-accounts",
   "pnpm --filter @courseflow/parity exec playwright test",
 ]
 
@@ -255,11 +295,26 @@ run = "shellcheck tools/*.sh && shfmt --diff tools/*.sh"
 [tasks."api:generated"]
 hide = true
 dir = "apps/api"
+# Generates in a copy: gqlgen removes its files before writing them, and the other checks are compiling them.
 run = '''
 fresh=$(mktemp -d)
-go tool -modfile=tools/go.mod swag init --quiet --generalInfo router.go --dir internal/adapters/inbound/httpapi,internal/app/health --output "$fresh/openapi" --outputTypes go,json --parseInternal
-if ! diff -r "$fresh/openapi" internal/adapters/inbound/httpapi/openapi; then
-  echo "Out of date. Run: mise run gen"
-  exit 1
-fi
+trap 'rm -rf "$fresh"' EXIT
+mkdir -p "$fresh/apps" "$fresh/contracts"
+cp -R . "$fresh/apps/api"
+cp -R ../../contracts/graphql "$fresh/contracts/graphql"
+(
+  cd "$fresh/apps/api"
+  rm -rf internal/adapters/inbound/httpapi/openapi internal/adapters/outbound/postgres/queries \
+    internal/adapters/inbound/graphqlapi/generated internal/adapters/inbound/graphqlapi/model
+  go tool -modfile=tools/go.mod swag init --quiet --generalInfo router.go --dir internal/adapters/inbound/httpapi,internal/app/health --output internal/adapters/inbound/httpapi/openapi --outputTypes go,json --parseInternal
+  sqlc generate
+  go tool -modfile=tools/go.mod gqlgen generate
+)
+for made in internal/adapters/inbound/httpapi/openapi internal/adapters/outbound/postgres/queries \
+  internal/adapters/inbound/graphqlapi; do
+  if ! diff -r "$fresh/apps/api/$made" "$made"; then
+    echo "Out of date. Run: mise run gen"
+    exit 1
+  fi
+done
 '''
