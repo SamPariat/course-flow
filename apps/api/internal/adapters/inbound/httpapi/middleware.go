@@ -49,17 +49,24 @@ func accessLog(logger *slog.Logger, now func() time.Time) gin.HandlerFunc {
 			route = "none"
 		}
 
+		scope, found := logging.ScopeFrom(c.Request.Context())
+		status := c.Writer.Status()
+		// GraphQL has answered 200 by then, to nobody.
+		if found && scope.CallerLeft() {
+			status = logging.StatusCallerLeft
+		}
+
 		attrs := []slog.Attr{
 			slog.String(logging.KeyMethod, c.Request.Method),
 			slog.String(logging.KeyRoute, route),
-			slog.Int(logging.KeyStatus, c.Writer.Status()),
+			slog.Int(logging.KeyStatus, status),
 			logging.Milliseconds(logging.KeyDurationMS, now().Sub(begin)),
 		}
-		if scope, found := logging.ScopeFrom(c.Request.Context()); found {
+		if found {
 			attrs = append(attrs, scope.Summary()...)
 		}
 
-		logger.LogAttrs(c.Request.Context(), levelFor(c.Writer.Status()), "request", attrs...)
+		logger.LogAttrs(c.Request.Context(), levelFor(status), "request", attrs...)
 	}
 }
 

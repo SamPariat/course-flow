@@ -23,6 +23,12 @@ linters:
     paths:
       - internal/adapters/inbound/httpapi/openapi
     rules:
+      # gqlgen writes these signatures and keeps what is between the braces. A stub does not read its arguments.
+      - path: internal/adapters/inbound/graphqlapi/resolvers/.*_resolvers\.go$
+        linters: [revive, gocritic, godot]
+        text: (unused-parameter|unused-receiver|exported method Resolver|typeDefFirst|Comment should end)
+      - path: internal/adapters/inbound/graphqlapi/resolvers/.*_resolvers\.go$
+        linters: [lll]
       # Tests may be long, repeat strings and leave struct fields out.
       - path: _test\.go$
         linters: [exhaustruct_v5, funlen, goconst, dupl, maintidx, mnd, wrapcheck]
@@ -34,7 +40,7 @@ linters:
         domain:
           list-mode: strict
           files: ['**/internal/domain/**', '!$test']
-          allow: [$gostd]
+          allow: [$gostd, github.com/SamPariat/course-flow/apps/api/internal/domain]
         ports:
           list-mode: strict
           files: ['**/internal/ports/**', '!$test']
@@ -152,6 +158,8 @@ formatters:
     generated: strict
     paths:
       - internal/adapters/inbound/httpapi/openapi
+      # gqlgen rewrites these, and api:generated compares them with what it writes.
+      - internal/adapters/inbound/graphqlapi/resolvers/.*_resolvers\.go$
   settings:
     gofumpt:
       extra:

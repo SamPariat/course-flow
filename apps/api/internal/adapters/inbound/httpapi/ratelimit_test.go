@@ -13,7 +13,8 @@ func TestAllowanceRefills(t *testing.T) {
 	t.Parallel()
 
 	now := time.Date(2026, time.December, 23, 9, 0, 0, 0, time.UTC)
-	limiter := httpapi.NewRateLimiter(func() time.Time { return now })
+	limiter := httpapi.NewRateLimiter(func() time.Time { return now },
+		httpapi.Allowance{PerMinute: 300, Burst: 60})
 
 	for range 60 {
 		allowed, _ := limiter.Allow("a")

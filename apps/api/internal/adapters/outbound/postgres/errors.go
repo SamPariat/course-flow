@@ -15,4 +15,7 @@ func stateOf(err error) string {
 	return "connection"
 }
 
-var errBadURL = errors.New("DATABASE_URL is not a valid PostgreSQL address")
+var (
+	errBadURL   = errors.New("DATABASE_URL is not a valid PostgreSQL address")
+	errDatabase = errors.New("the database refused with code")
+)

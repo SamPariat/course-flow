@@ -18,6 +18,8 @@ type Scope struct {
 	operation string
 	errorCode string
 	database  time.Duration
+	// callerLeft is set by CallerLeft.
+	callerLeft bool
 }
 
 // WithScope starts a scope for a request (or for the job it started).
