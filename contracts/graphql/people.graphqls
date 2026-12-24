@@ -1,0 +1,134 @@
+# Everything in this file is for the owner only.
+enum PersonStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+type Person {
+  id: UUID!
+  displayName: String!
+  email: String!
+  role: Role!
+  status: PersonStatus!
+  "False for somebody who typed the address themselves after opening a class link."
+  emailConfirmed: Boolean!
+  joinedAt: DateTime!
+  "Right to within an hour. Signing in counts."
+  lastSeenAt: DateTime
+  "The courses given to them. Courses open to everyone are not listed."
+  courses: [Course!]!
+}
+
+type PersonConnection {
+  nodes: [Person!]!
+  total: Int!
+  "Pass it as `after` for the next page. Null on the last one."
+  endCursor: String
+}
+
+enum InviteKind {
+  "For one e-mail address, usable once."
+  PERSONAL
+  "For a group chat. Each person types their own address, which nobody has confirmed."
+  CLASS
+}
+
+enum InviteState {
+  OPEN
+  USED
+  EXPIRED
+  REVOKED
+}
+
+type Invite {
+  id: UUID!
+  kind: InviteKind!
+  state: InviteState!
+  "Personal invites only."
+  email: String
+  displayName: String
+  "Class links only: the owner's own label."
+  label: String
+  courses: [Course!]!
+  uses: Int!
+  maxUses: Int!
+  createdAt: DateTime!
+  expiresAt: DateTime!
+}
+
+"An invite with its link. Only a hash of the link is stored, so this is the one time it can be read."
+type NewInvite {
+  invite: Invite!
+  url: String!
+}
+
+type SignInLink {
+  url: String!
+  expiresAt: DateTime!
+}
+
+input InvitePersonInput {
+  email: String! @constraint(maxLength: 254, format: EMAIL)
+  displayName: String @constraint(minLength: 1, maxLength: 40)
+  courseIds: [ID!]! = []
+}
+
+input CreateClassLinkInput {
+  label: String! @constraint(minLength: 1, maxLength: 80)
+  maxUses: Int! @constraint(min: 1, max: 500)
+  validDays: Int! @constraint(min: 1, max: 90)
+  courseIds: [ID!]! = []
+}
+
+enum PeopleUploadProblem {
+  "For example because a quotation mark is not closed. The rest of the row is then empty."
+  LINE_UNREADABLE
+  EMAIL_MISSING
+  EMAIL_WRONG
+  EMAIL_TWICE
+  ALREADY_JOINED
+  NAME_TOO_LONG
+  COURSE_UNKNOWN
+}
+
+"One line of the uploaded file. It can be invited when `problems` is empty."
+type PeopleUploadRow {
+  "The line in the file, counting the heading as 1."
+  line: Int!
+  email: String!
+  displayName: String
+  courses: [Course!]!
+  problems: [PeopleUploadProblem!]!
+}
+
+extend type Query {
+  "Newest first. `search` looks in names and e-mail addresses."
+  people(
+    search: String @constraint(maxLength: 100)
+    first: Int! = 50 @constraint(min: 1, max: 100)
+    after: String @constraint(maxLength: 200)
+  ): PersonConnection!
+  "Every open invite first, then at most 200 of the rest, newest first."
+  invites: [Invite!]!
+  """
+  Reads a CSV with a heading line: email, and optionally name and courses (ids separated by spaces). Saves nothing. Without
+  an email column it is refused with the rule `format` on `csv`, and with more than 500 lines with `max`.
+  """
+  previewPeopleUpload(csv: String! @constraint(minLength: 1, maxLength: 200000)): [PeopleUploadRow!]!
+}
+
+extend type Mutation {
+  "All or none. Somebody with an open invite gets a new link and the old one stops working. At most 500 people."
+  invitePeople(people: [InvitePersonInput!]!): [NewInvite!]! @affects(types: ["Invite"])
+  "Refused with FEATURE_OFF when class links are off."
+  createClassLink(input: CreateClassLinkInput!): NewInvite! @feature(flag: OPEN_CLASS_LINKS) @affects(types: ["Invite"])
+  revokeInvite(id: UUID!): Invite! @affects(types: ["Invite"])
+  "A link with which one person sets a new password and signs in, once, within 24 hours. For a forgotten password."
+  createSignInLink(personId: UUID!): SignInLink!
+  "Signs them out everywhere and keeps their data."
+  suspendPerson(id: UUID!): Person! @affects(types: ["Person", "Invite"])
+  restorePerson(id: UUID!): Person! @affects(types: ["Person"])
+  signOutPerson(id: UUID!): Person! @affects(types: ["Person", "Invite"])
+  "Deletes the account and all its data for good. The last owner cannot be removed (CONFLICT)."
+  removePerson(id: UUID!): UUID! @affects(types: ["Person", "FeatureFlag", "Invite"])
+}

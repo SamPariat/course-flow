@@ -1,0 +1,13 @@
+"""
+Everything here needs a signed-in person; sign-in itself is REST. A refusal carries `extensions.code`, one of:
+SIGNED_OUT, NOT_ALLOWED, NOT_FOUND, INVALID_INPUT, CONFLICT, FEATURE_OFF, TOO_MANY_REQUESTS, INTERNAL. The message is for
+developers. The website picks its own words by the code.
+"""
+type Query {
+  "The person asking."
+  viewer: Viewer!
+}
+
+type Mutation {
+  updateProfile(input: UpdateProfileInput!): Viewer! @affects(types: ["Viewer", "Person"])
+}

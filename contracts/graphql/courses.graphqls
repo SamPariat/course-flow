@@ -1,0 +1,19 @@
+enum CourseVisibility {
+  "Everyone who is signed in."
+  EVERYONE
+  "Only the people the course was given to."
+  ASSIGNED
+}
+
+type Course {
+  id: ID!
+  "Content, not interface: never translated."
+  name: String!
+  colour: String!
+  visibility: CourseVisibility!
+}
+
+extend type Query {
+  "The courses the person asking may see, in the catalogue's order."
+  courses: [Course!]!
+}

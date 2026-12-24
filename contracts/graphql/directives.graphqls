@@ -1,0 +1,29 @@
+"""
+A limit on a value. The API enforces it, and the website's Zod schemas are generated from it, so it is written once.
+"""
+directive @constraint(
+  minLength: Int
+  maxLength: Int
+  min: Int
+  max: Int
+  "One of the formats the API knows."
+  format: ConstraintFormat
+) on INPUT_FIELD_DEFINITION | ARGUMENT_DEFINITION
+
+enum ConstraintFormat {
+  EMAIL
+  "An IANA name, such as Asia/Kolkata."
+  TIME_ZONE
+}
+
+"Refused with FEATURE_OFF while the flag is off for the person asking."
+directive @feature(flag: FeatureName!) on FIELD_DEFINITION
+
+"The types a mutation can change. The website asks again for every query that reads one of them."
+directive @affects(types: [String!]!) on FIELD_DEFINITION
+
+"A moment in time, RFC 3339 in UTC."
+scalar DateTime
+
+"A UUID."
+scalar UUID
