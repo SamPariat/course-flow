@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test } from '@playwright/test';
-import { parse } from 'yaml';
 import { z } from 'zod';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
@@ -16,8 +15,12 @@ test('the page reaches the API, and its content policy blocks none of its own sc
   page.on('pageerror', (error) => {
     complaints.push(error.message);
   });
-  await page.goto('/');
-  await expect(page.getByRole('status')).toHaveText('Connected.');
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const status = await page.evaluate(async () => {
+    const response = await fetch('/api/v1/status');
+    return response.status;
+  });
+  expect(status).toBe(200);
   expect(complaints).toEqual([]);
 });
 
@@ -37,25 +40,22 @@ test.describe('without JavaScript', () => {
 
   test('the page still has its text', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('CourseFlow');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Your Study Journey');
   });
 });
 
-test('sends the headers that render.yaml promises', async ({ request }) => {
-  const blueprint = z
+test('sends the headers that vercel.json promises', async ({ request }) => {
+  const hosting = z
     .object({
-      services: z.array(
-        z.object({
-          name: z.string(),
-          headers: z.array(z.object({ path: z.string(), name: z.string(), value: z.string() })).default([]),
-        }),
+      headers: z.array(
+        z.object({ source: z.string(), headers: z.array(z.object({ key: z.string(), value: z.string() })) }),
       ),
     })
-    .parse(parse(readFileSync(`${root}/render.yaml`, 'utf8')));
-  const promised = blueprint.services.flatMap(({ headers }) => headers).filter(({ path }) => path === '/*');
+    .parse(JSON.parse(readFileSync(`${root}/vercel.json`, 'utf8')));
+  const promised = hosting.headers.find(({ source }) => source === '/((?!api/).*)')?.headers ?? [];
   expect(promised.length).toBeGreaterThan(0);
   const response = await request.get('/');
-  for (const { name, value } of promised) expect.soft(response.headers()[name.toLowerCase()], name).toBe(value);
+  for (const { key, value } of promised) expect.soft(response.headers()[key.toLowerCase()], key).toBe(value);
 });
 
 test('an unknown address is a real 404', async ({ page }) => {

@@ -1,5 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["DOM", "DOM.Iterable", "ES2024"], "skipLibCheck": true },
-  "include": ["*.ts", "specs"]
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2024"],
+    "skipLibCheck": true,
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  },
+  "include": ["*.ts", "src", "specs"]
 }
