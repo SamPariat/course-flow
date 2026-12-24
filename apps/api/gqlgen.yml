@@ -1,0 +1,36 @@
+# cspell:words gqlgen graphqls
+# Run with: mise run gen. The schema is the contract, and is only changed there.
+schema:
+  - ../../contracts/graphql/*.graphqls
+
+exec:
+  filename: internal/adapters/inbound/graphqlapi/generated/exec.go
+  package: generated
+
+model:
+  filename: internal/adapters/inbound/graphqlapi/model/models.go
+  package: model
+
+resolver:
+  layout: follow-schema
+  dir: internal/adapters/inbound/graphqlapi/resolvers
+  package: resolvers
+  filename_template: '{name}_resolvers.go'
+  omit_template_comment: true
+
+directives:
+  # It only tells the website what to ask for again.
+  affects:
+    skip_runtime: true
+
+skip_mod_tidy: true
+
+models:
+  ID:
+    model: github.com/99designs/gqlgen/graphql.ID
+  Int:
+    model: github.com/99designs/gqlgen/graphql.Int
+  UUID:
+    model: github.com/SamPariat/course-flow/apps/api/internal/adapters/inbound/graphqlapi/scalar.UUID
+  DateTime:
+    model: github.com/SamPariat/course-flow/apps/api/internal/adapters/inbound/graphqlapi/scalar.DateTime

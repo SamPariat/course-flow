@@ -11,9 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/SamPariat/course-flow/apps/api/internal/adapters/inbound/httpapi"
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/passwords"
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
-	"github.com/SamPariat/course-flow/apps/api/internal/app/health"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
 )
 
@@ -55,6 +54,11 @@ func (c *CLI) Run(ctx context.Context, args []string) int {
 	if err != nil {
 		logger.LogAttrs(ctx, slog.LevelError, "cannot start", slog.Any(logging.KeyError, err))
 
+		// "settings" answers yes or no, and this is a no.
+		if command == "settings" {
+			return exitFailed
+		}
+
 		return exitUsage
 	}
 
@@ -65,8 +69,11 @@ func (c *CLI) Run(ctx context.Context, args []string) int {
 		err = migrate(ctx, config, logger)
 	case "healthcheck":
 		err = healthcheck(ctx, config)
+	case "settings":
+		err = checkSettings(ctx, config, logger)
 	default:
-		logger.LogAttrs(ctx, slog.LevelError, "unknown command", slog.String("allowed", "serve, migrate, healthcheck"))
+		logger.LogAttrs(ctx, slog.LevelError, "unknown command",
+			slog.String("allowed", "serve, migrate, healthcheck, settings"))
 
 		return exitUsage
 	}
@@ -87,9 +94,34 @@ func migrate(ctx context.Context, config *Config, logger *slog.Logger) error {
 	}
 	defer database.Close()
 
+	if err := waitFor(ctx, logger, startPatience(), database.Reach); err != nil {
+		return err
+	}
+
 	if err := postgres.NewMigrator(database, logger).Up(ctx); err != nil {
 		return fmt.Errorf("migrate: %w", err)
 	}
+
+	return nil
+}
+
+// checkSettings says whether the program could start with these settings. It connects to the database once, without the
+// start's patience, and changes nothing there.
+func checkSettings(ctx context.Context, config *Config, logger *slog.Logger) error {
+	database, err := openDatabase(ctx, config, logger)
+	if err != nil {
+		return err
+	}
+	defer database.Close()
+
+	limited, cancel := context.WithTimeout(ctx, tryWithin)
+	defer cancel()
+
+	if _, err := database.Reach(limited); err != nil {
+		return fmt.Errorf("DATABASE_URL: %w", err)
+	}
+
+	logger.LogAttrs(ctx, slog.LevelInfo, "settings are right, and the database answers")
 
 	return nil
 }
@@ -101,22 +133,25 @@ func serve(ctx context.Context, config *Config, logger *slog.Logger) error {
 	}
 	defer database.Close()
 
+	if err = waitFor(ctx, logger, startPatience(), database.Reach); err != nil {
+		// Told to stop before there was anything to serve.
+		if ctx.Err() != nil {
+			return nil
+		}
+
+		return err
+	}
+
 	if err = postgres.NewMigrator(database, logger).Up(ctx); err != nil {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
-	router, err := httpapi.NewRouter(httpapi.Dependencies{
-		Logger:         logger,
-		Now:            time.Now,
-		Readiness:      health.NewCheckReadiness(logger, database),
-		TrustedProxies: config.TrustedProxies,
-		Release:        config.Release,
-	})
+	handler, err := newHandler(config, database, logger, passwords.DefaultSettings())
 	if err != nil {
-		return fmt.Errorf("build router: %w", err)
+		return err
 	}
 
-	return listen(ctx, config, router, logger)
+	return listen(ctx, config, handler, logger)
 }
 
 func openDatabase(ctx context.Context, config *Config, logger *slog.Logger) (*postgres.Database, error) {
@@ -143,6 +178,12 @@ func listen(ctx context.Context, config *Config, handler http.Handler, logger *s
 		ErrorLog:          slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
 	}
 
+	// Requests are not cancelled by the signal to stop, only when the time to finish them is up.
+	requests, cancelRequests := context.WithCancel(context.WithoutCancel(ctx))
+	defer cancelRequests()
+
+	server.BaseContext = func(net.Listener) context.Context { return requests }
+
 	failed := make(chan error, 1)
 
 	go func() {
@@ -163,7 +204,9 @@ func listen(ctx context.Context, config *Config, handler http.Handler, logger *s
 	defer cancel()
 
 	if err := server.Shutdown(drain); err != nil {
-		return fmt.Errorf("shut down: %w", err)
+		cancelRequests()
+
+		return errors.Join(fmt.Errorf("shut down: %w", err), server.Close())
 	}
 
 	return nil

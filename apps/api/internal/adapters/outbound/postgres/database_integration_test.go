@@ -1,5 +1,7 @@
 //go:build integration
 
+// cspell:words postgrestest gochecknoglobals
+
 package postgres_test
 
 import (
@@ -17,16 +19,31 @@ import (
 	container "github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres/postgrestest"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
 )
 
-// image is the version Supabase runs. Keep it in step with compose.yaml.
-const image = "postgres:17.12-alpine3.24"
+// shared is the server the tests of this package share. A test that needs a server of its own, such as one with other
+// start-up options or nothing migrated, calls startDatabase.
+//
+//nolint:gochecknoglobals // newWorld takes nothing but the test, and TestMain stops the server.
+var shared = postgrestest.NewServer()
+
+func TestMain(m *testing.M) {
+	m.Run()
+
+	if err := shared.Close(); err != nil {
+		panic(err)
+	}
+}
+
+// migrations is how many files db/migrations holds.
+const migrations = 2
 
 func startDatabase(t *testing.T, options ...testcontainers.ContainerCustomizer) logging.Secret {
 	t.Helper()
 
-	server, err := container.Run(t.Context(), image, append(options, container.BasicWaitStrategies())...)
+	server, err := container.Run(t.Context(), postgrestest.Image, append(options, container.BasicWaitStrategies())...)
 	testcontainers.CleanupContainer(t, server)
 	require.NoError(t, err)
 
@@ -63,7 +80,7 @@ func TestMigrationsRunOnceWhenTwoCopiesStartTogether(t *testing.T) {
 	}
 
 	group.Wait()
-	assert.Equal(t, 1, bytes.Count(out.Bytes(), []byte(`"migration applied"`)))
+	assert.Equal(t, migrations, bytes.Count(out.Bytes(), []byte(`"migration applied"`)))
 	assert.NotContains(t, string(out.Bytes()), "create schema", "SQL is never logged")
 }
 
@@ -85,7 +102,7 @@ func TestMigrationsAreNotRunAgainAfterARestart(t *testing.T) {
 		database.Close()
 	}
 
-	assert.Equal(t, 1, bytes.Count(out.Bytes(), []byte(`"migration applied"`)))
+	assert.Equal(t, migrations, bytes.Count(out.Bytes(), []byte(`"migration applied"`)))
 
 	connection, err := pgx.Connect(t.Context(), url.Reveal())
 	require.NoError(t, err)

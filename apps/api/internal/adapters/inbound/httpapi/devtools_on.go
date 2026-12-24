@@ -12,5 +12,8 @@ import (
 
 // addDevtools serves Swagger at /swagger/index.html. Only `-tags devtools` compiles this file.
 func addDevtools(engine *gin.Engine) {
-	engine.GET("/swagger/*any", ginswagger.WrapHandler(swaggerfiles.Handler))
+	// Go's file server takes Cache-Control off what it answers to a range it cannot serve, and nothing here needs
+	// ranges.
+	wholeFiles := func(c *gin.Context) { c.Request.Header.Del("Range") }
+	engine.GET("/swagger/*any", wholeFiles, ginswagger.WrapHandler(swaggerfiles.Handler))
 }

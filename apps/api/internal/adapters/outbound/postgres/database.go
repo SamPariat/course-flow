@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
@@ -31,6 +32,9 @@ func Open(ctx context.Context, url logging.Secret, limits Limits, logger *slog.L
 	}
 
 	config.MaxConns = limits.MaxConnections
+	// No prepared statements are left on the server, so the pool works behind a pooler that hands each transaction to
+	// another connection. Only what a query takes and returns is remembered, and that here.
+	config.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeCacheDescribe
 	config.ConnConfig.Tracer = &queryTracer{logger: logger, now: time.Now}
 
 	pool, err := pgxpool.NewWithConfig(ctx, config)
@@ -41,9 +45,22 @@ func Open(ctx context.Context, url logging.Secret, limits Limits, logger *slog.L
 	return &Database{pool: pool}, nil
 }
 
-// Close waits for queries to finish and closes every connection.
+// closeWithin is how long Close waits for connections that are still in use.
+const closeWithin = 2 * time.Second
+
+// Close closes every connection. It waits a moment for those in use, and then leaves them to end with the program.
 func (d *Database) Close() {
-	d.pool.Close()
+	closed := make(chan struct{})
+
+	go func() {
+		d.pool.Close()
+		close(closed)
+	}()
+
+	select {
+	case <-closed:
+	case <-time.After(closeWithin):
+	}
 }
 
 // Name implements ports.HealthProbe.

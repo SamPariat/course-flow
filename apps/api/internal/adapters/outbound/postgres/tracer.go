@@ -50,14 +50,23 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 
 	switch {
 	case data.Err != nil && !errors.Is(data.Err, pgx.ErrNoRows) && !errors.Is(data.Err, context.Canceled):
-		t.logger.LogAttrs(
-			ctx,
-			slog.LevelError,
-			"query failed",
-			append(attrs, slog.String("sqlstate", stateOf(data.Err)))...)
+		t.failed(ctx, stateOf(data.Err), attrs)
 	case took > slowQuery:
 		t.logger.LogAttrs(ctx, slog.LevelWarn, "slow query", attrs...)
 	default: // A quick, successful query is not worth a line.
+	}
+}
+
+// failed reports a query that did not work. A rule of the database that said no is what the caller is told, so nothing
+// is broken.
+func (t *queryTracer) failed(ctx context.Context, state string, attrs []slog.Attr) {
+	attrs = append(attrs, slog.String("sqlstate", state))
+
+	switch state {
+	case stateUniqueViolation, stateRestrictViolation, stateForeignKeyViolation:
+		t.logger.LogAttrs(ctx, slog.LevelWarn, "query refused", attrs...)
+	default:
+		t.logger.LogAttrs(ctx, slog.LevelError, "query failed", attrs...)
 	}
 }
 

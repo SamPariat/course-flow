@@ -7,6 +7,7 @@ RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY cmd cmd
 COPY db db
 COPY internal internal
+COPY policies policies
 # Extra build tags, for the local image only. Swagger is behind `devtools`.
 ARG TAGS=""
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \

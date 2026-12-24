@@ -40,6 +40,8 @@ func (f *fakeDatabase) Check(context.Context) error {
 	return f.err
 }
 
+const site = "https://courseflow.example"
+
 type api struct {
 	handler http.Handler
 	log     *bytes.Buffer
@@ -48,16 +50,23 @@ type api struct {
 func newAPI(t *testing.T, probes ...ports.HealthProbe) api {
 	t.Helper()
 
+	return newAPIFor(t, httpapi.Site{URL: site, SecureCookies: true}, probes...)
+}
+
+func newAPIFor(t *testing.T, website httpapi.Site, probes ...ports.HealthProbe) api {
+	t.Helper()
+
 	log := new(bytes.Buffer)
 	logger := logging.New(log, logging.Options{Service: "api", Release: "test", Level: slog.LevelInfo})
 	now := time.Date(2026, time.December, 23, 9, 0, 0, 0, time.UTC)
 
-	handler, err := httpapi.NewRouter(httpapi.Dependencies{
+	handler, err := httpapi.NewRouter(&httpapi.Dependencies{
 		Logger:         logger,
 		Now:            func() time.Time { return now },
 		Readiness:      health.NewCheckReadiness(logger, probes...),
 		TrustedProxies: nil,
 		Release:        "abc1234",
+		Site:           website,
 	})
 	require.NoError(t, err)
 
@@ -68,6 +77,10 @@ func (a api) send(t *testing.T, method, path, body string, headers ...string) *h
 	t.Helper()
 
 	request := httptest.NewRequestWithContext(t.Context(), method, path, strings.NewReader(body))
+	// What a browser on the site sends with everything that changes something.
+	request.Header.Set("Origin", site)
+	request.Header.Set("Content-Type", "application/json")
+
 	for index := 0; index+1 < len(headers); index += 2 {
 		request.Header.Set(headers[index], headers[index+1])
 	}
@@ -135,8 +148,12 @@ func TestUnknownAddresses(t *testing.T) {
 	t.Parallel()
 
 	server := newAPI(t)
+	if !swaggerServed {
+		response := server.send(t, http.MethodGet, "/swagger/index.html", "")
+		assert.Equal(t, http.StatusNotFound, response.Code, "Swagger is for developers")
+	}
+
 	for _, request := range [][2]string{
-		{http.MethodGet, "/swagger/index.html"},
 		{http.MethodGet, "/api/v1/client-logs"},
 		{http.MethodPost, "/healthz"},
 		{http.MethodGet, "/../../etc/passwd"},
@@ -258,7 +275,7 @@ func TestClientLogsRefusesBadInput(t *testing.T) {
 	}
 }
 
-func TestFloodIsSlowedDown(t *testing.T) {
+func TestAFloodFromOneAddressIsSlowedDown(t *testing.T) {
 	t.Parallel()
 
 	server := newAPI(t)
@@ -266,17 +283,62 @@ func TestFloodIsSlowedDown(t *testing.T) {
 
 	// A made-up forwarding header must not buy a fresh allowance.
 	send := func(address string) *httptest.ResponseRecorder {
-		return server.send(t, http.MethodPost, "/api/v1/client-logs", "{}", "X-Forwarded-For", address)
+		return server.send(t, http.MethodGet, "/api/v1/status", "", "X-Forwarded-For", address)
 	}
 
-	for index := range 69 {
-		statuses[send(fmt.Sprintf("203.0.113.%d", index)).Code]++
+	for index := range 609 {
+		statuses[send(fmt.Sprintf("203.0.113.%d", index%200)).Code]++
 	}
 
 	last := send("198.51.100.1")
 	statuses[last.Code]++
 
-	assert.Equal(t, map[int]int{http.StatusUnprocessableEntity: 60, http.StatusTooManyRequests: 10}, statuses)
+	assert.Equal(t, map[int]int{http.StatusOK: 600, http.StatusTooManyRequests: 10}, statuses)
 	assert.Equal(t, "1", last.Header().Get("Retry-After"))
 	assert.Equal(t, "TOO_MANY_REQUESTS", problem(t, last).Code)
+}
+
+// Anybody may send reports from the browser, so each address has far fewer of them.
+func TestReportsFromTheBrowserHaveASmallerAllowance(t *testing.T) {
+	t.Parallel()
+
+	server := newAPI(t)
+	statuses := make(map[int]int)
+
+	var last *httptest.ResponseRecorder
+
+	for range 12 {
+		last = server.send(t, http.MethodPost, "/api/v1/client-logs", "{}")
+		statuses[last.Code]++
+	}
+
+	assert.Equal(t, map[int]int{http.StatusUnprocessableEntity: 10, http.StatusTooManyRequests: 2}, statuses)
+	assert.Equal(t, "2", last.Header().Get("Retry-After"), "30 a minute is one every two seconds")
+	assert.Equal(t, http.StatusOK, server.send(t, http.MethodGet, "/api/v1/status", "").Code,
+		"the rest of the API still answers")
+}
+
+// Gin cannot read the address of a link-local caller with a zone, or of a unix socket. They are counted all the same,
+// together.
+func TestCallersWithoutAReadableAddressShareOneAllowance(t *testing.T) {
+	t.Parallel()
+
+	server := newAPI(t)
+	send := func(from string) int {
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/status", nil)
+		request.RemoteAddr = from
+		response := httptest.NewRecorder()
+		server.handler.ServeHTTP(response, request)
+
+		return response.Code
+	}
+
+	statuses := make(map[int]int)
+	for range 600 {
+		statuses[send("[fe80::1%en0]:4000")]++
+	}
+
+	assert.Equal(t, map[int]int{http.StatusOK: 600}, statuses)
+	assert.Equal(t, http.StatusTooManyRequests, send("[fe80::2%en0]:4000"))
+	assert.Equal(t, http.StatusTooManyRequests, send("@"))
 }
