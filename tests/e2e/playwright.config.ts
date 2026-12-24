@@ -13,7 +13,15 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: 'languages.spec.ts' },
+    { name: 'owner', use: devices['Desktop Chrome'], testMatch: 'owner.setup.ts' },
+    {
+      name: 'chromium',
+      dependencies: ['owner'],
+      use: devices['Desktop Chrome'],
+      testIgnore: ['languages.spec.ts', 'lighthouse.spec.ts'],
+    },
+    // One page at a time, because another one would slow it down.
+    { name: 'lighthouse', testMatch: 'lighthouse.spec.ts', workers: 1 },
     {
       name: 'made-up-language',
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4304' },

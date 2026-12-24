@@ -1,3 +1,52 @@
+import type { Page } from '@playwright/test';
+
+/** Asks to sign out, from the menu of the person signed in: a window both apps have. */
+async function askToSignOut(page: Page): Promise<void> {
+  await page
+    .locator('button:visible', { hasText: /menu|ana/i })
+    .or(page.getByRole('button', { name: 'Menu' }))
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  // The new site keeps nothing in the browser, so it says something else here on purpose. Both are given the same words,
+  // and the window around them is what is compared.
+  await page.getByText(/^(Your data is saved to your account first|This browser signs out\.)/).evaluate((element) => {
+    element.replaceChildren('The same words in both apps.');
+  });
+  await page.mouse.move(0, 0);
+}
+
+/** Opens the menu of the person signed in. */
+async function openProfileMenu(page: Page): Promise<void> {
+  await page
+    .locator('button:visible', { hasText: /menu|ana/i })
+    .or(page.getByRole('button', { name: 'Menu' }))
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Sign out' }).waitFor();
+  await page.mouse.move(0, 0);
+}
+
+async function openShortcuts(page: Page): Promise<void> {
+  await page.getByText('This page does not exist').first().waitFor();
+  await page.keyboard.press('?');
+  await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).waitFor();
+}
+
+/**
+ * The new site has other ways in than an e-mailed code, and a button that shows the password. Both are left out of the
+ * picture: the link gets the same words in both apps.
+ */
+async function evenOutSignIn(page: Page): Promise<void> {
+  await page.getByLabel('Password', { exact: true }).waitFor();
+  await page.getByRole('button', { name: /^Forgot your password\?/u }).evaluate((element) => {
+    element.replaceChildren('The same words in both apps.');
+  });
+  await page.getByRole('button', { name: 'Show password' }).evaluateAll((elements) => {
+    for (const element of elements) element.remove();
+  });
+}
+
 /** One screen of the old app and the address it has in the new one. */
 export interface Screen {
   readonly name: string;
@@ -8,13 +57,66 @@ export interface Screen {
   readonly milestone: number;
   /** Set to true in the change that brings it over. From then on it must match. */
   readonly ported: boolean;
+  /** Compared with the old app built with accounts, which words this screen as the new site does. */
+  readonly hasAccounts?: true;
+  /** Photographed by somebody signed in. */
+  readonly isSignedIn?: true;
+  /** What is done on the page before it is photographed. */
+  arrange?(page: Page): Promise<void>;
 }
 
 const later = { ported: false } as const;
 
 export const screens: readonly Screen[] = [
-  { name: 'Welcome', legacy: '/welcome', site: '/', milestone: 1, ...later },
-  { name: 'Not found', legacy: '/nowhere', site: '/nowhere', milestone: 1, ...later },
+  { name: 'Welcome', legacy: '/welcome', site: '/', milestone: 1, ported: true, hasAccounts: true },
+  {
+    name: 'Sign in',
+    legacy: '/subjects',
+    site: '/sign-in',
+    milestone: 1,
+    ported: true,
+    hasAccounts: true,
+    arrange: evenOutSignIn,
+  },
+  {
+    name: 'Not found',
+    legacy: '/nowhere',
+    site: '/nowhere',
+    milestone: 1,
+    ported: true,
+    hasAccounts: true,
+    isSignedIn: true,
+  },
+  {
+    name: 'Sign out question',
+    legacy: '/nowhere',
+    site: '/nowhere',
+    milestone: 1,
+    ported: true,
+    hasAccounts: true,
+    isSignedIn: true,
+    arrange: askToSignOut,
+  },
+  {
+    name: 'Profile menu',
+    legacy: '/nowhere',
+    site: '/nowhere',
+    milestone: 1,
+    ported: true,
+    hasAccounts: true,
+    isSignedIn: true,
+    arrange: openProfileMenu,
+  },
+  {
+    name: 'Keyboard shortcuts',
+    legacy: '/nowhere',
+    site: '/nowhere',
+    milestone: 1,
+    ported: true,
+    hasAccounts: true,
+    isSignedIn: true,
+    arrange: openShortcuts,
+  },
   { name: 'Subjects', legacy: '/subjects', site: '/subjects', milestone: 2, ...later },
   { name: 'Subject', legacy: '/subjects/os', site: '/subjects/view?id=os', milestone: 2, ...later },
   { name: 'Syllabus import', legacy: '/subjects/daa/import', site: '/subjects/import?id=daa', milestone: 2, ...later },
