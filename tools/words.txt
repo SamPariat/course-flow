@@ -1,5 +1,9 @@
 # Names and terms that are spelled right. One per line, sorted.
 alphanum
+attisdropped
+attname
+attnum
+attrelid
 axllent
 caarlos
 courseflow
@@ -10,6 +14,7 @@ depguard
 distroless
 dockerfiles
 doublestar
+EFGH
 excludesall
 exhaustruct
 figtree
@@ -18,6 +23,7 @@ ginswagger
 gocritic
 gonic
 govulncheck
+graphqlapi
 healthz
 httpapi
 isready
@@ -33,6 +39,7 @@ nilaway
 nolint
 nonroot
 nosniff
+onrender
 pariat
 pgconn
 pgxpool
@@ -40,12 +47,18 @@ pkgs
 pressly
 printascii
 readyz
+regclass
+relforcerowsecurity
+relrowsecurity
 schemaname
 sqlc
 sslmode
+sslrootcert
 stretchr
 swaggerfiles
+swaggertype
 swaggo
+synctest
 tmpfs
 trimpath
 udemy

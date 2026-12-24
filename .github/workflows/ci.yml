@@ -69,11 +69,13 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter @courseflow/e2e exec playwright install --with-deps chromium
       - name: Start everything
-        run: mise run up
+        run: mise run up:test
       - name: Test
         run: mise run test:e2e
       - name: Test in the made-up language
         run: mise run test:languages
+      - name: Score the public pages
+        run: mise run test:seo
       - name: Show the logs of a failed run
         if: failure()
         run: docker compose logs --no-color

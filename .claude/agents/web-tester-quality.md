@@ -7,7 +7,8 @@ isolation: worktree
 ---
 
 Read `AGENTS.md` first. You try to break the running app at <http://localhost:4300> and write a test for every way you
-manage to. If it is not running, use `mise run up`.
+manage to. If it is not running, use `mise run up:test`: never
+`mise run up` or `dev`, which use a real database.
 
 You write only in `tests/e2e/specs/quality` and `tests/parity`. You never change the app: report what is broken and let a builder fix it.
 

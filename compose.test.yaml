@@ -1,0 +1,48 @@
+# What the browser tests run against: everything on this computer, without keys. Every password here is for that only.
+# `!reset` and the values below keep it away from .env.beta, so a test can never write to a real database.
+services:
+  db:
+    # The version Supabase runs. Keep it in step with the API's integration tests.
+    image: postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
+    environment:
+      POSTGRES_DB: courseflow
+      POSTGRES_USER: courseflow
+      POSTGRES_PASSWORD: local-only
+    healthcheck:
+      test: ['CMD', 'pg_isready', '--username=courseflow', '--host=127.0.0.1']
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      start_interval: 1s
+    ports: ['127.0.0.1:4310:5432']
+    restart: unless-stopped
+    volumes: ['db:/var/lib/postgresql/data']
+
+  # Stands in for Supabase Storage, which speaks the same S3 protocol.
+  files:
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    command: ['--port', ':9000', '--health', '/healthz', '--quiet', 'posix', '/data']
+    environment:
+      ROOT_ACCESS_KEY: local-only
+      ROOT_SECRET_KEY: local-only-secret
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--spider', 'http://127.0.0.1:9000/healthz']
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      start_interval: 1s
+    ports: ['127.0.0.1:4311:9000']
+    restart: unless-stopped
+    volumes: ['files:/data']
+
+  api:
+    env_file: !reset []
+    environment:
+      DATABASE_URL: postgres://courseflow:local-only@db:5432/courseflow?sslmode=disable
+      OWNER_SETUP_CODE: local-owner-setup-code
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  db:
+  files:

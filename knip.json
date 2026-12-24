@@ -1,12 +1,21 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignore": ["legacy/**"],
+  "ignoreIssues": {
+    "apps/web/src/shared/graphql/*.gen.ts": ["exports", "types"]
+  },
   "workspaces": {
     ".": {},
     "apps/web": {
       "entry": ["src/shared/i18n/request.ts", "src/app/**/{page,layout,not-found,robots,sitemap}.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx,css}"]
     },
-    "tools/*": { "project": ["src/**/*.ts"] }
+    "tools/*": {
+      "project": ["src/**/*.ts"]
+    },
+    "tools/env-check": {
+      "project": ["src/**/*.ts"],
+      "ignoreBinaries": ["go"]
+    }
   }
 }
