@@ -1,0 +1,38 @@
+enum FeatureName {
+  AI_GRADING
+  GROUP_TESTS
+  MOCK_TESTS
+  EXAM_RESCUE
+  BOOK_QUESTIONS
+  SPEED_EXTENSION
+  OFFLINE_TICKS
+  OPEN_CLASS_LINKS
+  COURSE_MATERIAL
+}
+
+type FeatureFlag {
+  name: FeatureName!
+  enabled: Boolean!
+  exceptions: [FeatureFlagException!]!
+  "Empty until somebody changes it."
+  updatedAt: DateTime
+}
+
+"One person for whom a flag is different."
+type FeatureFlagException {
+  person: Person!
+  enabled: Boolean!
+}
+
+extend type Query {
+  "Owner only. In the order of FeatureName."
+  featureFlags: [FeatureFlag!]!
+}
+
+extend type Mutation {
+  setFeatureFlag(name: FeatureName!, enabled: Boolean!): FeatureFlag! @affects(types: ["FeatureFlag", "Viewer"])
+  setFeatureFlagException(name: FeatureName!, personId: UUID!, enabled: Boolean!): FeatureFlag!
+    @affects(types: ["FeatureFlag", "Viewer"])
+  removeFeatureFlagException(name: FeatureName!, personId: UUID!): FeatureFlag!
+    @affects(types: ["FeatureFlag", "Viewer"])
+}
