@@ -1,0 +1,41 @@
+{
+  "SIGNED_OUT": "You have been signed out. Sign in again to carry on.",
+  "NOT_ALLOWED": "Your account cannot do this. Ask the person who invited you if you think it should.",
+  "FOREIGN_ORIGIN": "This page was opened from the wrong address. Open CourseFlow from its own address and try again.",
+  "SUSPENDED": "This account is suspended. Ask the person who invited you to restore it.",
+  "FEATURE_OFF": "This is switched off at the moment. Try again later, or ask the person who invited you.",
+  "NOT_FOUND": "That is no longer here. Reload the page to see what is.",
+  "LINK_UNKNOWN": "That link or code is not one we know. Check that you have all of it, or ask for a new one.",
+  "LINK_USED": "That link has already been used. Ask for a new one.",
+  "LINK_EXPIRED": "That link no longer works. Ask for a new one.",
+  "CONFLICT": "That clashes with something already there. Reload the page and try again.",
+  "OWNER_DETAILS_NEEDED": "Add your e-mail address and name to set up the first account.",
+  "WRONG_PASSWORD": "That password is not right.",
+  "INVALID_INPUT": "Something needs another look. Check what you typed and try again.",
+  "TOO_LARGE": "That is too much to send at once. Try a smaller amount.",
+  "TOO_MANY_REQUESTS": "Too many tries. Wait a few minutes, then try again.",
+  "UNAVAILABLE": "CourseFlow is not ready yet. Wait a moment, then try again.",
+  "INTERNAL": "Something went wrong on our side. Try again in a moment.",
+  "UNREACHABLE": "CourseFlow cannot be reached. Check your connection and try again.",
+  "UNEXPECTED_ANSWER": "CourseFlow gave an answer we could not read. Try again in a moment.",
+  "UNKNOWN": "Something went wrong. Reload the page and try again.",
+  "wait": {
+    "seconds": "Too many tries. Wait {seconds, plural, one {# second} other {# seconds}}, then try again.",
+    "minutes": "Too many tries. Wait {minutes, plural, one {# minute} other {# minutes}}, then try again."
+  },
+  "field": {
+    "required": "Fill this in.",
+    "tooShort": "This is too short.",
+    "tooLong": "This is too long.",
+    "tooSmall": "This number is too small.",
+    "tooBig": "This number is too big.",
+    "email": "Enter an e-mail address, such as name@example.com.",
+    "timeZone": "Choose a time zone from the list.",
+    "hidden": "This has a hidden character in it, which copying can bring along. Type it again.",
+    "passwordShort": "Use at least 8 characters.",
+    "passwordLong": "Use no more than 128 characters.",
+    "common": "This password is too common. Choose another one.",
+    "ownAddress": "Do not use your e-mail address as your password.",
+    "invalid": "Check this and try again."
+  }
+}

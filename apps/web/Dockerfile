@@ -10,12 +10,14 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 	pnpm install --frozen-lockfile --filter @courseflow/web --filter @courseflow/static-csp
 COPY tools/static-csp tools/static-csp
 COPY apps/web apps/web
+# The public course pages are built from it.
+COPY data/catalog data/catalog
 ARG NEXT_PUBLIC_SITE_ORIGIN=http://localhost:4300
-ARG RENDER_GIT_COMMIT=dev
+ARG VERCEL_GIT_COMMIT_SHA=dev
 # Set to 1 only by compose.languages.yaml.
 ARG MADE_UP_LANGUAGE=""
 ENV MADE_UP_LANGUAGE=$MADE_UP_LANGUAGE \
-	NEXT_PUBLIC_SITE_ORIGIN=$NEXT_PUBLIC_SITE_ORIGIN RENDER_GIT_COMMIT=$RENDER_GIT_COMMIT
+	NEXT_PUBLIC_SITE_ORIGIN=$NEXT_PUBLIC_SITE_ORIGIN VERCEL_GIT_COMMIT_SHA=$VERCEL_GIT_COMMIT_SHA
 RUN pnpm --filter @courseflow/web run build
 
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0

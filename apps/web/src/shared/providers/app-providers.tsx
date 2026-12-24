@@ -9,6 +9,8 @@ import { ContainerContext } from './container-context';
 export function AppProviders({ children }: { readonly children: ReactNode }) {
   const [container] = useState(() => new AppContainer());
 
+  useEffect(() => container.follow(), [container]);
+
   useEffect(() => {
     const { logger } = container;
     const listeners = new AbortController();

@@ -1,0 +1,26 @@
+fragment ViewerFields on Viewer {
+  id
+  displayName
+  email
+  role
+  timeZone
+  dayEndsHour
+  features
+  can {
+    openAdmin
+    managePeople
+    manageFlags
+  }
+}
+
+query Viewer {
+  viewer {
+    ...ViewerFields
+  }
+}
+
+mutation UpdateProfile($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    ...ViewerFields
+  }
+}

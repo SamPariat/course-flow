@@ -1,6 +1,7 @@
 # The website
 
-Next.js 16 with a **static export**: no Next server, no server actions, no route handlers. An address with an id uses a
+Next.js 16 with a **static export**: no Next server, no server actions. Route handlers only with
+`dynamic = 'force-static'`, which become files. An address with an id uses a
 query (`/topics/view?id=…`), because unknown path ids cannot be exported. The guides for the installed version are in
 `node_modules/next/dist/docs/`: read them before relying on memory.
 

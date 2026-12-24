@@ -5,13 +5,16 @@ import '@fontsource/young-serif/latin-400.css';
 import './index.css';
 import './motion.css';
 import './depth.css';
+import './additions.css';
 
 import type { Metadata, Viewport } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { siteConfig } from '@/shared/config/site-config';
+import { Messages } from '@/shared/i18n/messages';
 import { AppProviders } from '@/shared/providers/app-providers';
+import { motion } from '@/shared/ui/motion';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('site');
@@ -35,9 +38,17 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { readonly children: ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className="dark">
+    // The script in the head writes data-motion on this element before React reads it.
+    <html lang={locale} className="dark" suppressHydrationWarning>
+      <head>
+        {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- Our own constant, allowed by its hash in the content policy. */}
+        <script dangerouslySetInnerHTML={{ __html: motion.bootScript }} />
+      </head>
       <body>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders>
+          {/* For error.tsx, which stands where a page's own texts are gone. */}
+          <Messages of={['error-page']}>{children}</Messages>
+        </AppProviders>
       </body>
     </html>
   );

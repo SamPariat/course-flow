@@ -26,6 +26,6 @@ describe.each(Object.entries(messages))('messages/en/%s.json', (name, texts) => 
 
   it('has no text that nothing uses', () => {
     // Keys can be chosen while the page runs, `t(state)`, so any quoted mention counts.
-    expect(lastKeys(texts).filter((key) => !new RegExp(`['".]${key}['"]`).test(source))).toEqual([]);
+    expect(lastKeys(texts).filter((key) => !new RegExp(`['".\`]${key}['"\`]`).test(source))).toEqual([]);
   });
 });

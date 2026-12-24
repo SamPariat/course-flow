@@ -1,0 +1,114 @@
+{
+  "skip": "Skip to content",
+  "home": "CourseFlow, home",
+  "sections": "Sections",
+  "names": {
+    "dashboard": "Dashboard",
+    "planner": "Course Planner",
+    "subjects": "Subjects",
+    "classroom": "Course Classroom",
+    "questions": "Question Bank",
+    "progress": "Progress",
+    "settings": "Settings"
+  },
+  "shortNames": {
+    "dashboard": "Home",
+    "planner": "Planner",
+    "subjects": "Subjects",
+    "classroom": "Classroom",
+    "questions": "Questions",
+    "progress": "Progress",
+    "settings": "Settings"
+  },
+  "linkTitle": "{name} (G {key})",
+  "linkName": "{short}, {name}",
+  "tabs": {
+    "dashboard": "Dashboard",
+    "planner": "Planner",
+    "classroom": "Classroom",
+    "subjects": "Subjects",
+    "questions": "Questions",
+    "more": "More"
+  },
+  "search": {
+    "title": "Search topics, lectures and questions ({mod} K)",
+    "name": "Search topics, lectures and questions… {mod} K",
+    "short": "Search",
+    "long": "Search topics, lectures and questions…",
+    "keys": "{mod} K"
+  },
+  "actions": {
+    "button": "Actions",
+    "name": "Quick actions ({mod} Shift P)"
+  },
+  "timer": {
+    "start": "Start timer",
+    "short": "Timer",
+    "title": "Start a study timer (Alt T starts it straight away)"
+  },
+  "sync": {
+    "synced": "Synced",
+    "syncing": "Syncing",
+    "offline": "Offline",
+    "syncedTitle": "Signed in as {email}",
+    "syncingTitle": "Saving your changes to your account",
+    "offlineTitle": "No connection. Changes cannot be saved until you are back online.",
+    "name": "{state}. {title}"
+  },
+  "menu": {
+    "label": "Menu",
+    "signedInAs": "Signed in as {email}",
+    "account": "Account and settings",
+    "admin": "Admin",
+    "actions": "Quick actions",
+    "actionsKeys": "{mod} Shift P",
+    "shortcuts": "Keyboard shortcuts",
+    "shortcutsKey": "?",
+    "welcome": "Welcome page",
+    "signOut": "Sign out"
+  },
+  "signOut": {
+    "title": "Sign out?",
+    "message": "This browser signs out. To get back in you need your password, or a code from a device that is signed in.",
+    "confirm": "Sign out"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "general": "General",
+    "goTo": "Go to (press G, then the key)",
+    "everything": "Search everything",
+    "actions": "Quick actions",
+    "list": "This list of shortcuts",
+    "close": "Close the open dialog or search",
+    "timer": "Start, pause or resume the study timer",
+    "keys": {
+      "search": "{mod} K",
+      "slash": "/",
+      "actions": "{mod} Shift P",
+      "help": "?",
+      "close": "Esc",
+      "timer": "Alt T",
+      "go": "G",
+      "letter": "{letter}"
+    }
+  },
+  "loading": {
+    "title": "Loading your data…",
+    "body": "Getting your subjects, plans and progress from your account."
+  },
+  "failed": {
+    "title": "Could not load your data",
+    "retry": "Try again",
+    "signOut": "Sign out"
+  },
+  "beingBuilt": {
+    "title": "This page is being built",
+    "body": "It comes in a later update. Your account is ready for it.",
+    "search": "Search is being built",
+    "searchBody": "Searching topics, lectures and questions comes in a later update.",
+    "actions": "Quick actions are being built",
+    "actionsBody": "The list of quick actions comes in a later update.",
+    "timer": "The study timer is being built",
+    "timerBody": "Timing your study comes in a later update."
+  }
+}

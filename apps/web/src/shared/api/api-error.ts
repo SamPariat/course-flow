@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/shared/config/zod';
 
 const problemSchema = z.object({
   code: z.string(),
@@ -15,6 +15,8 @@ export class ApiError extends Error {
   public readonly status: number | undefined;
   public readonly requestId: string;
   public readonly fields: Problem['fields'];
+  /** Seconds, when a refusal says how long to wait before asking again. */
+  public retryAfter: number | undefined;
 
   private constructor(problem: Problem, status: number | undefined, cause: unknown) {
     super(problem.message, { cause });

@@ -48,7 +48,9 @@ export class Logger {
   #describe(error: unknown): Pick<LogEntry, 'errorType' | 'stack'> {
     if (!(error instanceof Error)) return { errorType: typeof error };
     const errorType = error.name.replaceAll(/[^A-Z0-9]/gi, '').slice(0, 60);
+    // The message goes first: in the stack it could pass for a frame.
     const frames = (error.stack ?? '')
+      .replace(error.message, '')
       .split('\n')
       .filter((line) => line.trimStart().startsWith('at ') || line.includes('@'))
       .join('\n')

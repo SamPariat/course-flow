@@ -1,0 +1,123 @@
+fragment CourseFields on Course {
+  id
+  name
+  colour
+  visibility
+}
+
+fragment PersonFields on Person {
+  id
+  displayName
+  email
+  role
+  status
+  emailConfirmed
+  joinedAt
+  lastSeenAt
+  courses {
+    ...CourseFields
+  }
+}
+
+fragment InviteFields on Invite {
+  id
+  kind
+  state
+  email
+  displayName
+  label
+  courses {
+    ...CourseFields
+  }
+  uses
+  maxUses
+  createdAt
+  expiresAt
+}
+
+query Courses {
+  courses {
+    ...CourseFields
+  }
+}
+
+query People($search: String, $first: Int!, $after: String) {
+  people(search: $search, first: $first, after: $after) {
+    nodes {
+      ...PersonFields
+    }
+    total
+    endCursor
+  }
+}
+
+query Invites {
+  invites {
+    ...InviteFields
+  }
+}
+
+query PeopleUpload($csv: String!) {
+  previewPeopleUpload(csv: $csv) {
+    line
+    email
+    displayName
+    courses {
+      ...CourseFields
+    }
+    problems
+  }
+}
+
+mutation InvitePeople($people: [InvitePersonInput!]!) {
+  invitePeople(people: $people) {
+    url
+    invite {
+      ...InviteFields
+    }
+  }
+}
+
+mutation CreateClassLink($input: CreateClassLinkInput!) {
+  createClassLink(input: $input) {
+    url
+    invite {
+      ...InviteFields
+    }
+  }
+}
+
+mutation RevokeInvite($id: UUID!) {
+  revokeInvite(id: $id) {
+    ...InviteFields
+  }
+}
+
+mutation CreateSignInLink($personId: UUID!) {
+  createSignInLink(personId: $personId) {
+    url
+    expiresAt
+  }
+}
+
+mutation SuspendPerson($id: UUID!) {
+  suspendPerson(id: $id) {
+    ...PersonFields
+  }
+}
+
+mutation RestorePerson($id: UUID!) {
+  restorePerson(id: $id) {
+    ...PersonFields
+  }
+}
+
+mutation SignOutPerson($id: UUID!) {
+  signOutPerson(id: $id) {
+    ...PersonFields
+  }
+}
+
+mutation RemovePerson($id: UUID!) {
+  removePerson(id: $id)
+}

@@ -1,4 +1,4 @@
-# Serves the built site the way Render does. Keep the headers in step with render.yaml; tests/e2e compares them.
+# Serves the built site the way Vercel does. Keep the headers in step with vercel.json; tests/e2e compares them.
 {
 	admin off
 	auto_https off

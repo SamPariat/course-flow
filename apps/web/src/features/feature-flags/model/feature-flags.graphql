@@ -1,0 +1,37 @@
+fragment FlagFields on FeatureFlag {
+  name
+  enabled
+  updatedAt
+  exceptions {
+    enabled
+    person {
+      id
+      displayName
+      email
+    }
+  }
+}
+
+query FeatureFlags {
+  featureFlags {
+    ...FlagFields
+  }
+}
+
+mutation SetFeatureFlag($name: FeatureName!, $enabled: Boolean!) {
+  setFeatureFlag(name: $name, enabled: $enabled) {
+    ...FlagFields
+  }
+}
+
+mutation SetFeatureFlagException($name: FeatureName!, $personId: UUID!, $enabled: Boolean!) {
+  setFeatureFlagException(name: $name, personId: $personId, enabled: $enabled) {
+    ...FlagFields
+  }
+}
+
+mutation RemoveFeatureFlagException($name: FeatureName!, $personId: UUID!) {
+  removeFeatureFlagException(name: $name, personId: $personId) {
+    ...FlagFields
+  }
+}
