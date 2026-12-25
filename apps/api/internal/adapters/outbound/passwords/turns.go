@@ -2,6 +2,7 @@ package passwords
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"sync"
@@ -42,20 +43,33 @@ func newTurns(atOnce int) *turns {
 }
 
 // take waits for a turn, which release gives back. It takes none when it answers an error: ports.ErrBusy when there is
-// no room to wait or the turn does not come in time, and the context's own when that ends.
-func (t *turns) take(ctx context.Context, caller string, wait time.Duration) error {
+// no room to wait, the turn does not come in time or the request's time is up, and context.Canceled when the caller has
+// left. It waits no longer than wait, and not into the last reserve before the context's deadline. A free turn is taken
+// however late it is.
+func (t *turns) take(ctx context.Context, caller string, wait, reserve time.Duration) error {
 	// Somebody who has left already does not start, though there is a turn.
 	if err := ctx.Err(); err != nil {
-		return fmt.Errorf("wait for a turn: %w", err)
+		return fmt.Errorf("wait for a turn: %w", asBusy(err))
 	}
 
-	own, err := t.join(caller)
+	if deadline, ok := ctx.Deadline(); ok {
+		wait = min(wait, time.Until(deadline)-reserve)
+	}
+
+	own, err := t.join(caller, wait)
 	if err != nil {
 		return err
 	}
 
-	late := time.NewTimer(wait)
-	defer late.Stop()
+	// Without time to wait there is no timer: join gave a free turn, and it is settled already.
+	var late <-chan time.Time
+
+	if wait > 0 {
+		timer := time.NewTimer(wait)
+		defer timer.Stop()
+
+		late = timer.C
+	}
 
 	select {
 	case <-own.settled:
@@ -64,16 +78,16 @@ func (t *turns) take(ctx context.Context, caller string, wait time.Duration) err
 		case own.refused:
 			err = ports.ErrBusy
 		case ctx.Err() != nil:
-			err = ctx.Err()
+			err = asBusy(ctx.Err())
 
 			t.release()
 		default:
 		}
 	case <-ctx.Done():
-		err = ctx.Err()
+		err = asBusy(ctx.Err())
 
 		t.leave(caller, own)
-	case <-late.C:
+	case <-late:
 		err = ports.ErrBusy
 
 		t.leave(caller, own)
@@ -86,8 +100,18 @@ func (t *turns) take(ctx context.Context, caller string, wait time.Duration) err
 	return nil
 }
 
-// join gives a free turn at once, or puts somebody at the end of the caller's queue.
-func (t *turns) join(caller string) (*waiter, error) {
+// asBusy says what the end of a request's context means here. One whose time is up was not served, because others were
+// in front of it. One who left is not told anything.
+func asBusy(err error) error {
+	if errors.Is(err, context.DeadlineExceeded) {
+		return ports.ErrBusy
+	}
+
+	return err
+}
+
+// join gives a free turn at once, or puts somebody who has time to wait at the end of the caller's queue.
+func (t *turns) join(caller string, wait time.Duration) (*waiter, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
@@ -100,6 +124,11 @@ func (t *turns) join(caller string) (*waiter, error) {
 		close(own.settled)
 
 		return own, nil
+	}
+
+	// Before anybody makes room for them.
+	if wait <= 0 {
+		return nil, fmt.Errorf("wait for a turn: %w", ports.ErrBusy)
 	}
 
 	queue := t.waiting[caller]

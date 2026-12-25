@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
 )
@@ -49,12 +50,24 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 	attrs := []slog.Attr{slog.String("query", query.name), logging.Milliseconds(logging.KeyDurationMS, took)}
 
 	switch {
-	case data.Err != nil && !errors.Is(data.Err, pgx.ErrNoRows) && !errors.Is(data.Err, context.Canceled):
+	case data.Err != nil && !errors.Is(data.Err, pgx.ErrNoRows) && !callerLeft(ctx, data.Err):
 		t.failed(ctx, stateOf(data.Err), attrs)
 	case took > slowQuery:
 		t.logger.LogAttrs(ctx, slog.LevelWarn, "slow query", attrs...)
 	default: // A quick, successful query is not worth a line.
 	}
+}
+
+// callerLeft says that a query failed only because whoever asked has gone. pgx closes the connection of a query that is
+// cancelled, and what follows on it, such as the rollback, fails without PostgreSQL having said anything.
+func callerLeft(ctx context.Context, err error) bool {
+	if errors.Is(err, context.Canceled) {
+		return true
+	}
+
+	_, answered := errors.AsType[*pgconn.PgError](err)
+
+	return !answered && errors.Is(ctx.Err(), context.Canceled)
 }
 
 // failed reports a query that did not work. A rule of the database that said no is what the caller is told, so nothing

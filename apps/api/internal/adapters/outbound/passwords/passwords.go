@@ -30,6 +30,8 @@ const (
 	// The server has 512 MB, so few are worked on at once.
 	defaultAtOnce = 2
 	defaultWait   = 10 * time.Second
+	// What a request still needs after its turn: the hashing on a small server, and what comes after it.
+	defaultReserve = 12 * time.Second
 )
 
 // What a stored hash may ask for. It is read back from the database, and a row gone wrong must not be able to ask for
@@ -55,6 +57,8 @@ type Settings struct {
 	Lanes     uint8
 	AtOnce    int
 	Wait      time.Duration
+	// Reserve is what a request keeps of its time: the wait for a turn ends this long before its deadline.
+	Reserve time.Duration
 }
 
 // DefaultSettings returns what the API runs with. Tests that sign in often pass cheaper ones to New.
@@ -65,6 +69,7 @@ func DefaultSettings() Settings {
 		Lanes:     defaultLanes,
 		AtOnce:    defaultAtOnce,
 		Wait:      defaultWait,
+		Reserve:   defaultReserve,
 	}
 }
 
@@ -76,9 +81,10 @@ type cost struct {
 
 // Passwords implements ports.Passwords.
 type Passwords struct {
-	cost  cost
-	wait  time.Duration
-	turns *turns
+	cost    cost
+	wait    time.Duration
+	reserve time.Duration
+	turns   *turns
 	// derive is argon2id. Tests of the turns put something in its place.
 	derive func(password, salt []byte, with cost, length uint32) []byte
 }
@@ -86,10 +92,11 @@ type Passwords struct {
 // New returns a hasher.
 func New(settings Settings) *Passwords {
 	return &Passwords{
-		cost:   cost{memory: settings.MemoryKiB, rounds: settings.Rounds, lanes: settings.Lanes},
-		wait:   settings.Wait,
-		turns:  newTurns(settings.AtOnce),
-		derive: derive,
+		cost:    cost{memory: settings.MemoryKiB, rounds: settings.Rounds, lanes: settings.Lanes},
+		wait:    settings.Wait,
+		reserve: settings.Reserve,
+		turns:   newTurns(settings.AtOnce),
+		derive:  derive,
 	}
 }
 
@@ -145,7 +152,7 @@ func (p *Passwords) Matches(
 func (p *Passwords) inTurn(
 	ctx context.Context, caller string, password identity.Secret, salt []byte, with cost, length uint32,
 ) ([]byte, error) {
-	if err := p.turns.take(ctx, caller, p.wait); err != nil {
+	if err := p.turns.take(ctx, caller, p.wait, p.reserve); err != nil {
 		return nil, err
 	}
 

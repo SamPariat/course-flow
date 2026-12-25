@@ -127,7 +127,7 @@ func (s sessions) spend(ctx context.Context, store ports.LinkStore, invite *iden
 	return nil
 }
 
-// enter gives the courses of an invite that has been used, and signs the person in.
+// enter gives the courses of an invite and signs the person in. Using the invite is the caller's part.
 func (s sessions) enter(
 	ctx context.Context, store ports.AuthStore, invite *identity.Invite, person uuid.UUID, present identity.Secret,
 ) (SignedIn, error) {

@@ -26,12 +26,20 @@ type Database struct {
 	Faults    map[string]Fault
 	open      bool
 	meanwhile []func(*State)
+	// Calls are the writes to do with joining, in the order they were made, also those that were rolled back.
+	Calls []string
 }
 
 // NewDatabase returns an empty database.
 func NewDatabase() *Database {
 	return &Database{
-		State: newState(), Fail: nil, Transactions: 0, Faults: map[string]Fault{}, open: false, meanwhile: nil,
+		State:        newState(),
+		Fail:         nil,
+		Transactions: 0,
+		Faults:       map[string]Fault{},
+		open:         false,
+		meanwhile:    nil,
+		Calls:        nil,
 	}
 }
 

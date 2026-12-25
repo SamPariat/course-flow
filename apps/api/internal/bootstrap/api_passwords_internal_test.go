@@ -284,7 +284,7 @@ func TestWhenEveryTurnAtHashingIsTakenTheAnswerIsToComeBack(t *testing.T) {
 
 	story := &journey{system: newSystem(t)}
 	story.rewire(t, story.database,
-		passwords.Settings{MemoryKiB: 64 << 10, Rounds: 3, Lanes: 1, AtOnce: 1, Wait: time.Millisecond})
+		passwords.Settings{MemoryKiB: 64 << 10, Rounds: 3, Lanes: 1, AtOnce: 1, Wait: time.Millisecond, Reserve: 0})
 
 	requests := make([]func() answer, 0, 6)
 	for range cap(requests) {

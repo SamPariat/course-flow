@@ -599,3 +599,112 @@ func TestEvictingAsATurnComesFreeGivesNoTurnTwice(t *testing.T) {
 		})
 	}
 }
+
+// within is a request's context: the API gives it up when this much time has passed.
+func within(t *testing.T, left time.Duration) context.Context {
+	t.Helper()
+
+	ctx, cancel := context.WithTimeout(t.Context(), left)
+	t.Cleanup(cancel)
+
+	return ctx
+}
+
+// A request keeps 12 seconds of its time for the work and what follows it, so the wait ends that early at the latest.
+func TestTheWaitEndsWhileTheRequestStillHasTimeForTheWork(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct{ left, waits time.Duration }{
+		"a new request waits ten seconds":   {left: 25 * time.Second, waits: 10 * time.Second},
+		"one with 15 seconds left waits 3":  {left: 15 * time.Second, waits: 3 * time.Second},
+		"one with 12 seconds left does not": {left: 12 * time.Second, waits: 0},
+		"nor one with a second left":        {left: time.Second, waits: 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				work := newHeld()
+				atWork := work.queued(t.Context(), "at work", 2)
+				start := time.Now()
+
+				require.ErrorIs(t, <-work.hashFor(within(t, test.left), "late"), ports.ErrBusy)
+				assert.Equal(t, test.waits, time.Since(start))
+
+				close(work.release)
+
+				for _, done := range atWork {
+					require.NoError(t, <-done)
+				}
+
+				work.bothTurnsAreFree(t)
+			})
+		})
+	}
+}
+
+func TestAFreeTurnIsTakenAsLongAsTheRequestLives(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		work := newHeld()
+		done := work.queued(within(t, time.Millisecond), "late", 1)[0]
+		assert.Equal(t, 1, work.all)
+
+		close(work.release)
+		require.NoError(t, <-done)
+	})
+}
+
+// One who is too late to wait takes nobody's place in a full queue.
+func TestOneWhoCannotWaitEvictsNobody(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		places := fill(t, newHeld())
+
+		require.ErrorIs(t, <-places.work.hashFor(within(t, time.Second), "late"), ports.ErrBusy)
+		synctest.Wait()
+		assert.False(t, ended(places.newest))
+		places.stillWaiting(t)
+
+		assert.Zero(t, places.drain(t, places.newest))
+	})
+}
+
+// Running out of time is being busy. Leaving is not: nobody is there to be told.
+func TestADeadlineIsBusyAndACallerWhoLeftIsNot(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		work := newHeld()
+		work.hasher.reserve = 0
+
+		atWork := work.queued(t.Context(), "at work", 2)
+		start := time.Now()
+		late := <-work.hashFor(within(t, time.Second), "late")
+		require.ErrorIs(t, late, ports.ErrBusy)
+		require.NotErrorIs(t, late, context.DeadlineExceeded)
+		assert.Equal(t, time.Second, time.Since(start))
+
+		ctx, leave := context.WithCancel(within(t, 25*time.Second))
+		gone := work.queued(ctx, "leaves", 1)[0]
+
+		leave()
+
+		left := <-gone
+		require.ErrorIs(t, left, context.Canceled)
+		require.NotErrorIs(t, left, ports.ErrBusy)
+
+		close(work.release)
+
+		for _, done := range atWork {
+			require.NoError(t, <-done)
+		}
+
+		// A request that is over already starts nothing, though there is a turn.
+		over := within(t, 0)
+		require.ErrorIs(t, <-work.hashFor(over, "over"), ports.ErrBusy)
+		assert.Equal(t, 2, work.all)
+	})
+}
