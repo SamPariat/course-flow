@@ -21,7 +21,7 @@ var _ ports.Passwords = (*passwords.Passwords)(nil)
 
 // cheap is what tests that are not about the cost hash with.
 func cheap() passwords.Settings {
-	return passwords.Settings{MemoryKiB: 8, Rounds: 1, Lanes: 1, AtOnce: 2, Wait: time.Second}
+	return passwords.Settings{MemoryKiB: 8, Rounds: 1, Lanes: 1, AtOnce: 2, Wait: time.Second, Reserve: 0}
 }
 
 func secret(text string) identity.Secret { return identity.NewSecret(text) }
@@ -30,7 +30,7 @@ func TestTheSettingsOfTheBrief(t *testing.T) {
 	t.Parallel()
 
 	assert.Equal(t, passwords.Settings{
-		MemoryKiB: 19 * 1024, Rounds: 2, Lanes: 1, AtOnce: 2, Wait: 10 * time.Second,
+		MemoryKiB: 19 * 1024, Rounds: 2, Lanes: 1, AtOnce: 2, Wait: 10 * time.Second, Reserve: 12 * time.Second,
 	}, passwords.DefaultSettings())
 }
 

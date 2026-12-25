@@ -115,6 +115,8 @@ func (s *store) FindInviteByID(_ context.Context, id uuid.UUID) (identity.Invite
 }
 
 func (s *store) UseInvite(ctx context.Context, id uuid.UUID, now time.Time) error {
+	s.note("UseInvite")
+
 	if err := s.fault("UseInvite"); err != nil {
 		return err
 	}
@@ -168,6 +170,8 @@ func (s *store) FindSession(
 func (s *store) MakeRoomForSession(
 	_ context.Context, person uuid.UUID, replaced identity.SecretHash, keep int, now time.Time,
 ) error {
+	s.note("MakeRoomForSession")
+
 	var left []identity.SecretHash
 
 	for hash, session := range s.state().Sessions {
@@ -204,6 +208,8 @@ func (s *store) dropSession(hash identity.SecretHash) {
 
 //nolint:gocritic // The port fixes this signature.
 func (s *store) SaveSession(_ context.Context, session identity.Session, hash identity.SecretHash) error {
+	s.note("SaveSession")
+
 	s.state().Sessions[hash] = session
 
 	if person, found := s.state().People[session.PersonID]; found {

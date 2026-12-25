@@ -21,8 +21,11 @@ const (
 	exitFailed = 1
 	exitUsage  = 2
 
-	readHeaderTimeout  = 5 * time.Second
-	requestTimeout     = 30 * time.Second
+	readHeaderTimeout = 5 * time.Second
+	requestTimeout    = 30 * time.Second
+	// How long requests that were cancelled at a stop get to tidy up, which is to give back the tries they counted.
+	// With SHUTDOWN_TIMEOUT's default it stays under the 30 seconds after which Render kills.
+	tidyWithin         = 5 * time.Second
 	idleTimeout        = 2 * time.Minute
 	healthcheckTimeout = 3 * time.Second
 	maxHeaderBytes     = 16 << 10
@@ -203,13 +206,18 @@ func listen(ctx context.Context, config *Config, handler http.Handler, logger *s
 	drain, cancel := context.WithTimeout(context.WithoutCancel(ctx), config.ShutdownTimeout)
 	defer cancel()
 
-	if err := server.Shutdown(drain); err != nil {
-		cancelRequests()
-
-		return errors.Join(fmt.Errorf("shut down: %w", err), server.Close())
+	err := server.Shutdown(drain)
+	if err == nil {
+		return nil
 	}
 
-	return nil
+	cancelRequests()
+
+	// Shutdown again only waits: the listener is shut already. It returns when the handlers have.
+	tidy, cancelTidy := context.WithTimeout(context.WithoutCancel(ctx), tidyWithin)
+	defer cancelTidy()
+
+	return errors.Join(fmt.Errorf("shut down: %w", err), server.Shutdown(tidy), server.Close())
 }
 
 // healthcheck asks the API in the same container whether it is up. The image has no shell or curl to do it with.

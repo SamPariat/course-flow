@@ -44,7 +44,7 @@ const (
 // cheap is what a password costs in the tests that sign in often. Only a test can ask for it: the program passes
 // passwords.DefaultSettings, and no setting changes that.
 func cheap() passwords.Settings {
-	return passwords.Settings{MemoryKiB: 64, Rounds: 1, Lanes: 1, AtOnce: 2, Wait: time.Minute}
+	return passwords.Settings{MemoryKiB: 64, Rounds: 1, Lanes: 1, AtOnce: 2, Wait: time.Minute, Reserve: 0}
 }
 
 // environment is what the API of these tests is started with. A later entry takes the place of an earlier one.

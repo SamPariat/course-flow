@@ -325,7 +325,8 @@ func (s *authStore) held(ctx context.Context, doing string, id uuid.UUID, lockin
 	}
 
 	row, err := s.q.FindAccount(ctx, id)
-	if locking != nil {
+	// Nobody was there to lock, and the read says nothing new. A read that failed by itself is what went wrong.
+	if locking != nil && (err == nil || errors.Is(err, pgx.ErrNoRows)) {
 		err = locking
 	}
 

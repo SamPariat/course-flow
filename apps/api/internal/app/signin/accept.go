@@ -333,7 +333,7 @@ func (u *AcceptInvite) joinByInvite(
 }
 
 // joinByClassLink makes an account whose address nothing vouches for. It ends nothing: an invite that the owner sent to
-// the address has to stay open, for the person it really belongs to.
+// the address has to stay open, for the person it really belongs to. The link is used last: see useLast.
 func (u *AcceptInvite) joinByClassLink(
 	ctx context.Context,
 	store ports.AuthStore,
@@ -347,11 +347,25 @@ func (u *AcceptInvite) joinByClassLink(
 		return SignedIn{}, err
 	}
 
+	return u.useLast(ctx, store, invite, person.ID, in.Present)
+}
+
+// useLast gives the courses of a class link and signs in, and only then takes the use. Every join by the link changes
+// its one row and holds it until the transaction ends, so whatever came after would keep the whole class waiting. When
+// no use is left, the transaction fails and nothing of this stays. Invites are also last in the order of locks.
+func (u *AcceptInvite) useLast(
+	ctx context.Context, store ports.AuthStore, invite *identity.Invite, person uuid.UUID, present identity.Secret,
+) (SignedIn, error) {
+	signedIn, err := u.sessions.enter(ctx, store, invite, person, present)
+	if err != nil {
+		return SignedIn{}, err
+	}
+
 	if err := u.sessions.spend(ctx, store, invite); err != nil {
 		return SignedIn{}, err
 	}
 
-	return u.sessions.enter(ctx, store, invite, person.ID, in.Present)
+	return signedIn, nil
 }
 
 func (u *AcceptInvite) create(
@@ -438,11 +452,7 @@ func (u *AcceptInvite) giveCourses(
 		return u.sessions.start(ctx, store, person.ID, in.Present)
 	}
 
-	if err := u.sessions.spend(ctx, store, invite); err != nil {
-		return SignedIn{}, err
-	}
-
-	return u.sessions.enter(ctx, store, invite, person.ID, in.Present)
+	return u.useLast(ctx, store, invite, person.ID, in.Present)
 }
 
 func hasCourses(person *identity.Person, courseIDs []string) bool {

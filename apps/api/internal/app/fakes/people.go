@@ -242,6 +242,8 @@ func (s *store) FindFirstOwner(context.Context) (identity.Person, error) {
 
 //nolint:gocritic // The port fixes this signature.
 func (s *store) CreatePerson(ctx context.Context, person identity.Person, password identity.PasswordHash) error {
+	s.note("CreatePerson")
+
 	if err := s.fault("CreatePerson"); err != nil {
 		return err
 	}
@@ -266,6 +268,8 @@ func (s *store) CreatePerson(ctx context.Context, person identity.Person, passwo
 }
 
 func (s *store) GiveCourses(ctx context.Context, id uuid.UUID, courseIDs []string) error {
+	s.note("GiveCourses")
+
 	person, err := s.FindPerson(ctx, id)
 	if err != nil {
 		return err
@@ -405,5 +409,7 @@ func (s *store) fault(method string) error {
 
 	return fault.Err
 }
+
+func (s *store) note(call string) { s.database.Calls = append(s.database.Calls, call) }
 
 func (s *store) state() *State { return &s.database.State }
