@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useRef } from 'react';
+import { preload } from 'react-dom';
 
 import { useMotion } from '@/shared/ui/use-motion';
 
@@ -16,6 +17,11 @@ const BULB = { x: 668, y: 146 };
  * slightly in depth with the pointer and the lamplight leans toward it. All of it is decoration over one still picture.
  */
 export function Hero({ alt, children }: { readonly alt: string; readonly children: ReactNode }) {
+  // It is the largest thing on the screen. Announced at the top of the page it comes before the scripts, which would
+  // otherwise take all the connections of a slow phone first. A `picture` is not announced by itself.
+  preload(deskSmall.src, { as: 'image', fetchPriority: 'high', media: '(max-width: 767px)' });
+  preload(desk.src, { as: 'image', fetchPriority: 'high', media: '(min-width: 768px)' });
+
   const motion = useMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const pictureRef = useRef<HTMLDivElement>(null);
