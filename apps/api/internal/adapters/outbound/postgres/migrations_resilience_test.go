@@ -105,3 +105,19 @@ func TestTheAccountsGoDownAndUpAgainWithPeopleInThem(t *testing.T) {
 	assert.Zero(t, world.count(t, "select count(*) from courseflow.users"))
 	assert.Equal(t, 11, world.count(t, "select count(*) from courseflow.catalog_courses"))
 }
+
+// Roles and who is in them belong to the whole server, and whoever grants one holds it until they commit. A migration
+// that has nothing to grant must not wait for that: many databases are migrated on one server at once by the tests.
+func TestAMigrationDoesNotWaitForTheRolesThatAnotherDatabaseHolds(t *testing.T) {
+	t.Parallel()
+
+	elsewhere := direct(t, shared.Database(t))
+	holding, err := elsewhere.Begin(t.Context())
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, holding.Rollback(context.WithoutCancel(t.Context()))) })
+
+	_, err = holding.Exec(t.Context(), "grant courseflow_app, courseflow_auth to current_user with set true")
+	require.NoError(t, err)
+
+	require.NoError(t, migrator(t, shared.Empty(t)).Up(t.Context()))
+}

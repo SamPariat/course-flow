@@ -2,6 +2,9 @@ package passwords
 
 import (
 	"context"
+	"errors"
+	"slices"
+	"strconv"
 	"sync"
 	"testing"
 	"testing/synctest"
@@ -279,7 +282,7 @@ func TestNoMoreWaitThanThereIsRoomFor(t *testing.T) {
 		}
 
 		all = append(all, work.queued(ctx, "four", 20)...)
-		require.ErrorIs(t, <-work.hashFor(ctx, "five"), ports.ErrBusy, "the 201st in all")
+		require.ErrorIs(t, <-work.hashFor(ctx, "four"), ports.ErrBusy, "the 201st in all, of one who waits already")
 		assert.Zero(t, time.Since(start), "refused at once")
 
 		leave()
@@ -374,6 +377,225 @@ func TestATurnThatComesAsTheWaitRunsOutIsNotLost(t *testing.T) {
 			}
 
 			work.bothTurnsAreFree(t)
+		})
+	}
+}
+
+// full takes both turns and every place: 60 wait of one caller, which makes theirs the longest queue, and 35 of each
+// of four others. The newest of the longest, which makes room, is waiting in its own context.
+type full struct {
+	work           *held
+	atWork, others []<-chan error
+	newest         <-chan error
+	leave          context.CancelFunc
+}
+
+func fill(t *testing.T, work *held) full {
+	t.Helper()
+
+	places := full{work: work, atWork: work.queued(t.Context(), "at work", 2)}
+	places.others = work.queued(t.Context(), "one", 59)
+
+	ctx, leave := context.WithCancel(t.Context())
+	places.leave = leave
+	places.newest = work.queued(ctx, "one", 1)[0]
+
+	for _, caller := range []string{"two", "three", "four", "five"} {
+		places.others = append(places.others, work.queued(t.Context(), caller, 35)...)
+	}
+
+	return places
+}
+
+func (f full) stillWaiting(t *testing.T) {
+	t.Helper()
+
+	for _, done := range f.others {
+		assert.False(t, ended(done))
+	}
+}
+
+// drain lets everybody work, and counts who was refused. Nobody is left waiting, never more than two were at work, and
+// both turns are there afterwards.
+func (f full) drain(t *testing.T, more ...<-chan error) int {
+	t.Helper()
+
+	close(f.work.release)
+
+	refused := 0
+
+	for _, done := range slices.Concat(f.atWork, f.others, more) {
+		if err := <-done; errors.Is(err, ports.ErrBusy) {
+			refused++
+		} else {
+			require.NoError(t, err)
+		}
+	}
+
+	f.leave()
+	assert.Equal(t, 2, f.work.most)
+	f.work.bothTurnsAreFree(t)
+
+	return refused
+}
+
+func TestSomebodyNewTakesTheNewestPlaceOfTheLongestQueue(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		places := fill(t, newHeld())
+		start := time.Now()
+
+		newcomer := places.work.queued(t.Context(), "somebody else", 1)[0]
+		assert.False(t, ended(newcomer), "they wait")
+		require.True(t, ended(places.newest), "the newest of the longest queue makes room")
+		require.ErrorIs(t, <-places.newest, ports.ErrBusy)
+		assert.Zero(t, time.Since(start))
+		places.stillWaiting(t)
+
+		assert.Zero(t, places.drain(t, newcomer))
+	})
+}
+
+// Whoever has somebody waiting already gets no more room by evicting, and is refused themselves.
+func TestACallerWhoWaitsAlreadyEvictsNobody(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		places := fill(t, newHeld())
+
+		require.ErrorIs(t, <-places.work.hashFor(t.Context(), "two"), ports.ErrBusy)
+		synctest.Wait()
+		assert.False(t, ended(places.newest))
+		places.stillWaiting(t)
+
+		assert.Zero(t, places.drain(t, places.newest))
+	})
+}
+
+// The places stay counted: however many newcomers there are, 200 wait.
+func TestEvictingDoesNotMakeMorePlaces(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		places := fill(t, newHeld())
+
+		newcomers := make([]<-chan error, 0, 31)
+		newcomers = append(newcomers, places.newest)
+
+		for at := range 30 {
+			newcomers = append(newcomers, places.work.queued(t.Context(), "new "+strconv.Itoa(at), 1)...)
+		}
+
+		assert.Equal(t, 30, places.drain(t, newcomers...))
+	})
+}
+
+// The one who is to make room leaves at that very moment. Whichever is first, one place comes free and no turn is lost.
+func TestEvictingSomebodyWhoIsLeavingLosesNothing(t *testing.T) {
+	t.Parallel()
+
+	for range 100 {
+		synctest.Test(t, func(t *testing.T) {
+			places := fill(t, newHeld())
+
+			go places.leave()
+
+			newcomer := places.work.hashFor(t.Context(), "somebody else")
+
+			synctest.Wait()
+
+			err := <-places.newest
+			assert.True(t, errors.Is(err, context.Canceled) || errors.Is(err, ports.ErrBusy), "%v", err)
+			assert.False(t, ended(newcomer))
+			places.stillWaiting(t)
+
+			// 199 wait besides the newcomer, so there is no place more, and nobody was lost from the count.
+			again := places.work.queued(t.Context(), "and another", 1)[0]
+			assert.False(t, ended(again), "another makes room as before")
+
+			assert.Equal(t, 1, places.drain(t, newcomer, again))
+		})
+	}
+}
+
+// Everybody runs out of time as somebody new comes.
+func TestEvictingAsTheWaitRunsOutLosesNothing(t *testing.T) {
+	t.Parallel()
+
+	for range 100 {
+		synctest.Test(t, func(t *testing.T) {
+			work := newHeld()
+			places := fill(t, work)
+
+			time.Sleep(10 * time.Second)
+
+			newcomer := work.hashFor(t.Context(), "somebody else")
+
+			synctest.Wait()
+
+			for _, done := range append(places.others, places.newest) {
+				require.ErrorIs(t, <-done, ports.ErrBusy)
+			}
+
+			close(work.release)
+
+			if err := <-newcomer; err != nil {
+				require.ErrorIs(t, err, ports.ErrBusy)
+			}
+
+			for _, done := range places.atWork {
+				require.NoError(t, <-done)
+			}
+
+			places.leave()
+			work.bothTurnsAreFree(t)
+		})
+	}
+}
+
+// A turn comes free as somebody new arrives at a full queue.
+func TestEvictingAsATurnComesFreeGivesNoTurnTwice(t *testing.T) {
+	t.Parallel()
+
+	for range 100 {
+		synctest.Test(t, func(t *testing.T) {
+			places := fill(t, newHeld())
+
+			var newcomer <-chan error
+
+			arrived := make(chan struct{})
+
+			go func() {
+				newcomer = places.work.hashFor(t.Context(), "somebody else")
+
+				close(arrived)
+			}()
+
+			places.work.release <- struct{}{}
+
+			<-arrived
+			synctest.Wait()
+			assert.Equal(t, 2, places.work.running)
+
+			// One was at work and is done. Whether the newest made room depends on which came first.
+			refused := 0
+			rest := slices.Concat(places.atWork, places.others, []<-chan error{places.newest, newcomer})
+
+			close(places.work.release)
+
+			for _, done := range rest {
+				if err := <-done; err != nil {
+					require.ErrorIs(t, err, ports.ErrBusy)
+
+					refused++
+				}
+			}
+
+			assert.LessOrEqual(t, refused, 1)
+			assert.Equal(t, 2, places.work.most)
+			places.leave()
+			places.work.bothTurnsAreFree(t)
 		})
 	}
 }

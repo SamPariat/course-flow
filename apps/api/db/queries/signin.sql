@@ -22,7 +22,7 @@ update courseflow.users set last_seen_at = @seen_at::timestamptz where id = @id;
 delete from courseflow.login_sessions
 where user_id = @user_id and (expires_at <= @now or token_hash = @replaced);
 
--- name: KeepLatestSessions :exec
+-- name: KeepLatestSessions :execrows
 -- Ends all but the @kept used last.
 delete from courseflow.login_sessions where id in (
   select s.id from courseflow.login_sessions s where s.user_id = @user_id

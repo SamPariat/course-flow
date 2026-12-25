@@ -224,6 +224,44 @@ func TestAClassLinkWithAKnownAddressNeedsItsPassword(t *testing.T) {
 	assert.False(t, world.Passwords.WorkedInside)
 }
 
+// Otherwise the refused fields would say which addresses have accounts, with no try counted and no use spent.
+func TestAClassLinkRefusesTheSameFieldsForAKnownAndAnUnknownAddress(t *testing.T) {
+	t.Parallel()
+
+	for password, rule := range map[string]string{
+		"x":           refusal.RuleTooFew,
+		"password123": refusal.RuleCommon,
+		"its own":     refusal.RuleOwnAddress,
+	} {
+		for who, email := range map[string]string{
+			"known": "owner@example.com", "unknown": "nobody.here@example.com",
+		} {
+			t.Run(who+" "+rule, func(t *testing.T) {
+				t.Parallel()
+
+				world := fakes.NewWorld()
+				typed := password
+
+				if typed == "its own" {
+					typed = email
+				}
+
+				_, err := send(world, &signin.AcceptInviteInput{
+					Token: classLink(world), Email: email, Password: identity.NewSecret(typed), DisplayName: "Maya",
+					TimeZone: "Nowhere",
+				})
+
+				assertFields(t, err,
+					refusal.Field{Field: "password", Rule: rule},
+					refusal.Field{Field: "timeZone", Rule: refusal.RuleTimeZone})
+				assert.Empty(t, world.Attempts.Failures)
+				assert.Zero(t, world.Passwords.Compared)
+				assert.Zero(t, uses(world, 12))
+			})
+		}
+	}
+}
+
 func TestASuspendedMemberIsToldOnlyAfterTheRightPassword(t *testing.T) {
 	t.Parallel()
 

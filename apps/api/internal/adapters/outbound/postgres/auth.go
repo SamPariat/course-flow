@@ -89,7 +89,16 @@ func (s *authStore) MakeRoomForSession(
 	//nolint:gosec // keep is a small constant of ours.
 	rest := queries.KeepLatestSessionsParams{UserID: person, Kept: int32(keep)}
 
-	return done("end the oldest sessions", s.q.KeepLatestSessions(ctx, rest))
+	ended, err := s.q.KeepLatestSessions(ctx, rest)
+	if err != nil {
+		return storeError("end the oldest sessions", err)
+	}
+
+	if ended == 0 {
+		return nil
+	}
+
+	return s.endDeviceLinks(ctx, person)
 }
 
 // SaveSession also notes that the person was here.
@@ -123,7 +132,7 @@ func (s *authStore) RenewSession(ctx context.Context, id uuid.UUID, usedAt, expi
 }
 
 func (s *authStore) EndSession(ctx context.Context, hash identity.SecretHash) error {
-	_, err := s.q.LockPersonOfSession(ctx, hash[:])
+	person, err := s.q.LockPersonOfSession(ctx, hash[:])
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
 	}
@@ -132,7 +141,11 @@ func (s *authStore) EndSession(ctx context.Context, hash identity.SecretHash) er
 		return storeError("take the person of a session", err)
 	}
 
-	return done("end session", s.q.EndSession(ctx, hash[:]))
+	if err := s.q.EndSession(ctx, hash[:]); err != nil {
+		return storeError("end session", err)
+	}
+
+	return s.endDeviceLinks(ctx, person)
 }
 
 func (s *authStore) RequireSession(ctx context.Context, person, session uuid.UUID) error {
@@ -293,6 +306,12 @@ func (s *authStore) AddAuthAudit(ctx context.Context, person uuid.UUID, entry po
 	}
 
 	return done("add to the audit log", s.q.AddAudit(ctx, params))
+}
+
+// endDeviceLinks goes with every session that is ended: whoever had it may have left a code on the screen. The table
+// does not say which session made a code, so all of the person's go.
+func (s *authStore) endDeviceLinks(ctx context.Context, person uuid.UUID) error {
+	return done("end device links", s.q.EndDeviceLinksOfPerson(ctx, person))
 }
 
 // held reads a person who was just locked. A statement of its own, so that it sees what was committed while the lock
