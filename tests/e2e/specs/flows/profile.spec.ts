@@ -78,9 +78,10 @@ test('a network that drops while a setting is saved is said', async ({ page, con
 test('a session that has ended by the time a setting is saved leads to sign in', async ({ page }) => {
   const api = new FakeApi(page, { who: 'student' });
   await api.start();
-  await onOperation(page, 'UpdateProfile', async (route) =>
-    route.fulfill({ status: 401, json: { errors: [{ message: 'x', extensions: { code: 'SIGNED_OUT' } }] } }),
-  );
+  await onOperation(page, 'UpdateProfile', async (route) => {
+    api.endSession();
+    return route.fulfill({ status: 401, json: { errors: [{ message: 'x', extensions: { code: 'SIGNED_OUT' } }] } });
+  });
   await page.goto('/settings');
   const name = page.getByRole('textbox', { name: 'Your name' });
   await name.fill('Ana B');
