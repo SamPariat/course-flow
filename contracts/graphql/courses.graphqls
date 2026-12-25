@@ -88,8 +88,10 @@ extend type Query {
   managedCourses: [Course!]!
   "One course the person asking may see, or NOT_FOUND."
   course(id: ID!): Course!
-  "Owner only. In the order they were made."
+  "Owner only. The shared ones, in the order they were made."
   subjects: [Subject!]!
+  "Under its shared name. Also one without a course, for the owner, and one that the person asking added. Else NOT_FOUND."
+  subject(id: ID!): Subject!
   "Owner only. The people the course was given to, newest first. `search` looks in names and e-mail addresses."
   courseStudents(
     courseId: ID!

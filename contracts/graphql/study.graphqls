@@ -1,0 +1,310 @@
+# What a student has for themselves. Nobody else reads any of it: not the owner, not an editor.
+#
+# A shared subject has one syllabus for everybody. Ticks, priorities, estimates, notes, study material and marks hang on it,
+# and are each person's own. A subject that somebody added themselves is theirs alone, syllabus and all.
+
+enum Priority {
+  HIGH
+  NORMAL
+  LOW
+}
+
+"A subject as the person asking has it: one that a course of theirs belongs to, or one they added."
+type MySubject {
+  id: ID!
+  "Their own name for it when they gave it one. Content, not interface: never translated."
+  name: String!
+  short: String!
+  "0 to 7: which of the old app's eight subject colours."
+  slot: Int!
+  "They added it themselves."
+  own: Boolean!
+  "Null when it has none yet."
+  syllabus: Syllabus
+  "A document that came with CourseFlow and is not imported yet. Only for whoever may edit the syllabus."
+  receivedId: ID
+  unitCount: Int!
+  topicCount: Int!
+  completedCount: Int!
+  "Share of the topics that are done, 0 to 100. Not rounded."
+  completedPercent: Float!
+  marks: SubjectMarks!
+  "What deleting it would remove, for the question before."
+  footprint: SubjectFootprint!
+  can: SubjectPermissions!
+}
+
+"The person's own things in one subject. The syllabus of a shared subject is not among them: it stays for the others."
+type SubjectFootprint {
+  "Topics with a tick, a priority, an estimate, a review or a bookmark of theirs."
+  topics: Int!
+  notes: Int!
+  studyMaterial: Int!
+  resources: Int!
+  work: Int!
+}
+
+extend type Topic {
+  "What the person asking has recorded about it."
+  mine: TopicState!
+}
+
+type TopicState {
+  status: ProgressStatus!
+  completedAt: DateTime
+  priority: Priority!
+  "How long they expect it to take. Until they say so: 30 minutes, and 10 more for each subtopic."
+  estimateMinutes: Int!
+  "Null while it is not in review."
+  review: TopicReview
+  bookmarked: Boolean!
+  hasNote: Boolean!
+  hasStudyMaterial: Boolean!
+}
+
+"Dated review: due at once, then 1, 3, 7 and 16 days after each time it was revised. After the fifth it is over."
+type TopicReview {
+  "A day, such as 2026-12-19, in the person's time zone and by the hour their day ends."
+  due: String!
+  isDue: Boolean!
+  "1 to `rounds`."
+  round: Int!
+  rounds: Int!
+}
+
+"One topic with its place in the syllabus, and everything the person wrote about it."
+type StudyTopic {
+  topic: Topic!
+  subject: MySubject!
+  unit: UnitName!
+  "In the order of the syllabus, across units."
+  previous: Topic
+  next: Topic
+  "The words of the syllabus that it was read from."
+  source: String
+  "Null when there is none."
+  note: TopicNote
+  "Null when there is none."
+  studyMaterial: StudyMaterial
+}
+
+type UnitName {
+  id: ID!
+  label: String!
+  "Empty when it has none."
+  title: String!
+}
+
+type TopicNote {
+  "Markdown."
+  text: String!
+  "Send it back as `baseVersion`."
+  version: Int!
+  updatedAt: DateTime!
+}
+
+"What the person wrote about a topic. A part they left empty is not shown."
+type StudyMaterial {
+  "Send it back as `baseVersion`."
+  version: Int!
+  objectives: [String!]!
+  "Markdown."
+  notes: String!
+  definitions: [Definition!]!
+  equations: [Equation!]!
+  diagrams: [Diagram!]!
+  examples: [Example!]!
+  solved: [SolvedProblem!]!
+  related: [RelatedTopic!]!
+  updatedAt: DateTime!
+}
+
+type Definition {
+  id: UUID!
+  term: String!
+  definition: String!
+}
+
+type Equation {
+  id: UUID!
+  latex: String!
+  caption: String!
+}
+
+type Diagram {
+  id: UUID!
+  caption: String!
+  "http or https."
+  url: String
+  "The picture itself stays on the device it was added on, under this diagram's id. CourseFlow never has it."
+  pictureOnDevice: Boolean!
+}
+
+type Example {
+  id: UUID!
+  title: String!
+  body: String!
+}
+
+type SolvedProblem {
+  id: UUID!
+  problem: String!
+  solution: String!
+}
+
+type RelatedTopic {
+  id: ID!
+  "Null when it is in no syllabus of theirs any more."
+  topic: StudyTopic
+}
+
+enum WorkKind {
+  ASSIGNMENT
+  QUIZ
+  MIDSEM
+  ENDSEM
+  LAB
+  OTHER
+}
+
+"An assignment or a test, with its day and its marks."
+type Work {
+  id: UUID!
+  kind: WorkKind!
+  title: String!
+  "A day, such as 2026-12-19."
+  date: String!
+  "Null until it is marked. Never without `outOf`."
+  marks: Float
+  outOf: Float
+  done: Boolean!
+  "Not done, and its day is over for this person."
+  overdue: Boolean!
+}
+
+type SubjectMarks {
+  "By day and then by title."
+  work: [Work!]!
+  "Marks received so far. Work that is not marked yet is left out."
+  got: Float!
+  outOf: Float!
+  "Null while nothing is marked. Rounded."
+  percent: Int
+}
+
+"What is left out is not set."
+input WorkInput {
+  subjectId: ID!
+  kind: WorkKind!
+  title: String! @constraint(minLength: 1, maxLength: 120)
+  date: String! @constraint(format: DAY)
+  "Needs `outOf` (`required` on it), and is not more than that (`max`). Two decimals are kept."
+  marks: Float @constraint(min: 0)
+  outOf: Float @constraint(min: 1, max: 1000)
+  done: Boolean! = false
+}
+
+input SaveNoteInput {
+  topicId: ID!
+  "0 when there is none."
+  baseVersion: Int! @constraint(min: 0)
+  "Empty takes the note away."
+  text: String! @constraint(maxLength: 100000)
+}
+
+"All of it: what is left out is gone afterwards. At most 100 in each list, and 200,000 characters together (`max`)."
+input SaveStudyMaterialInput {
+  topicId: ID!
+  "0 when there is none."
+  baseVersion: Int! @constraint(min: 0)
+  "Up to 1,000 characters each."
+  objectives: [String!]!
+  notes: String! @constraint(maxLength: 100000)
+  definitions: [DefinitionInput!]!
+  equations: [EquationInput!]!
+  diagrams: [DiagramInput!]!
+  examples: [ExampleInput!]!
+  solved: [SolvedProblemInput!]!
+  relatedTopicIds: [ID!]!
+}
+
+"The page makes the ids here and below. No two in one list are the same."
+input DefinitionInput {
+  id: UUID!
+  term: String! @constraint(maxLength: 500)
+  definition: String! @constraint(maxLength: 20000)
+}
+
+input EquationInput {
+  id: UUID!
+  latex: String! @constraint(minLength: 1, maxLength: 5000)
+  caption: String! @constraint(maxLength: 500)
+}
+
+input DiagramInput {
+  id: UUID!
+  caption: String! @constraint(maxLength: 500)
+  url: String @constraint(maxLength: 2000, format: WEB_URL)
+  pictureOnDevice: Boolean!
+}
+
+input ExampleInput {
+  id: UUID!
+  title: String! @constraint(maxLength: 500)
+  body: String! @constraint(minLength: 1, maxLength: 50000)
+}
+
+input SolvedProblemInput {
+  id: UUID!
+  problem: String! @constraint(maxLength: 50000)
+  solution: String! @constraint(maxLength: 50000)
+}
+
+extend type Query {
+  "In the person's own order. New ones are at the end."
+  mySubjects: [MySubject!]!
+  "NOT_FOUND for one they do not have, or deleted for themselves."
+  mySubject(id: ID!): MySubject!
+  "A topic that was merged into another answers as that one. NOT_FOUND for one that is in no syllabus of theirs."
+  studyTopic(id: ID!): StudyTopic!
+  "Every topic with a note, by subject and in the order of the syllabus."
+  notedTopics: [StudyTopic!]!
+}
+
+extend type Mutation {
+  """
+  A subject of their own, at most 50. When the short code is that of a shared subject they deleted for themselves, that one
+  comes back instead, under its own name.
+  """
+  addSubject(input: NewSubjectInput!): MySubject! @affects(types: ["MySubject", "LibraryMaterial"])
+  "For themselves only. The name that everybody else sees stays."
+  renameSubject(id: ID!, input: NewSubjectInput!): MySubject! @affects(types: ["MySubject"])
+  "One place up or down in their own list. Returns the whole list."
+  moveSubject(id: ID!, direction: MoveDirection!): [MySubject!]! @affects(types: ["MySubject"])
+  """
+  For themselves only, and for good: everything in `footprint` is gone, and a subject of their own with its syllabus. A shared
+  one stays away until they add its short code again. Returns the rest.
+  """
+  deleteSubject(id: ID!): [MySubject!]!
+    @affects(types: ["MySubject", "TopicState", "StudyTopic", "Resource", "Bookmarks"])
+
+  setTopicStatus(id: ID!, status: ProgressStatus!): StudyTopic! @affects(types: ["TopicState", "MySubject"])
+  setTopicPriority(id: ID!, priority: Priority!): StudyTopic! @affects(types: ["TopicState"])
+  setTopicEstimate(id: ID!, minutes: Int! @constraint(min: 0, max: 6039)): StudyTopic! @affects(types: ["TopicState"])
+  "Taking it out keeps how often it was revised."
+  setTopicInReview(id: ID!, inReview: Boolean!): StudyTopic! @affects(types: ["TopicState"])
+  "One round is done. Nothing happens when it is not due, so a second click counts once."
+  reviewTopic(id: ID!): StudyTopic! @affects(types: ["TopicState"])
+  setTopicBookmark(id: ID!, bookmarked: Boolean!): StudyTopic! @affects(types: ["TopicState", "Bookmarks"])
+
+  "CONFLICT when it was changed since `baseVersion`, on another device for example. Nothing is saved then."
+  saveNote(input: SaveNoteInput!): StudyTopic! @affects(types: ["TopicNote", "TopicState"])
+  "The same. Saving it all empty takes it away."
+  saveStudyMaterial(input: SaveStudyMaterialInput!): StudyTopic! @affects(types: ["StudyMaterial", "TopicState"])
+
+  "At most 500 in one subject."
+  addWork(input: WorkInput!): MySubject! @affects(types: ["SubjectMarks"])
+  "`subjectId` has to be the one it is in."
+  updateWork(id: UUID!, input: WorkInput!): MySubject! @affects(types: ["SubjectMarks"])
+  deleteWork(id: UUID!): MySubject! @affects(types: ["SubjectMarks"])
+}

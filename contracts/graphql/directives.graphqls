@@ -21,6 +21,10 @@ enum ConstraintFormat {
   javascript: and data:.
   """
   HTTPS_URL
+  "The same rules, but http is fine too. Only for links that a person adds for themselves."
+  WEB_URL
+  "A day that exists, such as 2026-12-19."
+  DAY
 }
 
 "Refused with FEATURE_OFF while the flag is off for the person asking."

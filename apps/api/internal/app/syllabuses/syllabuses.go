@@ -11,12 +11,7 @@ import (
 )
 
 // View is a syllabus as the person asking sees it.
-type View struct {
-	Syllabus syllabus.Syllabus
-	Subject  view.Subject
-	// Repeats are the topics that a unit lists more than once.
-	Repeats []syllabus.Repeat
-}
+type View = view.Syllabus
 
 // ReadSyllabusInput is what ReadSyllabus needs.
 type ReadSyllabusInput struct {

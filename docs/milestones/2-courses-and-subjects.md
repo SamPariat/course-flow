@@ -142,3 +142,134 @@ a lost answer it asks for the present state before it lets anybody try again.
 `features/syllabus/view/subject-syllabus.tsx`: `<SubjectSyllabus subjectId importHref />`. Until that is merged it stands empty.
 
 Working at the same time: as in [milestone 1](1-accounts.md#working-at-the-same-time).
+
+## Part B is done when
+
+- A student sees the subjects of their courses without doing anything, ticks topics, writes notes and study material, keeps marks
+  and a library of their own, and finds all of it again on another device.
+- They add a subject of their own, import its syllabus and change it, and nobody else can read or change any of it, the owner
+  included.
+- The owner edits, removes, merges, undoes and replaces the shared syllabus under 100 students, and nothing they wrote is lost.
+- Each page below looks like the old one at all three sizes, filled, empty and with errors.
+
+The contract is `contracts/graphql/{study,resources}.graphqls`, `internal/domain/study` and `internal/ports/study.go`.
+
+## Rules of part B
+
+### Subjects of a student
+
+| Topic               | Rule                                                                                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which               | Those of every course the person may see, as student, as editor, or because it is open to everyone, and those they added. Worked out each time, never copied. The owner has every subject with a course        |
+| Rename, order       | For themselves only. A shared subject has its own name in Admin and for everybody else                                                                                                                         |
+| Delete a shared one | Everything they recorded, wrote and added in it is gone, and it stays hidden. Adding its short code again (their name for it or the shared one, whatever the case) brings it back empty, under its shared name |
+| Delete their own    | With its syllabus                                                                                                                                                                                              |
+| Lose the course     | The subject and all in it disappear from the pages, and are kept. They are there again with the course                                                                                                         |
+| Their own           | `access.Subject.OwnerID` is set. The id is random, `my_` and 20 characters. Two may have the same short code, also that of a shared one                                                                        |
+| Its syllabus        | The same use cases as for a shared one: import, change, merge, undo, remove. No received documents. **No audit entry:** the audit log is for Admin                                                             |
+
+**The owner's rule in Cedar allows everything**, so a `forbid` has to keep everybody but the person from a subject with
+`OwnerID`, with every action. In SQL the owner has no way to them either: `is_owner()` may only open rows without an owner.
+Admin's lists and `HoldCatalogue` never show one.
+
+### What hangs on a topic
+
+Status, priority, estimate, review and bookmark are one row for each person and topic; note and study material are one row each,
+with a version that never goes back.
+
+- **A removed topic** is in no list, and `studyTopic` answers `NOT_FOUND`. Its rows stay, and are there again when it comes back.
+- **A merged topic** answers as the one it became, over every step of a chain (A became B, B became C). Nothing is copied when an
+  editor merges, so Undo has nothing to put back.
+- **What the kept topic shows** is worked out when it is read, by one rule for each part: a copy counts as long as the part was
+  not written under the kept topic **after** the merge. Whoever writes after the merge has seen both, and writes the whole.
+  Parts are joined as `mergeTopics` in `legacy/src/store/actions.ts` does: the furthest status, both notes with an empty line
+  between them, and for the rest the kept topic's, or else the first copy's that has one. The version of a note or of study
+  material is the sum of those that count, and a change saves that sum plus one.
+- **Estimate:** 30 minutes and 10 for each subtopic, from today's syllabus, until the person sets one. Setting the same again
+  changes nothing.
+- **Review** is `topicReview` in `legacy/src/lib/review.ts`. A day is the person's: their time zone, and the hour their day ends.
+- **Study material:** parts that are empty are dropped as `save` in `legacy/src/pages/TopicEdit.tsx` does. A related topic that is
+  not theirs is refused with `NOT_FOUND`.
+
+### Marks, library and bookmarks
+
+- Marks follow `legacy/src/lib/assessments.ts`, with two decimals.
+- A resource's subject, unit and topic have to be the person's, and the unit and topic in that subject. A unit that is gone is
+  forgotten. A topic that was removed is not shown, and one that was merged shows as the one it became.
+- Which fields a type has is `TYPE_FIELDS` in `legacy/src/components/resources/resourceMeta.ts`. A playlist's status follows from
+  its videos as in `patchVideos`.
+- A text such as "Paging 14:32" is read in the browser (`legacy/src/lib/duration.ts`), because it shows what it read while
+  somebody types. The API takes seconds.
+- Ticking a video of a playlist here ticks nothing else. The planner and the player come later.
+
+### On the person's device
+
+A file of theirs for a resource (up to 25 MB) and a picture of a diagram stay in the browser (IndexedDB), under the id of the
+resource or diagram **and of the person**, as `legacy/src/lib/ownFiles.ts` does. Signing out removes them. HTML and SVG are
+downloaded, never opened inside the app. On another device a line says that the picture is on the device it was added on, and
+the file's name is shown without a link.
+
+### Logs and audit
+
+Nothing of a student goes to the audit log. Names, titles, notes, file names and links never go to a log.
+
+## Pages of part B
+
+| Address                                        | What it is                                                                                                           |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `/subjects`                                    | The subjects as cards. `?new=1` opens the window to add one                                                          |
+| `/subjects/view?id=…`                          | One subject: Units and topics, Marks and deadlines (`&tab=marks`), Source (`&tab=source`). `&unit=…` opens that unit |
+| `/subjects/import?id=…`                        | The import page of part A, with the student's way back. `&doc=…` and `&source=paste` as in the old app               |
+| `/topics`                                      | All topics, with the old app's filters in the address                                                                |
+| `/topics/view?id=…`                            | One topic. `&notes=1` puts the cursor in the note                                                                    |
+| `/topics/edit?id=…`                            | Write study material                                                                                                 |
+| `/classroom?tab=notes`, `library`, `bookmarks` | Notes, the library with the person's own things beside the course's, and bookmarks                                   |
+
+**What stands there until later**
+
+| Part                                                                          | Until then                                                                                                 |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Hours, the next lecture, play buttons                                         | "No lectures are set up for this subject", as in the old app before courses are set up. Milestones 3 and 4 |
+| A topic's lectures and homework, notes on a lecture                           | Left out. Milestone 4                                                                                      |
+| Questions of a topic and a unit, bookmarked questions, the exam rescue button | Left out. Milestone 5                                                                                      |
+| Date of an exam from the planner                                              | "Add your exam date", as in the old app without one. Milestone 3                                           |
+| Description, difficulty and "study after" of a topic                          | The old app has no screen left that sets them. They come with the backup file in milestone 6               |
+
+**Different on purpose**
+
+- Edit syllabus, Replace, Remove, Merge and "Review and import" are there only for whoever may edit the syllabus. For a shared
+  subject the line "Changes reach everyone who has this subject." stands with them.
+- The question before deleting a shared subject says that the subject stays for the others, and how to get it back.
+- A topic can be bookmarked nowhere in the old app any more; those that are can be removed. The same here.
+
+**Notes** are saved 0.6 seconds after typing stops, and when the page is left. After `CONFLICT` nothing is lost: the page shows both
+texts, and the person takes one or both. After a lost answer it asks for the present state before it tries again.
+
+**A tick shows at once** and goes back if the API refuses it.
+
+## Database of part B
+
+`00005_subjects.sql`. `subjects` gets `owner_id` (deleted with the person), and short codes are unique among shared ones only.
+`topics` gets `source`, `syllabuses` gets `received_id`; the five that are seeded get both, also when they were changed since.
+New: `my_subjects` (name, short, position, hidden), `topic_states`, `topic_notes`, `study_material`, `work`, `resources`,
+`playlist_videos` and `material_bookmarks`.
+
+- All of them: forced row level security, `user_id = uid()`, for active people. Writing needs a subject that is theirs now.
+- The functions `readable_subjects` and `editable_subjects` know own subjects. Look at everything that uses them, above all
+  `subject_courses`, `taken_topics` (now everybody may ask it: look whether it says too much) and the audit policy.
+- `HoldStudy` takes the person's own row where people come in the order of locks.
+- Removing a person removes all of it. Lists read everything of a person with a fixed number of statements.
+
+## Who builds what in part B
+
+Contracts are the lead's. Everybody starts together; the website builds on made-up answers until the API is there.
+
+| Agent                  | What                                                                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api-builder-core`     | `domain/study`, the use cases in `app/study` and `app/resources`, fakes, own subjects in `app/syllabuses`, `source` in the parser              |
+| `api-builder-platform` | `00005`, stores, Cedar, resolvers with one load for each list, limits and cost, the formats `WEB_URL` and `DAY`, wiring, the permission grid   |
+| `web-builder-app`      | `/subjects`, `/topics` and what is under them                                                                                                  |
+| `web-builder-ui`       | The Classroom's Notes, Library and Bookmarks, files on the device in `shared/`, the new formats in `codegen`, the question of `provider` below |
+
+**The structured data of a public course** names its teacher or channel as `provider` where the catalogue has one, and nothing
+where it does not. CourseFlow does not offer those courses, so it never names itself.

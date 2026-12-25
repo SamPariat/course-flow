@@ -75,6 +75,95 @@ export const CreateClassLinkInputSchema = z.object({
   courseIds: z.array(z.string({ error: 'field.required' }), { error: 'field.invalid' }).optional(),
 });
 
+export const ResourceInputSchema = z.object({
+  type: z.enum(['VIDEO', 'PLAYLIST', 'BOOK', 'READING', 'PDF', 'QUESTIONS', 'REVISION', 'CUSTOM'], { error: 'field.required' }),
+  title: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(200), { error: 'field.tooLong' }),
+  subjectId: z.string({ error: 'field.required' }),
+  unitId: z.string({ error: 'field.required' }).nullish(),
+  topicId: z.string({ error: 'field.required' }).nullish(),
+  url: z.string({ error: 'field.required' }).refine(isAtMost(2000), { error: 'field.tooLong' }).nullish(),
+  fileName: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(255), { error: 'field.tooLong' }).nullish(),
+  minutes: z.int({ error: 'field.required' }).min(0, { error: 'field.tooSmall' }).max(60000, { error: 'field.tooBig' }).nullish(),
+  chapter: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(100), { error: 'field.tooLong' }).nullish(),
+  pages: z.int({ error: 'field.required' }).min(1, { error: 'field.tooSmall' }).max(100000, { error: 'field.tooBig' }).nullish(),
+  questions: z.int({ error: 'field.required' }).min(1, { error: 'field.tooSmall' }).max(100000, { error: 'field.tooBig' }).nullish(),
+  priority: z.enum(['HIGH', 'NORMAL', 'LOW'], { error: 'field.required' }).optional(),
+  status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'], { error: 'field.required' }).optional(),
+  notes: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(5000), { error: 'field.tooLong' }).nullish(),
+});
+
+export const NewVideoInputSchema = z.object({
+  title: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(300), { error: 'field.tooLong' }),
+  seconds: z.int({ error: 'field.required' }).min(0, { error: 'field.tooSmall' }).max(360000, { error: 'field.tooBig' }).optional(),
+  url: z.string({ error: 'field.required' }).refine(isAtMost(2000), { error: 'field.tooLong' }).nullish(),
+});
+
+export const UpdateVideoInputSchema = z.object({
+  title: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(300), { error: 'field.tooLong' }).nullish(),
+  seconds: z.int({ error: 'field.required' }).min(0, { error: 'field.tooSmall' }).max(360000, { error: 'field.tooBig' }).nullish(),
+  watched: z.boolean({ error: 'field.required' }).nullish(),
+});
+
+export const WorkInputSchema = z.object({
+  subjectId: z.string({ error: 'field.required' }),
+  kind: z.enum(['ASSIGNMENT', 'QUIZ', 'MIDSEM', 'ENDSEM', 'LAB', 'OTHER'], { error: 'field.required' }),
+  title: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(120), { error: 'field.tooLong' }),
+  date: z.string({ error: 'field.required' }),
+  marks: z.string({ error: 'field.required' }).nullish(),
+  outOf: z.string({ error: 'field.required' }).nullish(),
+  done: z.boolean({ error: 'field.required' }).optional(),
+});
+
+export const SaveNoteInputSchema = z.object({
+  topicId: z.string({ error: 'field.required' }),
+  baseVersion: z.int({ error: 'field.required' }).min(0, { error: 'field.tooSmall' }),
+  text: z.string({ error: 'field.required' }).refine(isAtMost(100000), { error: 'field.tooLong' }),
+});
+
+export const DefinitionInputSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  term: z.string({ error: 'field.required' }).refine(isAtMost(500), { error: 'field.tooLong' }),
+  definition: z.string({ error: 'field.required' }).refine(isAtMost(20000), { error: 'field.tooLong' }),
+});
+
+export const EquationInputSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  latex: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(5000), { error: 'field.tooLong' }),
+  caption: z.string({ error: 'field.required' }).refine(isAtMost(500), { error: 'field.tooLong' }),
+});
+
+export const DiagramInputSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  caption: z.string({ error: 'field.required' }).refine(isAtMost(500), { error: 'field.tooLong' }),
+  url: z.string({ error: 'field.required' }).refine(isAtMost(2000), { error: 'field.tooLong' }).nullish(),
+  pictureOnDevice: z.boolean({ error: 'field.required' }),
+});
+
+export const ExampleInputSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  title: z.string({ error: 'field.required' }).refine(isAtMost(500), { error: 'field.tooLong' }),
+  body: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(50000), { error: 'field.tooLong' }),
+});
+
+export const SolvedProblemInputSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  problem: z.string({ error: 'field.required' }).refine(isAtMost(50000), { error: 'field.tooLong' }),
+  solution: z.string({ error: 'field.required' }).refine(isAtMost(50000), { error: 'field.tooLong' }),
+});
+
+export const SaveStudyMaterialInputSchema = z.object({
+  topicId: z.string({ error: 'field.required' }),
+  baseVersion: z.int({ error: 'field.required' }).min(0, { error: 'field.tooSmall' }),
+  objectives: z.array(z.string({ error: 'field.required' }), { error: 'field.invalid' }),
+  notes: z.string({ error: 'field.required' }).refine(isAtMost(100000), { error: 'field.tooLong' }),
+  definitions: z.array(DefinitionInputSchema, { error: 'field.invalid' }),
+  equations: z.array(EquationInputSchema, { error: 'field.invalid' }),
+  diagrams: z.array(DiagramInputSchema, { error: 'field.invalid' }),
+  examples: z.array(ExampleInputSchema, { error: 'field.invalid' }),
+  solved: z.array(SolvedProblemInputSchema, { error: 'field.invalid' }),
+  relatedTopicIds: z.array(z.string({ error: 'field.required' }), { error: 'field.invalid' }),
+});
+
 export const ImportSyllabusInputSchema = z.object({
   subjectId: z.string({ error: 'field.required' }),
   baseVersion: z.int({ error: 'field.required' }).min(0, { error: 'field.tooSmall' }),
@@ -156,6 +245,10 @@ export const CourseArgsSchema = z.object({
   id: z.string({ error: 'field.required' }),
 });
 
+export const SubjectArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+});
+
 export const CourseStudentsArgsSchema = z.object({
   courseId: z.string({ error: 'field.required' }),
   search: z.string({ error: 'field.required' }).refine(isAtMost(100), { error: 'field.tooLong' }).nullish(),
@@ -188,6 +281,14 @@ export const PeopleArgsSchema = z.object({
 
 export const PreviewPeopleUploadArgsSchema = z.object({
   csv: z.string({ error: 'field.required' }).refine(isAtLeast(1), { error: 'field.required' }).refine(isAtMost(200000), { error: 'field.tooLong' }),
+});
+
+export const MySubjectArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+});
+
+export const StudyTopicArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
 });
 
 export const SyllabusArgsSchema = z.object({
@@ -312,6 +413,123 @@ export const SignOutPersonArgsSchema = z.object({
 });
 
 export const RemovePersonArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+});
+
+export const AddResourceArgsSchema = z.object({
+  input: ResourceInputSchema,
+  videos: z.array(NewVideoInputSchema, { error: 'field.invalid' }).optional(),
+});
+
+export const UpdateResourceArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  input: ResourceInputSchema,
+  videos: z.array(NewVideoInputSchema, { error: 'field.invalid' }).optional(),
+});
+
+export const DeleteResourceArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+});
+
+export const SetResourceStatusArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'], { error: 'field.required' }),
+});
+
+export const SetResourceBookmarkArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  bookmarked: z.boolean({ error: 'field.required' }),
+});
+
+export const SetMaterialBookmarkArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  bookmarked: z.boolean({ error: 'field.required' }),
+});
+
+export const AddVideosArgsSchema = z.object({
+  resourceId: z.uuid({ error: 'field.invalid' }),
+  videos: z.array(NewVideoInputSchema, { error: 'field.invalid' }),
+});
+
+export const UpdateVideoArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  input: UpdateVideoInputSchema,
+});
+
+export const MoveVideoArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  direction: z.enum(['UP', 'DOWN'], { error: 'field.required' }),
+});
+
+export const RemoveVideoArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+});
+
+export const AddSubjectArgsSchema = z.object({
+  input: NewSubjectInputSchema,
+});
+
+export const RenameSubjectArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+  input: NewSubjectInputSchema,
+});
+
+export const MoveSubjectArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+  direction: z.enum(['UP', 'DOWN'], { error: 'field.required' }),
+});
+
+export const DeleteSubjectArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+});
+
+export const SetTopicStatusArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+  status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'], { error: 'field.required' }),
+});
+
+export const SetTopicPriorityArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+  priority: z.enum(['HIGH', 'NORMAL', 'LOW'], { error: 'field.required' }),
+});
+
+export const SetTopicEstimateArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+  minutes: z.int({ error: 'field.required' }).min(0, { error: 'field.tooSmall' }).max(6039, { error: 'field.tooBig' }),
+});
+
+export const SetTopicInReviewArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+  inReview: z.boolean({ error: 'field.required' }),
+});
+
+export const ReviewTopicArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+});
+
+export const SetTopicBookmarkArgsSchema = z.object({
+  id: z.string({ error: 'field.required' }),
+  bookmarked: z.boolean({ error: 'field.required' }),
+});
+
+export const SaveNoteArgsSchema = z.object({
+  input: SaveNoteInputSchema,
+});
+
+export const SaveStudyMaterialArgsSchema = z.object({
+  input: SaveStudyMaterialInputSchema,
+});
+
+export const AddWorkArgsSchema = z.object({
+  input: WorkInputSchema,
+});
+
+export const UpdateWorkArgsSchema = z.object({
+  id: z.uuid({ error: 'field.invalid' }),
+  input: WorkInputSchema,
+});
+
+export const DeleteWorkArgsSchema = z.object({
   id: z.uuid({ error: 'field.invalid' }),
 });
 

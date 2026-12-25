@@ -102,6 +102,9 @@ type Subject struct {
 	// Courses are all its courses, also those the viewer may not see: whoever edits the syllabus needs the switch in
 	// every one of them. Never show the viewer one that ActionReadCourse refuses, nor that there are more.
 	Courses []Course
+	// OwnerID is the person who added it for themselves, and the zero id for a shared one. It is theirs alone: nobody else
+	// may read or change it, an owner of CourseFlow included.
+	OwnerID uuid.UUID
 }
 
 func (App) resource()     {}

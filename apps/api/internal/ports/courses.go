@@ -17,10 +17,11 @@ type CourseStore interface {
 	ListCourses(ctx context.Context) ([]access.Course, error)
 	// FindCourse answers ErrNotFound for one that the person may not see.
 	FindCourse(ctx context.Context, id string) (access.Course, error)
-	// ListSubjects returns those of which the person may see a course, and all of them to an owner. Each has all its
+	// ListSubjects returns the shared ones of which the person may see a course, and all of them to an owner. Each has all its
 	// courses, also those the person may not see.
 	ListSubjects(ctx context.Context) ([]access.Subject, error)
-	// FindSubject answers ErrNotFound for one that ListSubjects leaves out.
+	// FindSubject also finds one that the person added themselves. It answers ErrNotFound for every other one that
+	// ListSubjects leaves out.
 	FindSubject(ctx context.Context, id string) (access.Subject, error)
 	// HoldCatalogue lets one transaction at a time change the catalogue: ids, short codes and places in the order are
 	// chosen by looking at those there are. It returns every id of a course and of a subject that is taken.
@@ -72,6 +73,9 @@ type SyllabusState struct {
 type SyllabusStore interface {
 	// FindSyllabus answers ErrNotFound when the subject has none, or when it is not the person's to see.
 	FindSyllabus(ctx context.Context, subjectID string) (syllabus.Syllabus, error)
+	// ListSyllabi returns those of the subjects that have one and are the person's to see, in one go: the pages of a
+	// student load all of theirs. Like FindSyllabus it leaves out the Source of topics.
+	ListSyllabi(ctx context.Context, subjectIDs []string) ([]syllabus.Syllabus, error)
 	// HoldSyllabus lets one transaction at a time change the subject's syllabus, also when there is none yet.
 	HoldSyllabus(ctx context.Context, subjectID string) (SyllabusState, error)
 	// RemovedTopics returns the topics that are not in the syllabus any more, the one removed last first, and no more
@@ -82,7 +86,8 @@ type SyllabusStore interface {
 	// never goes to another topic: what students wrote hangs on it.
 	TakenTopics(ctx context.Context, ids []string) ([]string, error)
 	// SaveSyllabus stores it as it is given. A topic it does not have any more is marked as removed and never deleted:
-	// what students wrote hangs on it. One that is back loses the mark, and what it was merged into.
+	// what students wrote hangs on it. One that is back loses the mark, and what it was merged into. A topic with an
+	// empty Source keeps the one it has: a syllabus is read without them, and saved again after a change by hand.
 	SaveSyllabus(ctx context.Context, next *syllabus.Syllabus) error
 	// RemoveSyllabus marks all its topics as removed, and keeps the version.
 	RemoveSyllabus(ctx context.Context, subjectID string, now time.Time) error

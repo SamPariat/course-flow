@@ -40,6 +40,8 @@ type AppStore interface {
 	SyllabusStore
 	MaterialStore
 	LibraryStore
+	StudyStore
+	ResourceStore
 	AuditStore
 }
 

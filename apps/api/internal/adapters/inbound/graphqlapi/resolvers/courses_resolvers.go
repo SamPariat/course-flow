@@ -192,6 +192,10 @@ func (r *queryResolver) Subjects(ctx context.Context) ([]*model.Subject, error) 
 	return toSubjects(listed), nil
 }
 
+func (r *queryResolver) Subject(ctx context.Context, id string) (*model.Subject, error) {
+	panic(fmt.Errorf("not implemented: Subject - subject"))
+}
+
 // CourseStudents is the resolver for the courseStudents field.
 func (r *queryResolver) CourseStudents(ctx context.Context, courseID string, search *string, first int, after *string) (*model.PersonConnection, error) {
 	viewer, err := asking(ctx)

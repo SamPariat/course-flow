@@ -36,6 +36,14 @@ type AddUnitInput struct {
 	Title string `json:"title"`
 }
 
+// What the person bookmarked and still has, in the order they did it. Questions come with milestone 5.
+type Bookmarks struct {
+	Topics    []*StudyTopic `json:"topics"`
+	Resources []*Resource   `json:"resources"`
+	// Empty while the course_material feature is off.
+	Material []*LibraryMaterial `json:"material"`
+}
+
 type Course struct {
 	ID string `json:"id"`
 	// Content, not interface: never translated.
@@ -104,6 +112,35 @@ type CreateCourseInput struct {
 	NewSubject *NewSubjectInput `json:"newSubject,omitempty"`
 }
 
+type Definition struct {
+	ID         uuid.UUID `json:"id"`
+	Term       string    `json:"term"`
+	Definition string    `json:"definition"`
+}
+
+// The page makes the ids here and below. No two in one list are the same.
+type DefinitionInput struct {
+	ID         uuid.UUID `json:"id"`
+	Term       string    `json:"term"`
+	Definition string    `json:"definition"`
+}
+
+type Diagram struct {
+	ID      uuid.UUID `json:"id"`
+	Caption string    `json:"caption"`
+	// http or https.
+	URL *string `json:"url,omitempty"`
+	// The picture itself stays on the device it was added on, under this diagram's id. CourseFlow never has it.
+	PictureOnDevice bool `json:"pictureOnDevice"`
+}
+
+type DiagramInput struct {
+	ID              uuid.UUID `json:"id"`
+	Caption         string    `json:"caption"`
+	URL             *string   `json:"url,omitempty"`
+	PictureOnDevice bool      `json:"pictureOnDevice"`
+}
+
 type DraftSubtopic struct {
 	Title string          `json:"title"`
 	Flags []*SyllabusFlag `json:"flags"`
@@ -123,6 +160,30 @@ type DraftUnit struct {
 	Hours  *string         `json:"hours,omitempty"`
 	Flags  []*SyllabusFlag `json:"flags"`
 	Topics []*DraftTopic   `json:"topics"`
+}
+
+type Equation struct {
+	ID      uuid.UUID `json:"id"`
+	Latex   string    `json:"latex"`
+	Caption string    `json:"caption"`
+}
+
+type EquationInput struct {
+	ID      uuid.UUID `json:"id"`
+	Latex   string    `json:"latex"`
+	Caption string    `json:"caption"`
+}
+
+type Example struct {
+	ID    uuid.UUID `json:"id"`
+	Title string    `json:"title"`
+	Body  string    `json:"body"`
+}
+
+type ExampleInput struct {
+	ID    uuid.UUID `json:"id"`
+	Title string    `json:"title"`
+	Body  string    `json:"body"`
 }
 
 type FeatureFlag struct {
@@ -187,7 +248,8 @@ type LibraryMaterial struct {
 	Markdown  *string   `json:"markdown,omitempty"`
 	UpdatedAt time.Time `json:"updatedAt"`
 	// The person's own.
-	Status ProgressStatus `json:"status"`
+	Status     ProgressStatus `json:"status"`
+	Bookmarked bool           `json:"bookmarked"`
 }
 
 // One place up or down. At the end of the list it stays where it is.
@@ -205,6 +267,31 @@ type MoveTopicToUnitInput struct {
 type Mutation struct {
 }
 
+// A subject as the person asking has it: one that a course of theirs belongs to, or one they added.
+type MySubject struct {
+	ID string `json:"id"`
+	// Their own name for it when they gave it one. Content, not interface: never translated.
+	Name  string `json:"name"`
+	Short string `json:"short"`
+	// 0 to 7: which of the old app's eight subject colours.
+	Slot int `json:"slot"`
+	// They added it themselves.
+	Own bool `json:"own"`
+	// Null when it has none yet.
+	Syllabus *Syllabus `json:"syllabus,omitempty"`
+	// A document that came with CourseFlow and is not imported yet. Only for whoever may edit the syllabus.
+	ReceivedID     *string `json:"receivedId,omitempty"`
+	UnitCount      int     `json:"unitCount"`
+	TopicCount     int     `json:"topicCount"`
+	CompletedCount int     `json:"completedCount"`
+	// Share of the topics that are done, 0 to 100. Not rounded.
+	CompletedPercent float64       `json:"completedPercent"`
+	Marks            *SubjectMarks `json:"marks"`
+	// What deleting it would remove, for the question before.
+	Footprint *SubjectFootprint   `json:"footprint"`
+	Can       *SubjectPermissions `json:"can"`
+}
+
 // An invite with its link. Only a hash of the link is stored, so this is the one time it can be read.
 type NewInvite struct {
 	Invite *Invite `json:"invite"`
@@ -214,6 +301,12 @@ type NewInvite struct {
 type NewSubjectInput struct {
 	Name  string `json:"name"`
 	Short string `json:"short"`
+}
+
+type NewVideoInput struct {
+	Title   string  `json:"title"`
+	Seconds int     `json:"seconds"`
+	URL     *string `json:"url,omitempty"`
 }
 
 // One line of the uploaded file. It can be invited when `problems` is empty.
@@ -248,6 +341,24 @@ type PersonConnection struct {
 	EndCursor *string `json:"endCursor,omitempty"`
 }
 
+type Playlist struct {
+	Videos           []*PlaylistVideo `json:"videos"`
+	WatchedCount     int              `json:"watchedCount"`
+	TotalSeconds     int              `json:"totalSeconds"`
+	RemainingSeconds int              `json:"remainingSeconds"`
+	// By length, or by number while no video has one. Rounded.
+	Percent int `json:"percent"`
+}
+
+type PlaylistVideo struct {
+	ID    uuid.UUID `json:"id"`
+	Title string    `json:"title"`
+	// 0 while it is not known.
+	Seconds int     `json:"seconds"`
+	URL     *string `json:"url,omitempty"`
+	Watched bool    `json:"watched"`
+}
+
 // Everything here needs a signed-in person; sign-in itself is REST. A refusal carries `extensions.code`, one of:
 // SIGNED_OUT, NOT_ALLOWED, NOT_FOUND, INVALID_INPUT, CONFLICT, FEATURE_OFF, TOO_MANY_REQUESTS, INTERNAL. The message is for
 // developers. The website picks its own words by the code.
@@ -270,9 +381,84 @@ type ReceivedSyllabus struct {
 	Units    []*DraftUnit `json:"units"`
 }
 
+type RelatedTopic struct {
+	ID string `json:"id"`
+	// Null when it is in no syllabus of theirs any more.
+	Topic *StudyTopic `json:"topic,omitempty"`
+}
+
 type RepeatedTopic struct {
 	Keep  *Topic   `json:"keep"`
 	Extra []*Topic `json:"extra"`
+}
+
+type Resource struct {
+	ID      uuid.UUID    `json:"id"`
+	Type    ResourceType `json:"type"`
+	Title   string       `json:"title"`
+	Subject *MySubject   `json:"subject"`
+	Unit    *UnitName    `json:"unit,omitempty"`
+	Topic   *Topic       `json:"topic,omitempty"`
+	// http or https. Never opened by CourseFlow.
+	URL *string `json:"url,omitempty"`
+	// The name of a file that is kept on the person's device under this id. CourseFlow never has the file.
+	FileName *string `json:"fileName,omitempty"`
+	// Null when they gave none. Null for a playlist, whose videos say it.
+	Minutes   *int     `json:"minutes,omitempty"`
+	Chapter   *string  `json:"chapter,omitempty"`
+	Pages     *int     `json:"pages,omitempty"`
+	Questions *int     `json:"questions,omitempty"`
+	Priority  Priority `json:"priority"`
+	// A playlist's follows from its videos.
+	Status ProgressStatus `json:"status"`
+	Notes  *string        `json:"notes,omitempty"`
+	// Null when it is not a playlist.
+	Playlist   *Playlist `json:"playlist,omitempty"`
+	Bookmarked bool      `json:"bookmarked"`
+	UpdatedAt  time.Time `json:"updatedAt"`
+}
+
+// What is left out is not set. A topic says the unit too: `unitId` is only looked at without `topicId`. Fields that the type does
+// not have in the old app's form are refused with `format`. `status` is not looked at for a playlist.
+type ResourceInput struct {
+	Type      ResourceType   `json:"type"`
+	Title     string         `json:"title"`
+	SubjectID string         `json:"subjectId"`
+	UnitID    *string        `json:"unitId,omitempty"`
+	TopicID   *string        `json:"topicId,omitempty"`
+	URL       *string        `json:"url,omitempty"`
+	FileName  *string        `json:"fileName,omitempty"`
+	Minutes   *int           `json:"minutes,omitempty"`
+	Chapter   *string        `json:"chapter,omitempty"`
+	Pages     *int           `json:"pages,omitempty"`
+	Questions *int           `json:"questions,omitempty"`
+	Priority  Priority       `json:"priority"`
+	Status    ProgressStatus `json:"status"`
+	Notes     *string        `json:"notes,omitempty"`
+}
+
+type SaveNoteInput struct {
+	TopicID string `json:"topicId"`
+	// 0 when there is none.
+	BaseVersion int `json:"baseVersion"`
+	// Empty takes the note away.
+	Text string `json:"text"`
+}
+
+// All of it: what is left out is gone afterwards. At most 100 in each list, and 200,000 characters together (`max`).
+type SaveStudyMaterialInput struct {
+	TopicID string `json:"topicId"`
+	// 0 when there is none.
+	BaseVersion int `json:"baseVersion"`
+	// Up to 1,000 characters each.
+	Objectives      []string              `json:"objectives"`
+	Notes           string                `json:"notes"`
+	Definitions     []*DefinitionInput    `json:"definitions"`
+	Equations       []*EquationInput      `json:"equations"`
+	Diagrams        []*DiagramInput       `json:"diagrams"`
+	Examples        []*ExampleInput       `json:"examples"`
+	Solved          []*SolvedProblemInput `json:"solved"`
+	RelatedTopicIds []string              `json:"relatedTopicIds"`
 }
 
 type SignInLink struct {
@@ -283,6 +469,50 @@ type SignInLink struct {
 type SkippedLine struct {
 	Text   string            `json:"text"`
 	Reason SkippedLineReason `json:"reason"`
+}
+
+type SolvedProblem struct {
+	ID       uuid.UUID `json:"id"`
+	Problem  string    `json:"problem"`
+	Solution string    `json:"solution"`
+}
+
+type SolvedProblemInput struct {
+	ID       uuid.UUID `json:"id"`
+	Problem  string    `json:"problem"`
+	Solution string    `json:"solution"`
+}
+
+// What the person wrote about a topic. A part they left empty is not shown.
+type StudyMaterial struct {
+	// Send it back as `baseVersion`.
+	Version    int      `json:"version"`
+	Objectives []string `json:"objectives"`
+	// Markdown.
+	Notes       string           `json:"notes"`
+	Definitions []*Definition    `json:"definitions"`
+	Equations   []*Equation      `json:"equations"`
+	Diagrams    []*Diagram       `json:"diagrams"`
+	Examples    []*Example       `json:"examples"`
+	Solved      []*SolvedProblem `json:"solved"`
+	Related     []*RelatedTopic  `json:"related"`
+	UpdatedAt   time.Time        `json:"updatedAt"`
+}
+
+// One topic with its place in the syllabus, and everything the person wrote about it.
+type StudyTopic struct {
+	Topic   *Topic     `json:"topic"`
+	Subject *MySubject `json:"subject"`
+	Unit    *UnitName  `json:"unit"`
+	// In the order of the syllabus, across units.
+	Previous *Topic `json:"previous,omitempty"`
+	Next     *Topic `json:"next,omitempty"`
+	// The words of the syllabus that it was read from.
+	Source *string `json:"source,omitempty"`
+	// Null when there is none.
+	Note *TopicNote `json:"note,omitempty"`
+	// Null when there is none.
+	StudyMaterial *StudyMaterial `json:"studyMaterial,omitempty"`
 }
 
 // What several courses can share, such as Operating Systems. It has one syllabus, for everybody.
@@ -297,6 +527,26 @@ type Subject struct {
 	// Those the person asking may see.
 	Courses []*Course           `json:"courses"`
 	Can     *SubjectPermissions `json:"can"`
+}
+
+// The person's own things in one subject. The syllabus of a shared subject is not among them: it stays for the others.
+type SubjectFootprint struct {
+	// Topics with a tick, a priority, an estimate, a review or a bookmark of theirs.
+	Topics        int `json:"topics"`
+	Notes         int `json:"notes"`
+	StudyMaterial int `json:"studyMaterial"`
+	Resources     int `json:"resources"`
+	Work          int `json:"work"`
+}
+
+type SubjectMarks struct {
+	// By day and then by title.
+	Work []*Work `json:"work"`
+	// Marks received so far. Work that is not marked yet is left out.
+	Got   float64 `json:"got"`
+	OutOf float64 `json:"outOf"`
+	// Null while nothing is marked. Rounded.
+	Percent *int `json:"percent,omitempty"`
 }
 
 // What the page may offer. The API checks again when it is used.
@@ -328,8 +578,10 @@ type Syllabus struct {
 	ImportedAt time.Time `json:"importedAt"`
 	UpdatedAt  time.Time `json:"updatedAt"`
 	// Changed by hand since it was imported.
-	EditedAfterImport bool    `json:"editedAfterImport"`
-	Units             []*Unit `json:"units"`
+	EditedAfterImport bool `json:"editedAfterImport"`
+	// The document it was read from. Null for every other kind.
+	Received *ReceivedSyllabus `json:"received,omitempty"`
+	Units    []*Unit           `json:"units"`
 	// Topics that a unit lists more than once. Empty when there are none.
 	Repeats []*RepeatedTopic `json:"repeats"`
 }
@@ -380,6 +632,39 @@ type Topic struct {
 	AddedByHand bool            `json:"addedByHand"`
 	Flags       []*SyllabusFlag `json:"flags"`
 	Subtopics   []*Subtopic     `json:"subtopics"`
+	// What the person asking has recorded about it.
+	Mine *TopicState `json:"mine"`
+}
+
+type TopicNote struct {
+	// Markdown.
+	Text string `json:"text"`
+	// Send it back as `baseVersion`.
+	Version   int       `json:"version"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// Dated review: due at once, then 1, 3, 7 and 16 days after each time it was revised. After the fifth it is over.
+type TopicReview struct {
+	// A day, such as 2026-12-19, in the person's time zone and by the hour their day ends.
+	Due   string `json:"due"`
+	IsDue bool   `json:"isDue"`
+	// 1 to `rounds`.
+	Round  int `json:"round"`
+	Rounds int `json:"rounds"`
+}
+
+type TopicState struct {
+	Status      ProgressStatus `json:"status"`
+	CompletedAt *time.Time     `json:"completedAt,omitempty"`
+	Priority    Priority       `json:"priority"`
+	// How long they expect it to take. Until they say so: 30 minutes, and 10 more for each subtopic.
+	EstimateMinutes int `json:"estimateMinutes"`
+	// Null while it is not in review.
+	Review           *TopicReview `json:"review,omitempty"`
+	Bookmarked       bool         `json:"bookmarked"`
+	HasNote          bool         `json:"hasNote"`
+	HasStudyMaterial bool         `json:"hasStudyMaterial"`
 }
 
 type Unit struct {
@@ -392,6 +677,13 @@ type Unit struct {
 	Hours  *string         `json:"hours,omitempty"`
 	Flags  []*SyllabusFlag `json:"flags"`
 	Topics []*Topic        `json:"topics"`
+}
+
+type UnitName struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	// Empty when it has none.
+	Title string `json:"title"`
 }
 
 // What is left out stays as it is.
@@ -440,6 +732,13 @@ type UpdateUnitInput struct {
 	Hours *string `json:"hours,omitempty"`
 }
 
+// What is left out stays as it is.
+type UpdateVideoInput struct {
+	Title   *string `json:"title,omitempty"`
+	Seconds *int    `json:"seconds,omitempty"`
+	Watched *bool   `json:"watched,omitempty"`
+}
+
 type Viewer struct {
 	ID          uuid.UUID `json:"id"`
 	DisplayName string    `json:"displayName"`
@@ -465,6 +764,33 @@ type ViewerPermissions struct {
 	CreateCourses bool `json:"createCourses"`
 }
 
+// An assignment or a test, with its day and its marks.
+type Work struct {
+	ID    uuid.UUID `json:"id"`
+	Kind  WorkKind  `json:"kind"`
+	Title string    `json:"title"`
+	// A day, such as 2026-12-19.
+	Date string `json:"date"`
+	// Null until it is marked. Never without `outOf`.
+	Marks *float64 `json:"marks,omitempty"`
+	OutOf *float64 `json:"outOf,omitempty"`
+	Done  bool     `json:"done"`
+	// Not done, and its day is over for this person.
+	Overdue bool `json:"overdue"`
+}
+
+// What is left out is not set.
+type WorkInput struct {
+	SubjectID string   `json:"subjectId"`
+	Kind      WorkKind `json:"kind"`
+	Title     string   `json:"title"`
+	Date      string   `json:"date"`
+	// Needs `outOf` (`required` on it), and is not more than that (`max`). Two decimals are kept.
+	Marks *float64 `json:"marks,omitempty"`
+	OutOf *float64 `json:"outOf,omitempty"`
+	Done  bool     `json:"done"`
+}
+
 type ConstraintFormat string
 
 const (
@@ -476,6 +802,10 @@ const (
 	// An https address with a host and without a name or password in it, in printable ASCII. Everything else is refused, above all
 	// javascript: and data:.
 	ConstraintFormatHTTPSURL ConstraintFormat = "HTTPS_URL"
+	// The same rules, but http is fine too. Only for links that a person adds for themselves.
+	ConstraintFormatWebURL ConstraintFormat = "WEB_URL"
+	// A day that exists, such as 2026-12-19.
+	ConstraintFormatDay ConstraintFormat = "DAY"
 )
 
 var AllConstraintFormat = []ConstraintFormat{
@@ -483,11 +813,13 @@ var AllConstraintFormat = []ConstraintFormat{
 	ConstraintFormatTimeZone,
 	ConstraintFormatColour,
 	ConstraintFormatHTTPSURL,
+	ConstraintFormatWebURL,
+	ConstraintFormatDay,
 }
 
 func (e ConstraintFormat) IsValid() bool {
 	switch e {
-	case ConstraintFormatEmail, ConstraintFormatTimeZone, ConstraintFormatColour, ConstraintFormatHTTPSURL:
+	case ConstraintFormatEmail, ConstraintFormatTimeZone, ConstraintFormatColour, ConstraintFormatHTTPSURL, ConstraintFormatWebURL, ConstraintFormatDay:
 		return true
 	}
 	return false
@@ -1009,6 +1341,63 @@ func (e PersonStatus) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+type Priority string
+
+const (
+	PriorityHigh   Priority = "HIGH"
+	PriorityNormal Priority = "NORMAL"
+	PriorityLow    Priority = "LOW"
+)
+
+var AllPriority = []Priority{
+	PriorityHigh,
+	PriorityNormal,
+	PriorityLow,
+}
+
+func (e Priority) IsValid() bool {
+	switch e {
+	case PriorityHigh, PriorityNormal, PriorityLow:
+		return true
+	}
+	return false
+}
+
+func (e Priority) String() string {
+	return string(e)
+}
+
+func (e *Priority) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = Priority(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid Priority", str)
+	}
+	return nil
+}
+
+func (e Priority) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *Priority) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e Priority) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 type ProgressStatus string
 
 const (
@@ -1118,6 +1507,73 @@ func (e *ReceivedFormat) UnmarshalJSON(b []byte) error {
 }
 
 func (e ReceivedFormat) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ResourceType string
+
+const (
+	ResourceTypeVideo     ResourceType = "VIDEO"
+	ResourceTypePlaylist  ResourceType = "PLAYLIST"
+	ResourceTypeBook      ResourceType = "BOOK"
+	ResourceTypeReading   ResourceType = "READING"
+	ResourceTypePDF       ResourceType = "PDF"
+	ResourceTypeQuestions ResourceType = "QUESTIONS"
+	ResourceTypeRevision  ResourceType = "REVISION"
+	ResourceTypeCustom    ResourceType = "CUSTOM"
+)
+
+var AllResourceType = []ResourceType{
+	ResourceTypeVideo,
+	ResourceTypePlaylist,
+	ResourceTypeBook,
+	ResourceTypeReading,
+	ResourceTypePDF,
+	ResourceTypeQuestions,
+	ResourceTypeRevision,
+	ResourceTypeCustom,
+}
+
+func (e ResourceType) IsValid() bool {
+	switch e {
+	case ResourceTypeVideo, ResourceTypePlaylist, ResourceTypeBook, ResourceTypeReading, ResourceTypePDF, ResourceTypeQuestions, ResourceTypeRevision, ResourceTypeCustom:
+		return true
+	}
+	return false
+}
+
+func (e ResourceType) String() string {
+	return string(e)
+}
+
+func (e *ResourceType) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ResourceType(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ResourceType", str)
+	}
+	return nil
+}
+
+func (e ResourceType) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ResourceType) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ResourceType) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
@@ -1475,6 +1931,69 @@ func (e *SyllabusMode) UnmarshalJSON(b []byte) error {
 }
 
 func (e SyllabusMode) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type WorkKind string
+
+const (
+	WorkKindAssignment WorkKind = "ASSIGNMENT"
+	WorkKindQuiz       WorkKind = "QUIZ"
+	WorkKindMidsem     WorkKind = "MIDSEM"
+	WorkKindEndsem     WorkKind = "ENDSEM"
+	WorkKindLab        WorkKind = "LAB"
+	WorkKindOther      WorkKind = "OTHER"
+)
+
+var AllWorkKind = []WorkKind{
+	WorkKindAssignment,
+	WorkKindQuiz,
+	WorkKindMidsem,
+	WorkKindEndsem,
+	WorkKindLab,
+	WorkKindOther,
+}
+
+func (e WorkKind) IsValid() bool {
+	switch e {
+	case WorkKindAssignment, WorkKindQuiz, WorkKindMidsem, WorkKindEndsem, WorkKindLab, WorkKindOther:
+		return true
+	}
+	return false
+}
+
+func (e WorkKind) String() string {
+	return string(e)
+}
+
+func (e *WorkKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = WorkKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid WorkKind", str)
+	}
+	return nil
+}
+
+func (e WorkKind) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *WorkKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e WorkKind) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

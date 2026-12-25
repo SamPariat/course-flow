@@ -17,12 +17,14 @@ const (
 
 // Source is what a syllabus was made from. An empty text means there is none.
 type Source struct {
-	Kind       Kind
-	Label      string
-	FileName   string
-	Code       string
-	RawText    string
-	Readings   []string
+	Kind     Kind
+	Label    string
+	FileName string
+	Code     string
+	RawText  string
+	Readings []string
+	// ReceivedID is the document's, for KindReceived.
+	ReceivedID string
 	ImportedAt time.Time
 }
 
@@ -57,8 +59,10 @@ type Topic struct {
 	// Group is the heading it stands under inside its unit.
 	Group       string
 	AddedByHand bool
-	Flags       []Flag
-	Subtopics   []Subtopic
+	// Source is the words it was read from. A stored syllabus is read without them: StudyStore.FindTopicSource has them.
+	Source    string
+	Flags     []Flag
+	Subtopics []Subtopic
 }
 
 // Subtopic is one line under a topic.

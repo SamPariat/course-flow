@@ -134,7 +134,7 @@ func show(
 	out := *current
 	out.Units, out.Source.Readings = unitLists(out.Units), list(out.Source.Readings)
 
-	return View{Syllabus: out, Subject: subject, Repeats: repeatLists(out.Units)}, nil
+	return View{Syllabus: out, Subject: subject, Repeats: repeatLists(out.Units), Mine: nil}, nil
 }
 
 // save stores the syllabus, writes the audit log and shows what was stored.

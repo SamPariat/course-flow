@@ -1,0 +1,129 @@
+# What a student adds to their own library, and what they bookmarked. Like everything in study.graphqls it is theirs alone.
+
+enum ResourceType {
+  VIDEO
+  PLAYLIST
+  BOOK
+  READING
+  PDF
+  QUESTIONS
+  REVISION
+  CUSTOM
+}
+
+type Resource {
+  id: UUID!
+  type: ResourceType!
+  title: String!
+  subject: MySubject!
+  unit: UnitName
+  topic: Topic
+  "http or https. Never opened by CourseFlow."
+  url: String
+  "The name of a file that is kept on the person's device under this id. CourseFlow never has the file."
+  fileName: String
+  "Null when they gave none. Null for a playlist, whose videos say it."
+  minutes: Int
+  chapter: String
+  pages: Int
+  questions: Int
+  priority: Priority!
+  "A playlist's follows from its videos."
+  status: ProgressStatus!
+  notes: String
+  "Null when it is not a playlist."
+  playlist: Playlist
+  bookmarked: Boolean!
+  updatedAt: DateTime!
+}
+
+type Playlist {
+  videos: [PlaylistVideo!]!
+  watchedCount: Int!
+  totalSeconds: Int!
+  remainingSeconds: Int!
+  "By length, or by number while no video has one. Rounded."
+  percent: Int!
+}
+
+type PlaylistVideo {
+  id: UUID!
+  title: String!
+  "0 while it is not known."
+  seconds: Int!
+  url: String
+  watched: Boolean!
+}
+
+"What the person bookmarked and still has, in the order they did it. Questions come with milestone 5."
+type Bookmarks {
+  topics: [StudyTopic!]!
+  resources: [Resource!]!
+  "Empty while the course_material feature is off."
+  material: [LibraryMaterial!]!
+}
+
+extend type LibraryMaterial {
+  bookmarked: Boolean!
+}
+
+"""
+What is left out is not set. A topic says the unit too: `unitId` is only looked at without `topicId`. Fields that the type does
+not have in the old app's form are refused with `format`. `status` is not looked at for a playlist.
+"""
+input ResourceInput {
+  type: ResourceType!
+  title: String! @constraint(minLength: 1, maxLength: 200)
+  subjectId: ID!
+  unitId: ID
+  topicId: ID
+  url: String @constraint(maxLength: 2000, format: WEB_URL)
+  fileName: String @constraint(minLength: 1, maxLength: 255)
+  minutes: Int @constraint(min: 0, max: 60000)
+  chapter: String @constraint(minLength: 1, maxLength: 100)
+  pages: Int @constraint(min: 1, max: 100000)
+  questions: Int @constraint(min: 1, max: 100000)
+  priority: Priority! = NORMAL
+  status: ProgressStatus! = NOT_STARTED
+  notes: String @constraint(minLength: 1, maxLength: 5000)
+}
+
+input NewVideoInput {
+  title: String! @constraint(minLength: 1, maxLength: 300)
+  seconds: Int! = 0 @constraint(min: 0, max: 360000)
+  url: String @constraint(maxLength: 2000, format: WEB_URL)
+}
+
+"What is left out stays as it is."
+input UpdateVideoInput {
+  title: String @constraint(minLength: 1, maxLength: 300)
+  seconds: Int @constraint(min: 0, max: 360000)
+  watched: Boolean
+}
+
+extend type Query {
+  "By subject, and then in the order they were added."
+  myResources: [Resource!]!
+  bookmarks: Bookmarks!
+}
+
+extend type Mutation {
+  "At most 1,000 (`max` on `type`). `videos` only for a playlist, at most 500 in each."
+  addResource(input: ResourceInput!, videos: [NewVideoInput!]! = []): Resource! @affects(types: ["Resource"])
+  "`videos` are added to those it has. A playlist stays a playlist (`format` on `type`)."
+  updateResource(id: UUID!, input: ResourceInput!, videos: [NewVideoInput!]! = []): Resource!
+    @affects(types: ["Resource"])
+  "For good, with its videos and its bookmark. Returns its id, so the page can forget the file it kept."
+  deleteResource(id: UUID!): UUID! @affects(types: ["Resource", "Bookmarks"])
+  "Not for a playlist (`format` on `status`)."
+  setResourceStatus(id: UUID!, status: ProgressStatus!): Resource! @affects(types: ["Resource"])
+  setResourceBookmark(id: UUID!, bookmarked: Boolean!): Resource! @affects(types: ["Resource", "Bookmarks"])
+  setMaterialBookmark(id: UUID!, bookmarked: Boolean!): LibraryMaterial!
+    @feature(flag: COURSE_MATERIAL)
+    @affects(types: ["LibraryMaterial", "Bookmarks"])
+
+  addVideos(resourceId: UUID!, videos: [NewVideoInput!]!): Resource! @affects(types: ["Resource"])
+  updateVideo(id: UUID!, input: UpdateVideoInput!): Resource! @affects(types: ["Resource"])
+  moveVideo(id: UUID!, direction: MoveDirection!): Resource! @affects(types: ["Resource"])
+  removeVideo(id: UUID!): Resource! @affects(types: ["Resource"])
+}

@@ -41,6 +41,12 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	Bookmarks struct {
+		Material  func(childComplexity int) int
+		Resources func(childComplexity int) int
+		Topics    func(childComplexity int) int
+	}
+
 	Course struct {
 		Can        func(childComplexity int) int
 		Colour     func(childComplexity int) int
@@ -75,6 +81,19 @@ type ComplexityRoot struct {
 		Manage       func(childComplexity int) int
 	}
 
+	Definition struct {
+		Definition func(childComplexity int) int
+		ID         func(childComplexity int) int
+		Term       func(childComplexity int) int
+	}
+
+	Diagram struct {
+		Caption         func(childComplexity int) int
+		ID              func(childComplexity int) int
+		PictureOnDevice func(childComplexity int) int
+		URL             func(childComplexity int) int
+	}
+
 	DraftSubtopic struct {
 		Flags func(childComplexity int) int
 		Title func(childComplexity int) int
@@ -94,6 +113,18 @@ type ComplexityRoot struct {
 		Label  func(childComplexity int) int
 		Title  func(childComplexity int) int
 		Topics func(childComplexity int) int
+	}
+
+	Equation struct {
+		Caption func(childComplexity int) int
+		ID      func(childComplexity int) int
+		Latex   func(childComplexity int) int
+	}
+
+	Example struct {
+		Body  func(childComplexity int) int
+		ID    func(childComplexity int) int
+		Title func(childComplexity int) int
 	}
 
 	FeatureFlag struct {
@@ -123,39 +154,62 @@ type ComplexityRoot struct {
 	}
 
 	LibraryMaterial struct {
-		Course    func(childComplexity int) int
-		ID        func(childComplexity int) int
-		Kind      func(childComplexity int) int
-		Markdown  func(childComplexity int) int
-		Status    func(childComplexity int) int
-		Title     func(childComplexity int) int
-		URL       func(childComplexity int) int
-		UpdatedAt func(childComplexity int) int
+		Bookmarked func(childComplexity int) int
+		Course     func(childComplexity int) int
+		ID         func(childComplexity int) int
+		Kind       func(childComplexity int) int
+		Markdown   func(childComplexity int) int
+		Status     func(childComplexity int) int
+		Title      func(childComplexity int) int
+		URL        func(childComplexity int) int
+		UpdatedAt  func(childComplexity int) int
 	}
 
 	Mutation struct {
 		AddMaterial                func(childComplexity int, input model.AddMaterialInput) int
+		AddResource                func(childComplexity int, input model.ResourceInput, videos []*model.NewVideoInput) int
+		AddSubject                 func(childComplexity int, input model.NewSubjectInput) int
+		AddVideos                  func(childComplexity int, resourceID uuid.UUID, videos []*model.NewVideoInput) int
+		AddWork                    func(childComplexity int, input model.WorkInput) int
 		ChangeSyllabus             func(childComplexity int, subjectID string, baseVersion int, change model.SyllabusChangeInput) int
 		CreateClassLink            func(childComplexity int, input model.CreateClassLinkInput) int
 		CreateCourse               func(childComplexity int, input model.CreateCourseInput) int
 		CreateSignInLink           func(childComplexity int, personID uuid.UUID) int
 		DeleteMaterial             func(childComplexity int, id uuid.UUID) int
+		DeleteResource             func(childComplexity int, id uuid.UUID) int
+		DeleteSubject              func(childComplexity int, id string) int
+		DeleteWork                 func(childComplexity int, id uuid.UUID) int
 		GiveCourse                 func(childComplexity int, courseID string, personIds []uuid.UUID) int
 		ImportSyllabus             func(childComplexity int, input model.ImportSyllabusInput) int
 		InvitePeople               func(childComplexity int, people []*model.InvitePersonInput) int
 		MergeRepeatedTopics        func(childComplexity int, subjectID string, baseVersion int) int
 		MoveMaterial               func(childComplexity int, id uuid.UUID, direction model.MoveDirection) int
+		MoveSubject                func(childComplexity int, id string, direction model.MoveDirection) int
+		MoveVideo                  func(childComplexity int, id uuid.UUID, direction model.MoveDirection) int
 		RemoveFeatureFlagException func(childComplexity int, name model.FeatureName, personID uuid.UUID) int
 		RemovePerson               func(childComplexity int, id uuid.UUID) int
 		RemoveSyllabus             func(childComplexity int, subjectID string, baseVersion int) int
+		RemoveVideo                func(childComplexity int, id uuid.UUID) int
+		RenameSubject              func(childComplexity int, id string, input model.NewSubjectInput) int
 		RestoreMaterial            func(childComplexity int, id uuid.UUID) int
 		RestorePerson              func(childComplexity int, id uuid.UUID) int
+		ReviewTopic                func(childComplexity int, id string) int
 		RevokeInvite               func(childComplexity int, id uuid.UUID) int
+		SaveNote                   func(childComplexity int, input model.SaveNoteInput) int
+		SaveStudyMaterial          func(childComplexity int, input model.SaveStudyMaterialInput) int
 		SetCourseEditor            func(childComplexity int, input model.CourseEditorInput) int
 		SetFeatureFlag             func(childComplexity int, name model.FeatureName, enabled bool) int
 		SetFeatureFlagException    func(childComplexity int, name model.FeatureName, personID uuid.UUID, enabled bool) int
+		SetMaterialBookmark        func(childComplexity int, id uuid.UUID, bookmarked bool) int
 		SetMaterialPublished       func(childComplexity int, id uuid.UUID, published bool) int
 		SetMaterialStatus          func(childComplexity int, id uuid.UUID, status model.ProgressStatus) int
+		SetResourceBookmark        func(childComplexity int, id uuid.UUID, bookmarked bool) int
+		SetResourceStatus          func(childComplexity int, id uuid.UUID, status model.ProgressStatus) int
+		SetTopicBookmark           func(childComplexity int, id string, bookmarked bool) int
+		SetTopicEstimate           func(childComplexity int, id string, minutes int) int
+		SetTopicInReview           func(childComplexity int, id string, inReview bool) int
+		SetTopicPriority           func(childComplexity int, id string, priority model.Priority) int
+		SetTopicStatus             func(childComplexity int, id string, status model.ProgressStatus) int
 		SignOutPerson              func(childComplexity int, id uuid.UUID) int
 		SuspendPerson              func(childComplexity int, id uuid.UUID) int
 		TakeCourse                 func(childComplexity int, courseID string, personID uuid.UUID) int
@@ -163,7 +217,27 @@ type ComplexityRoot struct {
 		UpdateCourse               func(childComplexity int, id string, input model.UpdateCourseInput) int
 		UpdateMaterial             func(childComplexity int, input model.UpdateMaterialInput) int
 		UpdateProfile              func(childComplexity int, input model.UpdateProfileInput) int
+		UpdateResource             func(childComplexity int, id uuid.UUID, input model.ResourceInput, videos []*model.NewVideoInput) int
 		UpdateSubject              func(childComplexity int, id string, input model.NewSubjectInput) int
+		UpdateVideo                func(childComplexity int, id uuid.UUID, input model.UpdateVideoInput) int
+		UpdateWork                 func(childComplexity int, id uuid.UUID, input model.WorkInput) int
+	}
+
+	MySubject struct {
+		Can              func(childComplexity int) int
+		CompletedCount   func(childComplexity int) int
+		CompletedPercent func(childComplexity int) int
+		Footprint        func(childComplexity int) int
+		ID               func(childComplexity int) int
+		Marks            func(childComplexity int) int
+		Name             func(childComplexity int) int
+		Own              func(childComplexity int) int
+		ReceivedID       func(childComplexity int) int
+		Short            func(childComplexity int) int
+		Slot             func(childComplexity int) int
+		Syllabus         func(childComplexity int) int
+		TopicCount       func(childComplexity int) int
+		UnitCount        func(childComplexity int) int
 	}
 
 	NewInvite struct {
@@ -197,7 +271,24 @@ type ComplexityRoot struct {
 		Total     func(childComplexity int) int
 	}
 
+	Playlist struct {
+		Percent          func(childComplexity int) int
+		RemainingSeconds func(childComplexity int) int
+		TotalSeconds     func(childComplexity int) int
+		Videos           func(childComplexity int) int
+		WatchedCount     func(childComplexity int) int
+	}
+
+	PlaylistVideo struct {
+		ID      func(childComplexity int) int
+		Seconds func(childComplexity int) int
+		Title   func(childComplexity int) int
+		URL     func(childComplexity int) int
+		Watched func(childComplexity int) int
+	}
+
 	Query struct {
+		Bookmarks           func(childComplexity int) int
 		Course              func(childComplexity int, id string) int
 		CourseEditors       func(childComplexity int, courseID string) int
 		CourseMaterial      func(childComplexity int, courseID string, deleted bool) int
@@ -209,10 +300,16 @@ type ComplexityRoot struct {
 		LibraryMaterial     func(childComplexity int, id uuid.UUID) int
 		ManagedCourses      func(childComplexity int) int
 		MaterialItem        func(childComplexity int, id uuid.UUID) int
+		MyResources         func(childComplexity int) int
+		MySubject           func(childComplexity int, id string) int
+		MySubjects          func(childComplexity int) int
+		NotedTopics         func(childComplexity int) int
 		People              func(childComplexity int, search *string, first int, after *string) int
 		PreviewPeopleUpload func(childComplexity int, csv string) int
 		PreviewSyllabus     func(childComplexity int, subjectID string, text string, mode model.SyllabusMode) int
 		ReceivedSyllabi     func(childComplexity int, subjectID string) int
+		StudyTopic          func(childComplexity int, id string) int
+		Subject             func(childComplexity int, id string) int
 		Subjects            func(childComplexity int) int
 		Syllabus            func(childComplexity int, subjectID string) int
 		Viewer              func(childComplexity int) int
@@ -231,9 +328,35 @@ type ComplexityRoot struct {
 		Units      func(childComplexity int) int
 	}
 
+	RelatedTopic struct {
+		ID    func(childComplexity int) int
+		Topic func(childComplexity int) int
+	}
+
 	RepeatedTopic struct {
 		Extra func(childComplexity int) int
 		Keep  func(childComplexity int) int
+	}
+
+	Resource struct {
+		Bookmarked func(childComplexity int) int
+		Chapter    func(childComplexity int) int
+		FileName   func(childComplexity int) int
+		ID         func(childComplexity int) int
+		Minutes    func(childComplexity int) int
+		Notes      func(childComplexity int) int
+		Pages      func(childComplexity int) int
+		Playlist   func(childComplexity int) int
+		Priority   func(childComplexity int) int
+		Questions  func(childComplexity int) int
+		Status     func(childComplexity int) int
+		Subject    func(childComplexity int) int
+		Title      func(childComplexity int) int
+		Topic      func(childComplexity int) int
+		Type       func(childComplexity int) int
+		URL        func(childComplexity int) int
+		Unit       func(childComplexity int) int
+		UpdatedAt  func(childComplexity int) int
 	}
 
 	SignInLink struct {
@@ -246,6 +369,36 @@ type ComplexityRoot struct {
 		Text   func(childComplexity int) int
 	}
 
+	SolvedProblem struct {
+		ID       func(childComplexity int) int
+		Problem  func(childComplexity int) int
+		Solution func(childComplexity int) int
+	}
+
+	StudyMaterial struct {
+		Definitions func(childComplexity int) int
+		Diagrams    func(childComplexity int) int
+		Equations   func(childComplexity int) int
+		Examples    func(childComplexity int) int
+		Notes       func(childComplexity int) int
+		Objectives  func(childComplexity int) int
+		Related     func(childComplexity int) int
+		Solved      func(childComplexity int) int
+		UpdatedAt   func(childComplexity int) int
+		Version     func(childComplexity int) int
+	}
+
+	StudyTopic struct {
+		Next          func(childComplexity int) int
+		Note          func(childComplexity int) int
+		Previous      func(childComplexity int) int
+		Source        func(childComplexity int) int
+		StudyMaterial func(childComplexity int) int
+		Subject       func(childComplexity int) int
+		Topic         func(childComplexity int) int
+		Unit          func(childComplexity int) int
+	}
+
 	Subject struct {
 		Can     func(childComplexity int) int
 		Courses func(childComplexity int) int
@@ -253,6 +406,21 @@ type ComplexityRoot struct {
 		Name    func(childComplexity int) int
 		Short   func(childComplexity int) int
 		Slot    func(childComplexity int) int
+	}
+
+	SubjectFootprint struct {
+		Notes         func(childComplexity int) int
+		Resources     func(childComplexity int) int
+		StudyMaterial func(childComplexity int) int
+		Topics        func(childComplexity int) int
+		Work          func(childComplexity int) int
+	}
+
+	SubjectMarks struct {
+		Got     func(childComplexity int) int
+		OutOf   func(childComplexity int) int
+		Percent func(childComplexity int) int
+		Work    func(childComplexity int) int
 	}
 
 	SubjectPermissions struct {
@@ -274,6 +442,7 @@ type ComplexityRoot struct {
 		Label             func(childComplexity int) int
 		RawText           func(childComplexity int) int
 		Readings          func(childComplexity int) int
+		Received          func(childComplexity int) int
 		Repeats           func(childComplexity int) int
 		Subject           func(childComplexity int) int
 		Units             func(childComplexity int) int
@@ -299,10 +468,35 @@ type ComplexityRoot struct {
 		Flags       func(childComplexity int) int
 		Group       func(childComplexity int) int
 		ID          func(childComplexity int) int
+		Mine        func(childComplexity int) int
 		Name        func(childComplexity int) int
 		Number      func(childComplexity int) int
 		Subtopics   func(childComplexity int) int
 		Title       func(childComplexity int) int
+	}
+
+	TopicNote struct {
+		Text      func(childComplexity int) int
+		UpdatedAt func(childComplexity int) int
+		Version   func(childComplexity int) int
+	}
+
+	TopicReview struct {
+		Due    func(childComplexity int) int
+		IsDue  func(childComplexity int) int
+		Round  func(childComplexity int) int
+		Rounds func(childComplexity int) int
+	}
+
+	TopicState struct {
+		Bookmarked       func(childComplexity int) int
+		CompletedAt      func(childComplexity int) int
+		EstimateMinutes  func(childComplexity int) int
+		HasNote          func(childComplexity int) int
+		HasStudyMaterial func(childComplexity int) int
+		Priority         func(childComplexity int) int
+		Review           func(childComplexity int) int
+		Status           func(childComplexity int) int
 	}
 
 	Unit struct {
@@ -312,6 +506,12 @@ type ComplexityRoot struct {
 		Label  func(childComplexity int) int
 		Title  func(childComplexity int) int
 		Topics func(childComplexity int) int
+	}
+
+	UnitName struct {
+		ID    func(childComplexity int) int
+		Label func(childComplexity int) int
+		Title func(childComplexity int) int
 	}
 
 	Viewer struct {
@@ -331,6 +531,17 @@ type ComplexityRoot struct {
 		ManageFlags   func(childComplexity int) int
 		ManagePeople  func(childComplexity int) int
 		OpenAdmin     func(childComplexity int) int
+	}
+
+	Work struct {
+		Date    func(childComplexity int) int
+		Done    func(childComplexity int) int
+		ID      func(childComplexity int) int
+		Kind    func(childComplexity int) int
+		Marks   func(childComplexity int) int
+		OutOf   func(childComplexity int) int
+		Overdue func(childComplexity int) int
+		Title   func(childComplexity int) int
 	}
 }
 
@@ -364,6 +575,31 @@ type MutationResolver interface {
 	RestorePerson(ctx context.Context, id uuid.UUID) (*model.Person, error)
 	SignOutPerson(ctx context.Context, id uuid.UUID) (*model.Person, error)
 	RemovePerson(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
+	AddResource(ctx context.Context, input model.ResourceInput, videos []*model.NewVideoInput) (*model.Resource, error)
+	UpdateResource(ctx context.Context, id uuid.UUID, input model.ResourceInput, videos []*model.NewVideoInput) (*model.Resource, error)
+	DeleteResource(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
+	SetResourceStatus(ctx context.Context, id uuid.UUID, status model.ProgressStatus) (*model.Resource, error)
+	SetResourceBookmark(ctx context.Context, id uuid.UUID, bookmarked bool) (*model.Resource, error)
+	SetMaterialBookmark(ctx context.Context, id uuid.UUID, bookmarked bool) (*model.LibraryMaterial, error)
+	AddVideos(ctx context.Context, resourceID uuid.UUID, videos []*model.NewVideoInput) (*model.Resource, error)
+	UpdateVideo(ctx context.Context, id uuid.UUID, input model.UpdateVideoInput) (*model.Resource, error)
+	MoveVideo(ctx context.Context, id uuid.UUID, direction model.MoveDirection) (*model.Resource, error)
+	RemoveVideo(ctx context.Context, id uuid.UUID) (*model.Resource, error)
+	AddSubject(ctx context.Context, input model.NewSubjectInput) (*model.MySubject, error)
+	RenameSubject(ctx context.Context, id string, input model.NewSubjectInput) (*model.MySubject, error)
+	MoveSubject(ctx context.Context, id string, direction model.MoveDirection) ([]*model.MySubject, error)
+	DeleteSubject(ctx context.Context, id string) ([]*model.MySubject, error)
+	SetTopicStatus(ctx context.Context, id string, status model.ProgressStatus) (*model.StudyTopic, error)
+	SetTopicPriority(ctx context.Context, id string, priority model.Priority) (*model.StudyTopic, error)
+	SetTopicEstimate(ctx context.Context, id string, minutes int) (*model.StudyTopic, error)
+	SetTopicInReview(ctx context.Context, id string, inReview bool) (*model.StudyTopic, error)
+	ReviewTopic(ctx context.Context, id string) (*model.StudyTopic, error)
+	SetTopicBookmark(ctx context.Context, id string, bookmarked bool) (*model.StudyTopic, error)
+	SaveNote(ctx context.Context, input model.SaveNoteInput) (*model.StudyTopic, error)
+	SaveStudyMaterial(ctx context.Context, input model.SaveStudyMaterialInput) (*model.StudyTopic, error)
+	AddWork(ctx context.Context, input model.WorkInput) (*model.MySubject, error)
+	UpdateWork(ctx context.Context, id uuid.UUID, input model.WorkInput) (*model.MySubject, error)
+	DeleteWork(ctx context.Context, id uuid.UUID) (*model.MySubject, error)
 	ImportSyllabus(ctx context.Context, input model.ImportSyllabusInput) (*model.Syllabus, error)
 	RemoveSyllabus(ctx context.Context, subjectID string, baseVersion int) (*model.Subject, error)
 	ChangeSyllabus(ctx context.Context, subjectID string, baseVersion int, change model.SyllabusChangeInput) (*model.Syllabus, error)
@@ -376,6 +612,7 @@ type QueryResolver interface {
 	ManagedCourses(ctx context.Context) ([]*model.Course, error)
 	Course(ctx context.Context, id string) (*model.Course, error)
 	Subjects(ctx context.Context) ([]*model.Subject, error)
+	Subject(ctx context.Context, id string) (*model.Subject, error)
 	CourseStudents(ctx context.Context, courseID string, search *string, first int, after *string) (*model.PersonConnection, error)
 	CourseEditors(ctx context.Context, courseID string) ([]*model.CourseEditor, error)
 	FeatureFlags(ctx context.Context) ([]*model.FeatureFlag, error)
@@ -386,6 +623,12 @@ type QueryResolver interface {
 	People(ctx context.Context, search *string, first int, after *string) (*model.PersonConnection, error)
 	Invites(ctx context.Context) ([]*model.Invite, error)
 	PreviewPeopleUpload(ctx context.Context, csv string) ([]*model.PeopleUploadRow, error)
+	MyResources(ctx context.Context) ([]*model.Resource, error)
+	Bookmarks(ctx context.Context) (*model.Bookmarks, error)
+	MySubjects(ctx context.Context) ([]*model.MySubject, error)
+	MySubject(ctx context.Context, id string) (*model.MySubject, error)
+	StudyTopic(ctx context.Context, id string) (*model.StudyTopic, error)
+	NotedTopics(ctx context.Context) ([]*model.StudyTopic, error)
 	Syllabus(ctx context.Context, subjectID string) (*model.Syllabus, error)
 	ReceivedSyllabi(ctx context.Context, subjectID string) ([]*model.ReceivedSyllabus, error)
 	PreviewSyllabus(ctx context.Context, subjectID string, text string, mode model.SyllabusMode) (*model.SyllabusDraft, error)
@@ -408,6 +651,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	ec := newExecutionContext(nil, e, nil)
 	_ = ec
 	switch typeName + "." + field {
+
+	case "Bookmarks.material":
+		if e.ComplexityRoot.Bookmarks.Material == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Bookmarks.Material(childComplexity), true
+	case "Bookmarks.resources":
+		if e.ComplexityRoot.Bookmarks.Resources == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Bookmarks.Resources(childComplexity), true
+	case "Bookmarks.topics":
+		if e.ComplexityRoot.Bookmarks.Topics == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Bookmarks.Topics(childComplexity), true
 
 	case "Course.can":
 		if e.ComplexityRoot.Course.Can == nil {
@@ -545,6 +807,50 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.CoursePermissions.Manage(childComplexity), true
 
+	case "Definition.definition":
+		if e.ComplexityRoot.Definition.Definition == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Definition.Definition(childComplexity), true
+	case "Definition.id":
+		if e.ComplexityRoot.Definition.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Definition.ID(childComplexity), true
+	case "Definition.term":
+		if e.ComplexityRoot.Definition.Term == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Definition.Term(childComplexity), true
+
+	case "Diagram.caption":
+		if e.ComplexityRoot.Diagram.Caption == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Diagram.Caption(childComplexity), true
+	case "Diagram.id":
+		if e.ComplexityRoot.Diagram.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Diagram.ID(childComplexity), true
+	case "Diagram.pictureOnDevice":
+		if e.ComplexityRoot.Diagram.PictureOnDevice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Diagram.PictureOnDevice(childComplexity), true
+	case "Diagram.url":
+		if e.ComplexityRoot.Diagram.URL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Diagram.URL(childComplexity), true
+
 	case "DraftSubtopic.flags":
 		if e.ComplexityRoot.DraftSubtopic.Flags == nil {
 			break
@@ -619,6 +925,44 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DraftUnit.Topics(childComplexity), true
+
+	case "Equation.caption":
+		if e.ComplexityRoot.Equation.Caption == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Equation.Caption(childComplexity), true
+	case "Equation.id":
+		if e.ComplexityRoot.Equation.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Equation.ID(childComplexity), true
+	case "Equation.latex":
+		if e.ComplexityRoot.Equation.Latex == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Equation.Latex(childComplexity), true
+
+	case "Example.body":
+		if e.ComplexityRoot.Example.Body == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Example.Body(childComplexity), true
+	case "Example.id":
+		if e.ComplexityRoot.Example.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Example.ID(childComplexity), true
+	case "Example.title":
+		if e.ComplexityRoot.Example.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Example.Title(childComplexity), true
 
 	case "FeatureFlag.enabled":
 		if e.ComplexityRoot.FeatureFlag.Enabled == nil {
@@ -725,6 +1069,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Invite.Uses(childComplexity), true
 
+	case "LibraryMaterial.bookmarked":
+		if e.ComplexityRoot.LibraryMaterial.Bookmarked == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LibraryMaterial.Bookmarked(childComplexity), true
 	case "LibraryMaterial.course":
 		if e.ComplexityRoot.LibraryMaterial.Course == nil {
 			break
@@ -785,6 +1135,50 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.AddMaterial(childComplexity, args["input"].(model.AddMaterialInput)), true
+	case "Mutation.addResource":
+		if e.ComplexityRoot.Mutation.AddResource == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addResource_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddResource(childComplexity, args["input"].(model.ResourceInput), args["videos"].([]*model.NewVideoInput)), true
+	case "Mutation.addSubject":
+		if e.ComplexityRoot.Mutation.AddSubject == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addSubject_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddSubject(childComplexity, args["input"].(model.NewSubjectInput)), true
+	case "Mutation.addVideos":
+		if e.ComplexityRoot.Mutation.AddVideos == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addVideos_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddVideos(childComplexity, args["resourceId"].(uuid.UUID), args["videos"].([]*model.NewVideoInput)), true
+	case "Mutation.addWork":
+		if e.ComplexityRoot.Mutation.AddWork == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addWork_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddWork(childComplexity, args["input"].(model.WorkInput)), true
 	case "Mutation.changeSyllabus":
 		if e.ComplexityRoot.Mutation.ChangeSyllabus == nil {
 			break
@@ -840,6 +1234,39 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteMaterial(childComplexity, args["id"].(uuid.UUID)), true
+	case "Mutation.deleteResource":
+		if e.ComplexityRoot.Mutation.DeleteResource == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteResource_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteResource(childComplexity, args["id"].(uuid.UUID)), true
+	case "Mutation.deleteSubject":
+		if e.ComplexityRoot.Mutation.DeleteSubject == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteSubject_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteSubject(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteWork":
+		if e.ComplexityRoot.Mutation.DeleteWork == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteWork_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteWork(childComplexity, args["id"].(uuid.UUID)), true
 	case "Mutation.giveCourse":
 		if e.ComplexityRoot.Mutation.GiveCourse == nil {
 			break
@@ -895,6 +1322,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.MoveMaterial(childComplexity, args["id"].(uuid.UUID), args["direction"].(model.MoveDirection)), true
+	case "Mutation.moveSubject":
+		if e.ComplexityRoot.Mutation.MoveSubject == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_moveSubject_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.MoveSubject(childComplexity, args["id"].(string), args["direction"].(model.MoveDirection)), true
+	case "Mutation.moveVideo":
+		if e.ComplexityRoot.Mutation.MoveVideo == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_moveVideo_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.MoveVideo(childComplexity, args["id"].(uuid.UUID), args["direction"].(model.MoveDirection)), true
 	case "Mutation.removeFeatureFlagException":
 		if e.ComplexityRoot.Mutation.RemoveFeatureFlagException == nil {
 			break
@@ -928,6 +1377,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.RemoveSyllabus(childComplexity, args["subjectId"].(string), args["baseVersion"].(int)), true
+	case "Mutation.removeVideo":
+		if e.ComplexityRoot.Mutation.RemoveVideo == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_removeVideo_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RemoveVideo(childComplexity, args["id"].(uuid.UUID)), true
+	case "Mutation.renameSubject":
+		if e.ComplexityRoot.Mutation.RenameSubject == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_renameSubject_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RenameSubject(childComplexity, args["id"].(string), args["input"].(model.NewSubjectInput)), true
 	case "Mutation.restoreMaterial":
 		if e.ComplexityRoot.Mutation.RestoreMaterial == nil {
 			break
@@ -950,6 +1421,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.RestorePerson(childComplexity, args["id"].(uuid.UUID)), true
+	case "Mutation.reviewTopic":
+		if e.ComplexityRoot.Mutation.ReviewTopic == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_reviewTopic_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ReviewTopic(childComplexity, args["id"].(string)), true
 	case "Mutation.revokeInvite":
 		if e.ComplexityRoot.Mutation.RevokeInvite == nil {
 			break
@@ -961,6 +1443,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.RevokeInvite(childComplexity, args["id"].(uuid.UUID)), true
+	case "Mutation.saveNote":
+		if e.ComplexityRoot.Mutation.SaveNote == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_saveNote_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SaveNote(childComplexity, args["input"].(model.SaveNoteInput)), true
+	case "Mutation.saveStudyMaterial":
+		if e.ComplexityRoot.Mutation.SaveStudyMaterial == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_saveStudyMaterial_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SaveStudyMaterial(childComplexity, args["input"].(model.SaveStudyMaterialInput)), true
 	case "Mutation.setCourseEditor":
 		if e.ComplexityRoot.Mutation.SetCourseEditor == nil {
 			break
@@ -994,6 +1498,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SetFeatureFlagException(childComplexity, args["name"].(model.FeatureName), args["personId"].(uuid.UUID), args["enabled"].(bool)), true
+	case "Mutation.setMaterialBookmark":
+		if e.ComplexityRoot.Mutation.SetMaterialBookmark == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setMaterialBookmark_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetMaterialBookmark(childComplexity, args["id"].(uuid.UUID), args["bookmarked"].(bool)), true
 	case "Mutation.setMaterialPublished":
 		if e.ComplexityRoot.Mutation.SetMaterialPublished == nil {
 			break
@@ -1016,6 +1531,83 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SetMaterialStatus(childComplexity, args["id"].(uuid.UUID), args["status"].(model.ProgressStatus)), true
+	case "Mutation.setResourceBookmark":
+		if e.ComplexityRoot.Mutation.SetResourceBookmark == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setResourceBookmark_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetResourceBookmark(childComplexity, args["id"].(uuid.UUID), args["bookmarked"].(bool)), true
+	case "Mutation.setResourceStatus":
+		if e.ComplexityRoot.Mutation.SetResourceStatus == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setResourceStatus_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetResourceStatus(childComplexity, args["id"].(uuid.UUID), args["status"].(model.ProgressStatus)), true
+	case "Mutation.setTopicBookmark":
+		if e.ComplexityRoot.Mutation.SetTopicBookmark == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setTopicBookmark_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetTopicBookmark(childComplexity, args["id"].(string), args["bookmarked"].(bool)), true
+	case "Mutation.setTopicEstimate":
+		if e.ComplexityRoot.Mutation.SetTopicEstimate == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setTopicEstimate_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetTopicEstimate(childComplexity, args["id"].(string), args["minutes"].(int)), true
+	case "Mutation.setTopicInReview":
+		if e.ComplexityRoot.Mutation.SetTopicInReview == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setTopicInReview_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetTopicInReview(childComplexity, args["id"].(string), args["inReview"].(bool)), true
+	case "Mutation.setTopicPriority":
+		if e.ComplexityRoot.Mutation.SetTopicPriority == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setTopicPriority_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetTopicPriority(childComplexity, args["id"].(string), args["priority"].(model.Priority)), true
+	case "Mutation.setTopicStatus":
+		if e.ComplexityRoot.Mutation.SetTopicStatus == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setTopicStatus_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetTopicStatus(childComplexity, args["id"].(string), args["status"].(model.ProgressStatus)), true
 	case "Mutation.signOutPerson":
 		if e.ComplexityRoot.Mutation.SignOutPerson == nil {
 			break
@@ -1093,6 +1685,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateProfile(childComplexity, args["input"].(model.UpdateProfileInput)), true
+	case "Mutation.updateResource":
+		if e.ComplexityRoot.Mutation.UpdateResource == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateResource_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateResource(childComplexity, args["id"].(uuid.UUID), args["input"].(model.ResourceInput), args["videos"].([]*model.NewVideoInput)), true
 	case "Mutation.updateSubject":
 		if e.ComplexityRoot.Mutation.UpdateSubject == nil {
 			break
@@ -1104,6 +1707,113 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateSubject(childComplexity, args["id"].(string), args["input"].(model.NewSubjectInput)), true
+	case "Mutation.updateVideo":
+		if e.ComplexityRoot.Mutation.UpdateVideo == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateVideo_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateVideo(childComplexity, args["id"].(uuid.UUID), args["input"].(model.UpdateVideoInput)), true
+	case "Mutation.updateWork":
+		if e.ComplexityRoot.Mutation.UpdateWork == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateWork_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateWork(childComplexity, args["id"].(uuid.UUID), args["input"].(model.WorkInput)), true
+
+	case "MySubject.can":
+		if e.ComplexityRoot.MySubject.Can == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Can(childComplexity), true
+	case "MySubject.completedCount":
+		if e.ComplexityRoot.MySubject.CompletedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.CompletedCount(childComplexity), true
+	case "MySubject.completedPercent":
+		if e.ComplexityRoot.MySubject.CompletedPercent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.CompletedPercent(childComplexity), true
+	case "MySubject.footprint":
+		if e.ComplexityRoot.MySubject.Footprint == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Footprint(childComplexity), true
+	case "MySubject.id":
+		if e.ComplexityRoot.MySubject.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.ID(childComplexity), true
+	case "MySubject.marks":
+		if e.ComplexityRoot.MySubject.Marks == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Marks(childComplexity), true
+	case "MySubject.name":
+		if e.ComplexityRoot.MySubject.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Name(childComplexity), true
+	case "MySubject.own":
+		if e.ComplexityRoot.MySubject.Own == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Own(childComplexity), true
+	case "MySubject.receivedId":
+		if e.ComplexityRoot.MySubject.ReceivedID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.ReceivedID(childComplexity), true
+	case "MySubject.short":
+		if e.ComplexityRoot.MySubject.Short == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Short(childComplexity), true
+	case "MySubject.slot":
+		if e.ComplexityRoot.MySubject.Slot == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Slot(childComplexity), true
+	case "MySubject.syllabus":
+		if e.ComplexityRoot.MySubject.Syllabus == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.Syllabus(childComplexity), true
+	case "MySubject.topicCount":
+		if e.ComplexityRoot.MySubject.TopicCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.TopicCount(childComplexity), true
+	case "MySubject.unitCount":
+		if e.ComplexityRoot.MySubject.UnitCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MySubject.UnitCount(childComplexity), true
 
 	case "NewInvite.invite":
 		if e.ComplexityRoot.NewInvite.Invite == nil {
@@ -1223,6 +1933,74 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.PersonConnection.Total(childComplexity), true
 
+	case "Playlist.percent":
+		if e.ComplexityRoot.Playlist.Percent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Playlist.Percent(childComplexity), true
+	case "Playlist.remainingSeconds":
+		if e.ComplexityRoot.Playlist.RemainingSeconds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Playlist.RemainingSeconds(childComplexity), true
+	case "Playlist.totalSeconds":
+		if e.ComplexityRoot.Playlist.TotalSeconds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Playlist.TotalSeconds(childComplexity), true
+	case "Playlist.videos":
+		if e.ComplexityRoot.Playlist.Videos == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Playlist.Videos(childComplexity), true
+	case "Playlist.watchedCount":
+		if e.ComplexityRoot.Playlist.WatchedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Playlist.WatchedCount(childComplexity), true
+
+	case "PlaylistVideo.id":
+		if e.ComplexityRoot.PlaylistVideo.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlaylistVideo.ID(childComplexity), true
+	case "PlaylistVideo.seconds":
+		if e.ComplexityRoot.PlaylistVideo.Seconds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlaylistVideo.Seconds(childComplexity), true
+	case "PlaylistVideo.title":
+		if e.ComplexityRoot.PlaylistVideo.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlaylistVideo.Title(childComplexity), true
+	case "PlaylistVideo.url":
+		if e.ComplexityRoot.PlaylistVideo.URL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlaylistVideo.URL(childComplexity), true
+	case "PlaylistVideo.watched":
+		if e.ComplexityRoot.PlaylistVideo.Watched == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlaylistVideo.Watched(childComplexity), true
+
+	case "Query.bookmarks":
+		if e.ComplexityRoot.Query.Bookmarks == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.Bookmarks(childComplexity), true
 	case "Query.course":
 		if e.ComplexityRoot.Query.Course == nil {
 			break
@@ -1320,6 +2098,35 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.MaterialItem(childComplexity, args["id"].(uuid.UUID)), true
+	case "Query.myResources":
+		if e.ComplexityRoot.Query.MyResources == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.MyResources(childComplexity), true
+	case "Query.mySubject":
+		if e.ComplexityRoot.Query.MySubject == nil {
+			break
+		}
+
+		args, err := ec.field_Query_mySubject_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.MySubject(childComplexity, args["id"].(string)), true
+	case "Query.mySubjects":
+		if e.ComplexityRoot.Query.MySubjects == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.MySubjects(childComplexity), true
+	case "Query.notedTopics":
+		if e.ComplexityRoot.Query.NotedTopics == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.NotedTopics(childComplexity), true
 	case "Query.people":
 		if e.ComplexityRoot.Query.People == nil {
 			break
@@ -1364,6 +2171,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.ReceivedSyllabi(childComplexity, args["subjectId"].(string)), true
+	case "Query.studyTopic":
+		if e.ComplexityRoot.Query.StudyTopic == nil {
+			break
+		}
+
+		args, err := ec.field_Query_studyTopic_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.StudyTopic(childComplexity, args["id"].(string)), true
+	case "Query.subject":
+		if e.ComplexityRoot.Query.Subject == nil {
+			break
+		}
+
+		args, err := ec.field_Query_subject_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Subject(childComplexity, args["id"].(string)), true
 	case "Query.subjects":
 		if e.ComplexityRoot.Query.Subjects == nil {
 			break
@@ -1449,6 +2278,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ReceivedSyllabus.Units(childComplexity), true
 
+	case "RelatedTopic.id":
+		if e.ComplexityRoot.RelatedTopic.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RelatedTopic.ID(childComplexity), true
+	case "RelatedTopic.topic":
+		if e.ComplexityRoot.RelatedTopic.Topic == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RelatedTopic.Topic(childComplexity), true
+
 	case "RepeatedTopic.extra":
 		if e.ComplexityRoot.RepeatedTopic.Extra == nil {
 			break
@@ -1461,6 +2303,115 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RepeatedTopic.Keep(childComplexity), true
+
+	case "Resource.bookmarked":
+		if e.ComplexityRoot.Resource.Bookmarked == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Bookmarked(childComplexity), true
+	case "Resource.chapter":
+		if e.ComplexityRoot.Resource.Chapter == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Chapter(childComplexity), true
+	case "Resource.fileName":
+		if e.ComplexityRoot.Resource.FileName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.FileName(childComplexity), true
+	case "Resource.id":
+		if e.ComplexityRoot.Resource.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.ID(childComplexity), true
+	case "Resource.minutes":
+		if e.ComplexityRoot.Resource.Minutes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Minutes(childComplexity), true
+	case "Resource.notes":
+		if e.ComplexityRoot.Resource.Notes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Notes(childComplexity), true
+	case "Resource.pages":
+		if e.ComplexityRoot.Resource.Pages == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Pages(childComplexity), true
+	case "Resource.playlist":
+		if e.ComplexityRoot.Resource.Playlist == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Playlist(childComplexity), true
+	case "Resource.priority":
+		if e.ComplexityRoot.Resource.Priority == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Priority(childComplexity), true
+	case "Resource.questions":
+		if e.ComplexityRoot.Resource.Questions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Questions(childComplexity), true
+	case "Resource.status":
+		if e.ComplexityRoot.Resource.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Status(childComplexity), true
+	case "Resource.subject":
+		if e.ComplexityRoot.Resource.Subject == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Subject(childComplexity), true
+	case "Resource.title":
+		if e.ComplexityRoot.Resource.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Title(childComplexity), true
+	case "Resource.topic":
+		if e.ComplexityRoot.Resource.Topic == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Topic(childComplexity), true
+	case "Resource.type":
+		if e.ComplexityRoot.Resource.Type == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Type(childComplexity), true
+	case "Resource.url":
+		if e.ComplexityRoot.Resource.URL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.URL(childComplexity), true
+	case "Resource.unit":
+		if e.ComplexityRoot.Resource.Unit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.Unit(childComplexity), true
+	case "Resource.updatedAt":
+		if e.ComplexityRoot.Resource.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Resource.UpdatedAt(childComplexity), true
 
 	case "SignInLink.expiresAt":
 		if e.ComplexityRoot.SignInLink.ExpiresAt == nil {
@@ -1487,6 +2438,135 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SkippedLine.Text(childComplexity), true
+
+	case "SolvedProblem.id":
+		if e.ComplexityRoot.SolvedProblem.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SolvedProblem.ID(childComplexity), true
+	case "SolvedProblem.problem":
+		if e.ComplexityRoot.SolvedProblem.Problem == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SolvedProblem.Problem(childComplexity), true
+	case "SolvedProblem.solution":
+		if e.ComplexityRoot.SolvedProblem.Solution == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SolvedProblem.Solution(childComplexity), true
+
+	case "StudyMaterial.definitions":
+		if e.ComplexityRoot.StudyMaterial.Definitions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Definitions(childComplexity), true
+	case "StudyMaterial.diagrams":
+		if e.ComplexityRoot.StudyMaterial.Diagrams == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Diagrams(childComplexity), true
+	case "StudyMaterial.equations":
+		if e.ComplexityRoot.StudyMaterial.Equations == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Equations(childComplexity), true
+	case "StudyMaterial.examples":
+		if e.ComplexityRoot.StudyMaterial.Examples == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Examples(childComplexity), true
+	case "StudyMaterial.notes":
+		if e.ComplexityRoot.StudyMaterial.Notes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Notes(childComplexity), true
+	case "StudyMaterial.objectives":
+		if e.ComplexityRoot.StudyMaterial.Objectives == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Objectives(childComplexity), true
+	case "StudyMaterial.related":
+		if e.ComplexityRoot.StudyMaterial.Related == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Related(childComplexity), true
+	case "StudyMaterial.solved":
+		if e.ComplexityRoot.StudyMaterial.Solved == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Solved(childComplexity), true
+	case "StudyMaterial.updatedAt":
+		if e.ComplexityRoot.StudyMaterial.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.UpdatedAt(childComplexity), true
+	case "StudyMaterial.version":
+		if e.ComplexityRoot.StudyMaterial.Version == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyMaterial.Version(childComplexity), true
+
+	case "StudyTopic.next":
+		if e.ComplexityRoot.StudyTopic.Next == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.Next(childComplexity), true
+	case "StudyTopic.note":
+		if e.ComplexityRoot.StudyTopic.Note == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.Note(childComplexity), true
+	case "StudyTopic.previous":
+		if e.ComplexityRoot.StudyTopic.Previous == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.Previous(childComplexity), true
+	case "StudyTopic.source":
+		if e.ComplexityRoot.StudyTopic.Source == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.Source(childComplexity), true
+	case "StudyTopic.studyMaterial":
+		if e.ComplexityRoot.StudyTopic.StudyMaterial == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.StudyMaterial(childComplexity), true
+	case "StudyTopic.subject":
+		if e.ComplexityRoot.StudyTopic.Subject == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.Subject(childComplexity), true
+	case "StudyTopic.topic":
+		if e.ComplexityRoot.StudyTopic.Topic == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.Topic(childComplexity), true
+	case "StudyTopic.unit":
+		if e.ComplexityRoot.StudyTopic.Unit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StudyTopic.Unit(childComplexity), true
 
 	case "Subject.can":
 		if e.ComplexityRoot.Subject.Can == nil {
@@ -1524,6 +2604,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subject.Slot(childComplexity), true
+
+	case "SubjectFootprint.notes":
+		if e.ComplexityRoot.SubjectFootprint.Notes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectFootprint.Notes(childComplexity), true
+	case "SubjectFootprint.resources":
+		if e.ComplexityRoot.SubjectFootprint.Resources == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectFootprint.Resources(childComplexity), true
+	case "SubjectFootprint.studyMaterial":
+		if e.ComplexityRoot.SubjectFootprint.StudyMaterial == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectFootprint.StudyMaterial(childComplexity), true
+	case "SubjectFootprint.topics":
+		if e.ComplexityRoot.SubjectFootprint.Topics == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectFootprint.Topics(childComplexity), true
+	case "SubjectFootprint.work":
+		if e.ComplexityRoot.SubjectFootprint.Work == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectFootprint.Work(childComplexity), true
+
+	case "SubjectMarks.got":
+		if e.ComplexityRoot.SubjectMarks.Got == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectMarks.Got(childComplexity), true
+	case "SubjectMarks.outOf":
+		if e.ComplexityRoot.SubjectMarks.OutOf == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectMarks.OutOf(childComplexity), true
+	case "SubjectMarks.percent":
+		if e.ComplexityRoot.SubjectMarks.Percent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectMarks.Percent(childComplexity), true
+	case "SubjectMarks.work":
+		if e.ComplexityRoot.SubjectMarks.Work == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubjectMarks.Work(childComplexity), true
 
 	case "SubjectPermissions.editSyllabus":
 		if e.ComplexityRoot.SubjectPermissions.EditSyllabus == nil {
@@ -1599,6 +2735,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Syllabus.Readings(childComplexity), true
+	case "Syllabus.received":
+		if e.ComplexityRoot.Syllabus.Received == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Syllabus.Received(childComplexity), true
 	case "Syllabus.repeats":
 		if e.ComplexityRoot.Syllabus.Repeats == nil {
 			break
@@ -1698,6 +2840,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Topic.ID(childComplexity), true
+	case "Topic.mine":
+		if e.ComplexityRoot.Topic.Mine == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Topic.Mine(childComplexity), true
 	case "Topic.name":
 		if e.ComplexityRoot.Topic.Name == nil {
 			break
@@ -1722,6 +2870,99 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Topic.Title(childComplexity), true
+
+	case "TopicNote.text":
+		if e.ComplexityRoot.TopicNote.Text == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicNote.Text(childComplexity), true
+	case "TopicNote.updatedAt":
+		if e.ComplexityRoot.TopicNote.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicNote.UpdatedAt(childComplexity), true
+	case "TopicNote.version":
+		if e.ComplexityRoot.TopicNote.Version == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicNote.Version(childComplexity), true
+
+	case "TopicReview.due":
+		if e.ComplexityRoot.TopicReview.Due == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicReview.Due(childComplexity), true
+	case "TopicReview.isDue":
+		if e.ComplexityRoot.TopicReview.IsDue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicReview.IsDue(childComplexity), true
+	case "TopicReview.round":
+		if e.ComplexityRoot.TopicReview.Round == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicReview.Round(childComplexity), true
+	case "TopicReview.rounds":
+		if e.ComplexityRoot.TopicReview.Rounds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicReview.Rounds(childComplexity), true
+
+	case "TopicState.bookmarked":
+		if e.ComplexityRoot.TopicState.Bookmarked == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.Bookmarked(childComplexity), true
+	case "TopicState.completedAt":
+		if e.ComplexityRoot.TopicState.CompletedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.CompletedAt(childComplexity), true
+	case "TopicState.estimateMinutes":
+		if e.ComplexityRoot.TopicState.EstimateMinutes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.EstimateMinutes(childComplexity), true
+	case "TopicState.hasNote":
+		if e.ComplexityRoot.TopicState.HasNote == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.HasNote(childComplexity), true
+	case "TopicState.hasStudyMaterial":
+		if e.ComplexityRoot.TopicState.HasStudyMaterial == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.HasStudyMaterial(childComplexity), true
+	case "TopicState.priority":
+		if e.ComplexityRoot.TopicState.Priority == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.Priority(childComplexity), true
+	case "TopicState.review":
+		if e.ComplexityRoot.TopicState.Review == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.Review(childComplexity), true
+	case "TopicState.status":
+		if e.ComplexityRoot.TopicState.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TopicState.Status(childComplexity), true
 
 	case "Unit.flags":
 		if e.ComplexityRoot.Unit.Flags == nil {
@@ -1759,6 +3000,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Unit.Topics(childComplexity), true
+
+	case "UnitName.id":
+		if e.ComplexityRoot.UnitName.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UnitName.ID(childComplexity), true
+	case "UnitName.label":
+		if e.ComplexityRoot.UnitName.Label == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UnitName.Label(childComplexity), true
+	case "UnitName.title":
+		if e.ComplexityRoot.UnitName.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UnitName.Title(childComplexity), true
 
 	case "Viewer.can":
 		if e.ComplexityRoot.Viewer.Can == nil {
@@ -1840,6 +3100,55 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ViewerPermissions.OpenAdmin(childComplexity), true
 
+	case "Work.date":
+		if e.ComplexityRoot.Work.Date == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.Date(childComplexity), true
+	case "Work.done":
+		if e.ComplexityRoot.Work.Done == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.Done(childComplexity), true
+	case "Work.id":
+		if e.ComplexityRoot.Work.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.ID(childComplexity), true
+	case "Work.kind":
+		if e.ComplexityRoot.Work.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.Kind(childComplexity), true
+	case "Work.marks":
+		if e.ComplexityRoot.Work.Marks == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.Marks(childComplexity), true
+	case "Work.outOf":
+		if e.ComplexityRoot.Work.OutOf == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.OutOf(childComplexity), true
+	case "Work.overdue":
+		if e.ComplexityRoot.Work.Overdue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.Overdue(childComplexity), true
+	case "Work.title":
+		if e.ComplexityRoot.Work.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Work.Title(childComplexity), true
+
 	}
 	return 0, false
 }
@@ -1856,11 +3165,20 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CourseEditorInput", ec.unmarshalInputCourseEditorInput),
 			graphql.NewInputUnmarshaler("CreateClassLinkInput", ec.unmarshalInputCreateClassLinkInput),
 			graphql.NewInputUnmarshaler("CreateCourseInput", ec.unmarshalInputCreateCourseInput),
+			graphql.NewInputUnmarshaler("DefinitionInput", ec.unmarshalInputDefinitionInput),
+			graphql.NewInputUnmarshaler("DiagramInput", ec.unmarshalInputDiagramInput),
+			graphql.NewInputUnmarshaler("EquationInput", ec.unmarshalInputEquationInput),
+			graphql.NewInputUnmarshaler("ExampleInput", ec.unmarshalInputExampleInput),
 			graphql.NewInputUnmarshaler("ImportSyllabusInput", ec.unmarshalInputImportSyllabusInput),
 			graphql.NewInputUnmarshaler("InvitePersonInput", ec.unmarshalInputInvitePersonInput),
 			graphql.NewInputUnmarshaler("MoveInput", ec.unmarshalInputMoveInput),
 			graphql.NewInputUnmarshaler("MoveTopicToUnitInput", ec.unmarshalInputMoveTopicToUnitInput),
 			graphql.NewInputUnmarshaler("NewSubjectInput", ec.unmarshalInputNewSubjectInput),
+			graphql.NewInputUnmarshaler("NewVideoInput", ec.unmarshalInputNewVideoInput),
+			graphql.NewInputUnmarshaler("ResourceInput", ec.unmarshalInputResourceInput),
+			graphql.NewInputUnmarshaler("SaveNoteInput", ec.unmarshalInputSaveNoteInput),
+			graphql.NewInputUnmarshaler("SaveStudyMaterialInput", ec.unmarshalInputSaveStudyMaterialInput),
+			graphql.NewInputUnmarshaler("SolvedProblemInput", ec.unmarshalInputSolvedProblemInput),
 			graphql.NewInputUnmarshaler("SyllabusChangeInput", ec.unmarshalInputSyllabusChangeInput),
 			graphql.NewInputUnmarshaler("UpdateCourseInput", ec.unmarshalInputUpdateCourseInput),
 			graphql.NewInputUnmarshaler("UpdateMaterialInput", ec.unmarshalInputUpdateMaterialInput),
@@ -1868,6 +3186,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("UpdateSubtopicInput", ec.unmarshalInputUpdateSubtopicInput),
 			graphql.NewInputUnmarshaler("UpdateTopicInput", ec.unmarshalInputUpdateTopicInput),
 			graphql.NewInputUnmarshaler("UpdateUnitInput", ec.unmarshalInputUpdateUnitInput),
+			graphql.NewInputUnmarshaler("UpdateVideoInput", ec.unmarshalInputUpdateVideoInput),
+			graphql.NewInputUnmarshaler("WorkInput", ec.unmarshalInputWorkInput),
 		)
 	}
 	first := true
@@ -2034,8 +3354,10 @@ extend type Query {
   managedCourses: [Course!]!
   "One course the person asking may see, or NOT_FOUND."
   course(id: ID!): Course!
-  "Owner only. In the order they were made."
+  "Owner only. The shared ones, in the order they were made."
   subjects: [Subject!]!
+  "Under its shared name. Also one without a course, for the owner, and one that the person asking added. Else NOT_FOUND."
+  subject(id: ID!): Subject!
   "Owner only. The people the course was given to, newest first. ` + "`" + `search` + "`" + ` looks in names and e-mail addresses."
   courseStudents(
     courseId: ID!
@@ -2087,6 +3409,10 @@ enum ConstraintFormat {
   javascript: and data:.
   """
   HTTPS_URL
+  "The same rules, but http is fine too. Only for links that a person adds for themselves."
+  WEB_URL
+  "A day that exists, such as 2026-12-19."
+  DAY
 }
 
 "Refused with FEATURE_OFF while the flag is off for the person asking."
@@ -2376,6 +3702,136 @@ extend type Mutation {
   removePerson(id: UUID!): UUID! @affects(types: ["Person", "FeatureFlag", "Invite"])
 }
 `, BuiltIn: false},
+	{Name: "../../../../../../../contracts/graphql/resources.graphqls", Input: `# What a student adds to their own library, and what they bookmarked. Like everything in study.graphqls it is theirs alone.
+
+enum ResourceType {
+  VIDEO
+  PLAYLIST
+  BOOK
+  READING
+  PDF
+  QUESTIONS
+  REVISION
+  CUSTOM
+}
+
+type Resource {
+  id: UUID!
+  type: ResourceType!
+  title: String!
+  subject: MySubject!
+  unit: UnitName
+  topic: Topic
+  "http or https. Never opened by CourseFlow."
+  url: String
+  "The name of a file that is kept on the person's device under this id. CourseFlow never has the file."
+  fileName: String
+  "Null when they gave none. Null for a playlist, whose videos say it."
+  minutes: Int
+  chapter: String
+  pages: Int
+  questions: Int
+  priority: Priority!
+  "A playlist's follows from its videos."
+  status: ProgressStatus!
+  notes: String
+  "Null when it is not a playlist."
+  playlist: Playlist
+  bookmarked: Boolean!
+  updatedAt: DateTime!
+}
+
+type Playlist {
+  videos: [PlaylistVideo!]!
+  watchedCount: Int!
+  totalSeconds: Int!
+  remainingSeconds: Int!
+  "By length, or by number while no video has one. Rounded."
+  percent: Int!
+}
+
+type PlaylistVideo {
+  id: UUID!
+  title: String!
+  "0 while it is not known."
+  seconds: Int!
+  url: String
+  watched: Boolean!
+}
+
+"What the person bookmarked and still has, in the order they did it. Questions come with milestone 5."
+type Bookmarks {
+  topics: [StudyTopic!]!
+  resources: [Resource!]!
+  "Empty while the course_material feature is off."
+  material: [LibraryMaterial!]!
+}
+
+extend type LibraryMaterial {
+  bookmarked: Boolean!
+}
+
+"""
+What is left out is not set. A topic says the unit too: ` + "`" + `unitId` + "`" + ` is only looked at without ` + "`" + `topicId` + "`" + `. Fields that the type does
+not have in the old app's form are refused with ` + "`" + `format` + "`" + `. ` + "`" + `status` + "`" + ` is not looked at for a playlist.
+"""
+input ResourceInput {
+  type: ResourceType!
+  title: String! @constraint(minLength: 1, maxLength: 200)
+  subjectId: ID!
+  unitId: ID
+  topicId: ID
+  url: String @constraint(maxLength: 2000, format: WEB_URL)
+  fileName: String @constraint(minLength: 1, maxLength: 255)
+  minutes: Int @constraint(min: 0, max: 60000)
+  chapter: String @constraint(minLength: 1, maxLength: 100)
+  pages: Int @constraint(min: 1, max: 100000)
+  questions: Int @constraint(min: 1, max: 100000)
+  priority: Priority! = NORMAL
+  status: ProgressStatus! = NOT_STARTED
+  notes: String @constraint(minLength: 1, maxLength: 5000)
+}
+
+input NewVideoInput {
+  title: String! @constraint(minLength: 1, maxLength: 300)
+  seconds: Int! = 0 @constraint(min: 0, max: 360000)
+  url: String @constraint(maxLength: 2000, format: WEB_URL)
+}
+
+"What is left out stays as it is."
+input UpdateVideoInput {
+  title: String @constraint(minLength: 1, maxLength: 300)
+  seconds: Int @constraint(min: 0, max: 360000)
+  watched: Boolean
+}
+
+extend type Query {
+  "By subject, and then in the order they were added."
+  myResources: [Resource!]!
+  bookmarks: Bookmarks!
+}
+
+extend type Mutation {
+  "At most 1,000 (` + "`" + `max` + "`" + ` on ` + "`" + `type` + "`" + `). ` + "`" + `videos` + "`" + ` only for a playlist, at most 500 in each."
+  addResource(input: ResourceInput!, videos: [NewVideoInput!]! = []): Resource! @affects(types: ["Resource"])
+  "` + "`" + `videos` + "`" + ` are added to those it has. A playlist stays a playlist (` + "`" + `format` + "`" + ` on ` + "`" + `type` + "`" + `)."
+  updateResource(id: UUID!, input: ResourceInput!, videos: [NewVideoInput!]! = []): Resource!
+    @affects(types: ["Resource"])
+  "For good, with its videos and its bookmark. Returns its id, so the page can forget the file it kept."
+  deleteResource(id: UUID!): UUID! @affects(types: ["Resource", "Bookmarks"])
+  "Not for a playlist (` + "`" + `format` + "`" + ` on ` + "`" + `status` + "`" + `)."
+  setResourceStatus(id: UUID!, status: ProgressStatus!): Resource! @affects(types: ["Resource"])
+  setResourceBookmark(id: UUID!, bookmarked: Boolean!): Resource! @affects(types: ["Resource", "Bookmarks"])
+  setMaterialBookmark(id: UUID!, bookmarked: Boolean!): LibraryMaterial!
+    @feature(flag: COURSE_MATERIAL)
+    @affects(types: ["LibraryMaterial", "Bookmarks"])
+
+  addVideos(resourceId: UUID!, videos: [NewVideoInput!]!): Resource! @affects(types: ["Resource"])
+  updateVideo(id: UUID!, input: UpdateVideoInput!): Resource! @affects(types: ["Resource"])
+  moveVideo(id: UUID!, direction: MoveDirection!): Resource! @affects(types: ["Resource"])
+  removeVideo(id: UUID!): Resource! @affects(types: ["Resource"])
+}
+`, BuiltIn: false},
 	{Name: "../../../../../../../contracts/graphql/schema.graphqls", Input: `"""
 Everything here needs a signed-in person; sign-in itself is REST. A refusal carries ` + "`" + `extensions.code` + "`" + `, one of:
 SIGNED_OUT, NOT_ALLOWED, NOT_FOUND, INVALID_INPUT, CONFLICT, FEATURE_OFF, TOO_MANY_REQUESTS, INTERNAL. The message is for
@@ -2390,7 +3846,319 @@ type Mutation {
   updateProfile(input: UpdateProfileInput!): Viewer! @affects(types: ["Viewer", "Person"])
 }
 `, BuiltIn: false},
-	{Name: "../../../../../../../contracts/graphql/syllabus.graphqls", Input: `# The one syllabus of a subject. Whoever may see one of its courses can read it.
+	{Name: "../../../../../../../contracts/graphql/study.graphqls", Input: `# What a student has for themselves. Nobody else reads any of it: not the owner, not an editor.
+#
+# A shared subject has one syllabus for everybody. Ticks, priorities, estimates, notes, study material and marks hang on it,
+# and are each person's own. A subject that somebody added themselves is theirs alone, syllabus and all.
+
+enum Priority {
+  HIGH
+  NORMAL
+  LOW
+}
+
+"A subject as the person asking has it: one that a course of theirs belongs to, or one they added."
+type MySubject {
+  id: ID!
+  "Their own name for it when they gave it one. Content, not interface: never translated."
+  name: String!
+  short: String!
+  "0 to 7: which of the old app's eight subject colours."
+  slot: Int!
+  "They added it themselves."
+  own: Boolean!
+  "Null when it has none yet."
+  syllabus: Syllabus
+  "A document that came with CourseFlow and is not imported yet. Only for whoever may edit the syllabus."
+  receivedId: ID
+  unitCount: Int!
+  topicCount: Int!
+  completedCount: Int!
+  "Share of the topics that are done, 0 to 100. Not rounded."
+  completedPercent: Float!
+  marks: SubjectMarks!
+  "What deleting it would remove, for the question before."
+  footprint: SubjectFootprint!
+  can: SubjectPermissions!
+}
+
+"The person's own things in one subject. The syllabus of a shared subject is not among them: it stays for the others."
+type SubjectFootprint {
+  "Topics with a tick, a priority, an estimate, a review or a bookmark of theirs."
+  topics: Int!
+  notes: Int!
+  studyMaterial: Int!
+  resources: Int!
+  work: Int!
+}
+
+extend type Topic {
+  "What the person asking has recorded about it."
+  mine: TopicState!
+}
+
+type TopicState {
+  status: ProgressStatus!
+  completedAt: DateTime
+  priority: Priority!
+  "How long they expect it to take. Until they say so: 30 minutes, and 10 more for each subtopic."
+  estimateMinutes: Int!
+  "Null while it is not in review."
+  review: TopicReview
+  bookmarked: Boolean!
+  hasNote: Boolean!
+  hasStudyMaterial: Boolean!
+}
+
+"Dated review: due at once, then 1, 3, 7 and 16 days after each time it was revised. After the fifth it is over."
+type TopicReview {
+  "A day, such as 2026-12-19, in the person's time zone and by the hour their day ends."
+  due: String!
+  isDue: Boolean!
+  "1 to ` + "`" + `rounds` + "`" + `."
+  round: Int!
+  rounds: Int!
+}
+
+"One topic with its place in the syllabus, and everything the person wrote about it."
+type StudyTopic {
+  topic: Topic!
+  subject: MySubject!
+  unit: UnitName!
+  "In the order of the syllabus, across units."
+  previous: Topic
+  next: Topic
+  "The words of the syllabus that it was read from."
+  source: String
+  "Null when there is none."
+  note: TopicNote
+  "Null when there is none."
+  studyMaterial: StudyMaterial
+}
+
+type UnitName {
+  id: ID!
+  label: String!
+  "Empty when it has none."
+  title: String!
+}
+
+type TopicNote {
+  "Markdown."
+  text: String!
+  "Send it back as ` + "`" + `baseVersion` + "`" + `."
+  version: Int!
+  updatedAt: DateTime!
+}
+
+"What the person wrote about a topic. A part they left empty is not shown."
+type StudyMaterial {
+  "Send it back as ` + "`" + `baseVersion` + "`" + `."
+  version: Int!
+  objectives: [String!]!
+  "Markdown."
+  notes: String!
+  definitions: [Definition!]!
+  equations: [Equation!]!
+  diagrams: [Diagram!]!
+  examples: [Example!]!
+  solved: [SolvedProblem!]!
+  related: [RelatedTopic!]!
+  updatedAt: DateTime!
+}
+
+type Definition {
+  id: UUID!
+  term: String!
+  definition: String!
+}
+
+type Equation {
+  id: UUID!
+  latex: String!
+  caption: String!
+}
+
+type Diagram {
+  id: UUID!
+  caption: String!
+  "http or https."
+  url: String
+  "The picture itself stays on the device it was added on, under this diagram's id. CourseFlow never has it."
+  pictureOnDevice: Boolean!
+}
+
+type Example {
+  id: UUID!
+  title: String!
+  body: String!
+}
+
+type SolvedProblem {
+  id: UUID!
+  problem: String!
+  solution: String!
+}
+
+type RelatedTopic {
+  id: ID!
+  "Null when it is in no syllabus of theirs any more."
+  topic: StudyTopic
+}
+
+enum WorkKind {
+  ASSIGNMENT
+  QUIZ
+  MIDSEM
+  ENDSEM
+  LAB
+  OTHER
+}
+
+"An assignment or a test, with its day and its marks."
+type Work {
+  id: UUID!
+  kind: WorkKind!
+  title: String!
+  "A day, such as 2026-12-19."
+  date: String!
+  "Null until it is marked. Never without ` + "`" + `outOf` + "`" + `."
+  marks: Float
+  outOf: Float
+  done: Boolean!
+  "Not done, and its day is over for this person."
+  overdue: Boolean!
+}
+
+type SubjectMarks {
+  "By day and then by title."
+  work: [Work!]!
+  "Marks received so far. Work that is not marked yet is left out."
+  got: Float!
+  outOf: Float!
+  "Null while nothing is marked. Rounded."
+  percent: Int
+}
+
+"What is left out is not set."
+input WorkInput {
+  subjectId: ID!
+  kind: WorkKind!
+  title: String! @constraint(minLength: 1, maxLength: 120)
+  date: String! @constraint(format: DAY)
+  "Needs ` + "`" + `outOf` + "`" + ` (` + "`" + `required` + "`" + ` on it), and is not more than that (` + "`" + `max` + "`" + `). Two decimals are kept."
+  marks: Float @constraint(min: 0)
+  outOf: Float @constraint(min: 1, max: 1000)
+  done: Boolean! = false
+}
+
+input SaveNoteInput {
+  topicId: ID!
+  "0 when there is none."
+  baseVersion: Int! @constraint(min: 0)
+  "Empty takes the note away."
+  text: String! @constraint(maxLength: 100000)
+}
+
+"All of it: what is left out is gone afterwards. At most 100 in each list, and 200,000 characters together (` + "`" + `max` + "`" + `)."
+input SaveStudyMaterialInput {
+  topicId: ID!
+  "0 when there is none."
+  baseVersion: Int! @constraint(min: 0)
+  "Up to 1,000 characters each."
+  objectives: [String!]!
+  notes: String! @constraint(maxLength: 100000)
+  definitions: [DefinitionInput!]!
+  equations: [EquationInput!]!
+  diagrams: [DiagramInput!]!
+  examples: [ExampleInput!]!
+  solved: [SolvedProblemInput!]!
+  relatedTopicIds: [ID!]!
+}
+
+"The page makes the ids here and below. No two in one list are the same."
+input DefinitionInput {
+  id: UUID!
+  term: String! @constraint(maxLength: 500)
+  definition: String! @constraint(maxLength: 20000)
+}
+
+input EquationInput {
+  id: UUID!
+  latex: String! @constraint(minLength: 1, maxLength: 5000)
+  caption: String! @constraint(maxLength: 500)
+}
+
+input DiagramInput {
+  id: UUID!
+  caption: String! @constraint(maxLength: 500)
+  url: String @constraint(maxLength: 2000, format: WEB_URL)
+  pictureOnDevice: Boolean!
+}
+
+input ExampleInput {
+  id: UUID!
+  title: String! @constraint(maxLength: 500)
+  body: String! @constraint(minLength: 1, maxLength: 50000)
+}
+
+input SolvedProblemInput {
+  id: UUID!
+  problem: String! @constraint(maxLength: 50000)
+  solution: String! @constraint(maxLength: 50000)
+}
+
+extend type Query {
+  "In the person's own order. New ones are at the end."
+  mySubjects: [MySubject!]!
+  "NOT_FOUND for one they do not have, or deleted for themselves."
+  mySubject(id: ID!): MySubject!
+  "A topic that was merged into another answers as that one. NOT_FOUND for one that is in no syllabus of theirs."
+  studyTopic(id: ID!): StudyTopic!
+  "Every topic with a note, by subject and in the order of the syllabus."
+  notedTopics: [StudyTopic!]!
+}
+
+extend type Mutation {
+  """
+  A subject of their own, at most 50. When the short code is that of a shared subject they deleted for themselves, that one
+  comes back instead, under its own name.
+  """
+  addSubject(input: NewSubjectInput!): MySubject! @affects(types: ["MySubject", "LibraryMaterial"])
+  "For themselves only. The name that everybody else sees stays."
+  renameSubject(id: ID!, input: NewSubjectInput!): MySubject! @affects(types: ["MySubject"])
+  "One place up or down in their own list. Returns the whole list."
+  moveSubject(id: ID!, direction: MoveDirection!): [MySubject!]! @affects(types: ["MySubject"])
+  """
+  For themselves only, and for good: everything in ` + "`" + `footprint` + "`" + ` is gone, and a subject of their own with its syllabus. A shared
+  one stays away until they add its short code again. Returns the rest.
+  """
+  deleteSubject(id: ID!): [MySubject!]!
+    @affects(types: ["MySubject", "TopicState", "StudyTopic", "Resource", "Bookmarks"])
+
+  setTopicStatus(id: ID!, status: ProgressStatus!): StudyTopic! @affects(types: ["TopicState", "MySubject"])
+  setTopicPriority(id: ID!, priority: Priority!): StudyTopic! @affects(types: ["TopicState"])
+  setTopicEstimate(id: ID!, minutes: Int! @constraint(min: 0, max: 6039)): StudyTopic! @affects(types: ["TopicState"])
+  "Taking it out keeps how often it was revised."
+  setTopicInReview(id: ID!, inReview: Boolean!): StudyTopic! @affects(types: ["TopicState"])
+  "One round is done. Nothing happens when it is not due, so a second click counts once."
+  reviewTopic(id: ID!): StudyTopic! @affects(types: ["TopicState"])
+  setTopicBookmark(id: ID!, bookmarked: Boolean!): StudyTopic! @affects(types: ["TopicState", "Bookmarks"])
+
+  "CONFLICT when it was changed since ` + "`" + `baseVersion` + "`" + `, on another device for example. Nothing is saved then."
+  saveNote(input: SaveNoteInput!): StudyTopic! @affects(types: ["TopicNote", "TopicState"])
+  "The same. Saving it all empty takes it away."
+  saveStudyMaterial(input: SaveStudyMaterialInput!): StudyTopic! @affects(types: ["StudyMaterial", "TopicState"])
+
+  "At most 500 in one subject."
+  addWork(input: WorkInput!): MySubject! @affects(types: ["SubjectMarks"])
+  "` + "`" + `subjectId` + "`" + ` has to be the one it is in."
+  updateWork(id: UUID!, input: WorkInput!): MySubject! @affects(types: ["SubjectMarks"])
+  deleteWork(id: UUID!): MySubject! @affects(types: ["SubjectMarks"])
+}
+`, BuiltIn: false},
+	{Name: "../../../../../../../contracts/graphql/syllabus.graphqls", Input: `# The one syllabus of a subject. Whoever may see one of its courses can read it. That of a subject somebody added themselves is
+# theirs alone, to read and to change.
 
 "Where a syllabus came from."
 enum SyllabusKind {
@@ -2423,6 +4191,8 @@ type Syllabus {
   updatedAt: DateTime!
   "Changed by hand since it was imported."
   editedAfterImport: Boolean!
+  "The document it was read from. Null for every other kind."
+  received: ReceivedSyllabus
   units: [Unit!]!
   "Topics that a unit lists more than once. Empty when there are none."
   repeats: [RepeatedTopic!]!
@@ -2724,6 +4494,18 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
 
+func (ec *executionContext) childFields_Bookmarks(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "topics":
+		return ec.fieldContext_Bookmarks_topics(ctx, field)
+	case "resources":
+		return ec.fieldContext_Bookmarks_resources(ctx, field)
+	case "material":
+		return ec.fieldContext_Bookmarks_material(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Bookmarks", field.Name)
+}
+
 func (ec *executionContext) childFields_Course(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -2792,6 +4574,32 @@ func (ec *executionContext) childFields_CoursePermissions(ctx context.Context, f
 	return nil, fmt.Errorf("no field named %q was found under type CoursePermissions", field.Name)
 }
 
+func (ec *executionContext) childFields_Definition(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Definition_id(ctx, field)
+	case "term":
+		return ec.fieldContext_Definition_term(ctx, field)
+	case "definition":
+		return ec.fieldContext_Definition_definition(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Definition", field.Name)
+}
+
+func (ec *executionContext) childFields_Diagram(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Diagram_id(ctx, field)
+	case "caption":
+		return ec.fieldContext_Diagram_caption(ctx, field)
+	case "url":
+		return ec.fieldContext_Diagram_url(ctx, field)
+	case "pictureOnDevice":
+		return ec.fieldContext_Diagram_pictureOnDevice(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Diagram", field.Name)
+}
+
 func (ec *executionContext) childFields_DraftSubtopic(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "title":
@@ -2832,6 +4640,30 @@ func (ec *executionContext) childFields_DraftUnit(ctx context.Context, field gra
 		return ec.fieldContext_DraftUnit_topics(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type DraftUnit", field.Name)
+}
+
+func (ec *executionContext) childFields_Equation(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Equation_id(ctx, field)
+	case "latex":
+		return ec.fieldContext_Equation_latex(ctx, field)
+	case "caption":
+		return ec.fieldContext_Equation_caption(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Equation", field.Name)
+}
+
+func (ec *executionContext) childFields_Example(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Example_id(ctx, field)
+	case "title":
+		return ec.fieldContext_Example_title(ctx, field)
+	case "body":
+		return ec.fieldContext_Example_body(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Example", field.Name)
 }
 
 func (ec *executionContext) childFields_FeatureFlag(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -2904,8 +4736,44 @@ func (ec *executionContext) childFields_LibraryMaterial(ctx context.Context, fie
 		return ec.fieldContext_LibraryMaterial_updatedAt(ctx, field)
 	case "status":
 		return ec.fieldContext_LibraryMaterial_status(ctx, field)
+	case "bookmarked":
+		return ec.fieldContext_LibraryMaterial_bookmarked(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type LibraryMaterial", field.Name)
+}
+
+func (ec *executionContext) childFields_MySubject(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_MySubject_id(ctx, field)
+	case "name":
+		return ec.fieldContext_MySubject_name(ctx, field)
+	case "short":
+		return ec.fieldContext_MySubject_short(ctx, field)
+	case "slot":
+		return ec.fieldContext_MySubject_slot(ctx, field)
+	case "own":
+		return ec.fieldContext_MySubject_own(ctx, field)
+	case "syllabus":
+		return ec.fieldContext_MySubject_syllabus(ctx, field)
+	case "receivedId":
+		return ec.fieldContext_MySubject_receivedId(ctx, field)
+	case "unitCount":
+		return ec.fieldContext_MySubject_unitCount(ctx, field)
+	case "topicCount":
+		return ec.fieldContext_MySubject_topicCount(ctx, field)
+	case "completedCount":
+		return ec.fieldContext_MySubject_completedCount(ctx, field)
+	case "completedPercent":
+		return ec.fieldContext_MySubject_completedPercent(ctx, field)
+	case "marks":
+		return ec.fieldContext_MySubject_marks(ctx, field)
+	case "footprint":
+		return ec.fieldContext_MySubject_footprint(ctx, field)
+	case "can":
+		return ec.fieldContext_MySubject_can(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type MySubject", field.Name)
 }
 
 func (ec *executionContext) childFields_NewInvite(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -2970,6 +4838,38 @@ func (ec *executionContext) childFields_PersonConnection(ctx context.Context, fi
 	return nil, fmt.Errorf("no field named %q was found under type PersonConnection", field.Name)
 }
 
+func (ec *executionContext) childFields_Playlist(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "videos":
+		return ec.fieldContext_Playlist_videos(ctx, field)
+	case "watchedCount":
+		return ec.fieldContext_Playlist_watchedCount(ctx, field)
+	case "totalSeconds":
+		return ec.fieldContext_Playlist_totalSeconds(ctx, field)
+	case "remainingSeconds":
+		return ec.fieldContext_Playlist_remainingSeconds(ctx, field)
+	case "percent":
+		return ec.fieldContext_Playlist_percent(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Playlist", field.Name)
+}
+
+func (ec *executionContext) childFields_PlaylistVideo(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_PlaylistVideo_id(ctx, field)
+	case "title":
+		return ec.fieldContext_PlaylistVideo_title(ctx, field)
+	case "seconds":
+		return ec.fieldContext_PlaylistVideo_seconds(ctx, field)
+	case "url":
+		return ec.fieldContext_PlaylistVideo_url(ctx, field)
+	case "watched":
+		return ec.fieldContext_PlaylistVideo_watched(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type PlaylistVideo", field.Name)
+}
+
 func (ec *executionContext) childFields_ReceivedSyllabus(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -2996,6 +4896,16 @@ func (ec *executionContext) childFields_ReceivedSyllabus(ctx context.Context, fi
 	return nil, fmt.Errorf("no field named %q was found under type ReceivedSyllabus", field.Name)
 }
 
+func (ec *executionContext) childFields_RelatedTopic(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_RelatedTopic_id(ctx, field)
+	case "topic":
+		return ec.fieldContext_RelatedTopic_topic(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RelatedTopic", field.Name)
+}
+
 func (ec *executionContext) childFields_RepeatedTopic(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "keep":
@@ -3004,6 +4914,48 @@ func (ec *executionContext) childFields_RepeatedTopic(ctx context.Context, field
 		return ec.fieldContext_RepeatedTopic_extra(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type RepeatedTopic", field.Name)
+}
+
+func (ec *executionContext) childFields_Resource(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Resource_id(ctx, field)
+	case "type":
+		return ec.fieldContext_Resource_type(ctx, field)
+	case "title":
+		return ec.fieldContext_Resource_title(ctx, field)
+	case "subject":
+		return ec.fieldContext_Resource_subject(ctx, field)
+	case "unit":
+		return ec.fieldContext_Resource_unit(ctx, field)
+	case "topic":
+		return ec.fieldContext_Resource_topic(ctx, field)
+	case "url":
+		return ec.fieldContext_Resource_url(ctx, field)
+	case "fileName":
+		return ec.fieldContext_Resource_fileName(ctx, field)
+	case "minutes":
+		return ec.fieldContext_Resource_minutes(ctx, field)
+	case "chapter":
+		return ec.fieldContext_Resource_chapter(ctx, field)
+	case "pages":
+		return ec.fieldContext_Resource_pages(ctx, field)
+	case "questions":
+		return ec.fieldContext_Resource_questions(ctx, field)
+	case "priority":
+		return ec.fieldContext_Resource_priority(ctx, field)
+	case "status":
+		return ec.fieldContext_Resource_status(ctx, field)
+	case "notes":
+		return ec.fieldContext_Resource_notes(ctx, field)
+	case "playlist":
+		return ec.fieldContext_Resource_playlist(ctx, field)
+	case "bookmarked":
+		return ec.fieldContext_Resource_bookmarked(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_Resource_updatedAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Resource", field.Name)
 }
 
 func (ec *executionContext) childFields_SignInLink(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -3026,6 +4978,66 @@ func (ec *executionContext) childFields_SkippedLine(ctx context.Context, field g
 	return nil, fmt.Errorf("no field named %q was found under type SkippedLine", field.Name)
 }
 
+func (ec *executionContext) childFields_SolvedProblem(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_SolvedProblem_id(ctx, field)
+	case "problem":
+		return ec.fieldContext_SolvedProblem_problem(ctx, field)
+	case "solution":
+		return ec.fieldContext_SolvedProblem_solution(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SolvedProblem", field.Name)
+}
+
+func (ec *executionContext) childFields_StudyMaterial(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "version":
+		return ec.fieldContext_StudyMaterial_version(ctx, field)
+	case "objectives":
+		return ec.fieldContext_StudyMaterial_objectives(ctx, field)
+	case "notes":
+		return ec.fieldContext_StudyMaterial_notes(ctx, field)
+	case "definitions":
+		return ec.fieldContext_StudyMaterial_definitions(ctx, field)
+	case "equations":
+		return ec.fieldContext_StudyMaterial_equations(ctx, field)
+	case "diagrams":
+		return ec.fieldContext_StudyMaterial_diagrams(ctx, field)
+	case "examples":
+		return ec.fieldContext_StudyMaterial_examples(ctx, field)
+	case "solved":
+		return ec.fieldContext_StudyMaterial_solved(ctx, field)
+	case "related":
+		return ec.fieldContext_StudyMaterial_related(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_StudyMaterial_updatedAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type StudyMaterial", field.Name)
+}
+
+func (ec *executionContext) childFields_StudyTopic(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "topic":
+		return ec.fieldContext_StudyTopic_topic(ctx, field)
+	case "subject":
+		return ec.fieldContext_StudyTopic_subject(ctx, field)
+	case "unit":
+		return ec.fieldContext_StudyTopic_unit(ctx, field)
+	case "previous":
+		return ec.fieldContext_StudyTopic_previous(ctx, field)
+	case "next":
+		return ec.fieldContext_StudyTopic_next(ctx, field)
+	case "source":
+		return ec.fieldContext_StudyTopic_source(ctx, field)
+	case "note":
+		return ec.fieldContext_StudyTopic_note(ctx, field)
+	case "studyMaterial":
+		return ec.fieldContext_StudyTopic_studyMaterial(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type StudyTopic", field.Name)
+}
+
 func (ec *executionContext) childFields_Subject(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -3042,6 +5054,36 @@ func (ec *executionContext) childFields_Subject(ctx context.Context, field graph
 		return ec.fieldContext_Subject_can(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Subject", field.Name)
+}
+
+func (ec *executionContext) childFields_SubjectFootprint(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "topics":
+		return ec.fieldContext_SubjectFootprint_topics(ctx, field)
+	case "notes":
+		return ec.fieldContext_SubjectFootprint_notes(ctx, field)
+	case "studyMaterial":
+		return ec.fieldContext_SubjectFootprint_studyMaterial(ctx, field)
+	case "resources":
+		return ec.fieldContext_SubjectFootprint_resources(ctx, field)
+	case "work":
+		return ec.fieldContext_SubjectFootprint_work(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubjectFootprint", field.Name)
+}
+
+func (ec *executionContext) childFields_SubjectMarks(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "work":
+		return ec.fieldContext_SubjectMarks_work(ctx, field)
+	case "got":
+		return ec.fieldContext_SubjectMarks_got(ctx, field)
+	case "outOf":
+		return ec.fieldContext_SubjectMarks_outOf(ctx, field)
+	case "percent":
+		return ec.fieldContext_SubjectMarks_percent(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubjectMarks", field.Name)
 }
 
 func (ec *executionContext) childFields_SubjectPermissions(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -3088,6 +5130,8 @@ func (ec *executionContext) childFields_Syllabus(ctx context.Context, field grap
 		return ec.fieldContext_Syllabus_updatedAt(ctx, field)
 	case "editedAfterImport":
 		return ec.fieldContext_Syllabus_editedAfterImport(ctx, field)
+	case "received":
+		return ec.fieldContext_Syllabus_received(ctx, field)
 	case "units":
 		return ec.fieldContext_Syllabus_units(ctx, field)
 	case "repeats":
@@ -3140,8 +5184,58 @@ func (ec *executionContext) childFields_Topic(ctx context.Context, field graphql
 		return ec.fieldContext_Topic_flags(ctx, field)
 	case "subtopics":
 		return ec.fieldContext_Topic_subtopics(ctx, field)
+	case "mine":
+		return ec.fieldContext_Topic_mine(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Topic", field.Name)
+}
+
+func (ec *executionContext) childFields_TopicNote(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "text":
+		return ec.fieldContext_TopicNote_text(ctx, field)
+	case "version":
+		return ec.fieldContext_TopicNote_version(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_TopicNote_updatedAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TopicNote", field.Name)
+}
+
+func (ec *executionContext) childFields_TopicReview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "due":
+		return ec.fieldContext_TopicReview_due(ctx, field)
+	case "isDue":
+		return ec.fieldContext_TopicReview_isDue(ctx, field)
+	case "round":
+		return ec.fieldContext_TopicReview_round(ctx, field)
+	case "rounds":
+		return ec.fieldContext_TopicReview_rounds(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TopicReview", field.Name)
+}
+
+func (ec *executionContext) childFields_TopicState(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "status":
+		return ec.fieldContext_TopicState_status(ctx, field)
+	case "completedAt":
+		return ec.fieldContext_TopicState_completedAt(ctx, field)
+	case "priority":
+		return ec.fieldContext_TopicState_priority(ctx, field)
+	case "estimateMinutes":
+		return ec.fieldContext_TopicState_estimateMinutes(ctx, field)
+	case "review":
+		return ec.fieldContext_TopicState_review(ctx, field)
+	case "bookmarked":
+		return ec.fieldContext_TopicState_bookmarked(ctx, field)
+	case "hasNote":
+		return ec.fieldContext_TopicState_hasNote(ctx, field)
+	case "hasStudyMaterial":
+		return ec.fieldContext_TopicState_hasStudyMaterial(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TopicState", field.Name)
 }
 
 func (ec *executionContext) childFields_Unit(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -3160,6 +5254,18 @@ func (ec *executionContext) childFields_Unit(ctx context.Context, field graphql.
 		return ec.fieldContext_Unit_topics(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Unit", field.Name)
+}
+
+func (ec *executionContext) childFields_UnitName(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_UnitName_id(ctx, field)
+	case "label":
+		return ec.fieldContext_UnitName_label(ctx, field)
+	case "title":
+		return ec.fieldContext_UnitName_title(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type UnitName", field.Name)
 }
 
 func (ec *executionContext) childFields_Viewer(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -3198,6 +5304,28 @@ func (ec *executionContext) childFields_ViewerPermissions(ctx context.Context, f
 		return ec.fieldContext_ViewerPermissions_createCourses(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type ViewerPermissions", field.Name)
+}
+
+func (ec *executionContext) childFields_Work(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Work_id(ctx, field)
+	case "kind":
+		return ec.fieldContext_Work_kind(ctx, field)
+	case "title":
+		return ec.fieldContext_Work_title(ctx, field)
+	case "date":
+		return ec.fieldContext_Work_date(ctx, field)
+	case "marks":
+		return ec.fieldContext_Work_marks(ctx, field)
+	case "outOf":
+		return ec.fieldContext_Work_outOf(ctx, field)
+	case "done":
+		return ec.fieldContext_Work_done(ctx, field)
+	case "overdue":
+		return ec.fieldContext_Work_overdue(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Work", field.Name)
 }
 
 func (ec *executionContext) childFields___Directive(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -3390,6 +5518,78 @@ func (ec *executionContext) field_Mutation_addMaterial_args(ctx context.Context,
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_addResource_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.ResourceInput, error) {
+			return ec.unmarshalNResourceInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "videos",
+		func(ctx context.Context, v any) ([]*model.NewVideoInput, error) {
+			return ec.unmarshalNNewVideoInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewVideoInputᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["videos"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addSubject_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.NewSubjectInput, error) {
+			return ec.unmarshalNNewSubjectInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewSubjectInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addVideos_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "resourceId",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["resourceId"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "videos",
+		func(ctx context.Context, v any) ([]*model.NewVideoInput, error) {
+			return ec.unmarshalNNewVideoInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewVideoInputᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["videos"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addWork_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.WorkInput, error) {
+			return ec.unmarshalNWorkInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_changeSyllabus_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3506,6 +5706,48 @@ func (ec *executionContext) field_Mutation_createSignInLink_args(ctx context.Con
 }
 
 func (ec *executionContext) field_Mutation_deleteMaterial_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteResource_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteSubject_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteWork_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
@@ -3656,6 +5898,50 @@ func (ec *executionContext) field_Mutation_moveMaterial_args(ctx context.Context
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_moveSubject_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "direction",
+		func(ctx context.Context, v any) (model.MoveDirection, error) {
+			return ec.unmarshalNMoveDirection2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMoveDirection(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["direction"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_moveVideo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "direction",
+		func(ctx context.Context, v any) (model.MoveDirection, error) {
+			return ec.unmarshalNMoveDirection2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMoveDirection(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["direction"] = arg1
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_removeFeatureFlagException_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3757,6 +6043,42 @@ func (ec *executionContext) field_Mutation_removeSyllabus_argsBaseVersion(
 	}
 }
 
+func (ec *executionContext) field_Mutation_removeVideo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_renameSubject_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.NewSubjectInput, error) {
+			return ec.unmarshalNNewSubjectInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewSubjectInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg1
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_restoreMaterial_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3785,6 +6107,20 @@ func (ec *executionContext) field_Mutation_restorePerson_args(ctx context.Contex
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_reviewTopic_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_revokeInvite_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3796,6 +6132,34 @@ func (ec *executionContext) field_Mutation_revokeInvite_args(ctx context.Context
 		return nil, err
 	}
 	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_saveNote_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.SaveNoteInput, error) {
+			return ec.unmarshalNSaveNoteInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSaveNoteInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_saveStudyMaterial_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.SaveStudyMaterialInput, error) {
+			return ec.unmarshalNSaveStudyMaterialInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSaveStudyMaterialInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
 	return args, nil
 }
 
@@ -3865,6 +6229,28 @@ func (ec *executionContext) field_Mutation_setFeatureFlag_args(ctx context.Conte
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_setMaterialBookmark_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "bookmarked",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["bookmarked"] = arg1
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_setMaterialPublished_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3893,6 +6279,208 @@ func (ec *executionContext) field_Mutation_setMaterialStatus_args(ctx context.Co
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
 		func(ctx context.Context, v any) (uuid.UUID, error) {
 			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "status",
+		func(ctx context.Context, v any) (model.ProgressStatus, error) {
+			return ec.unmarshalNProgressStatus2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐProgressStatus(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["status"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setResourceBookmark_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "bookmarked",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["bookmarked"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setResourceStatus_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "status",
+		func(ctx context.Context, v any) (model.ProgressStatus, error) {
+			return ec.unmarshalNProgressStatus2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐProgressStatus(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["status"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setTopicBookmark_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "bookmarked",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["bookmarked"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setTopicEstimate_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+
+	arg1, err := ec.field_Mutation_setTopicEstimate_argsMinutes(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["minutes"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setTopicEstimate_argsMinutes(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (int, error) {
+	if _, ok := rawArgs["minutes"]; !ok {
+		var zeroVal int
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("minutes"))
+	directive0 := func(ctx context.Context) (any, error) {
+		tmp, ok := rawArgs["minutes"]
+		if !ok {
+			var zeroVal int
+			return zeroVal, nil
+		}
+		return ec.unmarshalNInt2int(ctx, tmp)
+	}
+
+	directive1 := func(ctx context.Context) (any, error) {
+		min, err := ec.unmarshalOInt2ᚖint(ctx, 0)
+		if err != nil {
+			var zeroVal int
+			return zeroVal, err
+		}
+		max, err := ec.unmarshalOInt2ᚖint(ctx, 6039)
+		if err != nil {
+			var zeroVal int
+			return zeroVal, err
+		}
+		if ec.Directives.Constraint == nil {
+			var zeroVal int
+			return zeroVal, errors.New("directive constraint is not implemented")
+		}
+		return ec.Directives.Constraint(ctx, rawArgs, directive0, nil, nil, min, max, nil)
+	}
+
+	tmp, err := directive1(ctx)
+	if err != nil {
+		var zeroVal int
+		return zeroVal, graphql.ErrorOnPath(ctx, err)
+	}
+	if data, ok := tmp.(int); ok {
+		return data, nil
+	} else {
+		var zeroVal int
+		return zeroVal, graphql.ErrorOnPath(ctx, fmt.Errorf(`unexpected type %T from directive, should be int`, tmp))
+	}
+}
+
+func (ec *executionContext) field_Mutation_setTopicInReview_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "inReview",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["inReview"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setTopicPriority_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "priority",
+		func(ctx context.Context, v any) (model.Priority, error) {
+			return ec.unmarshalNPriority2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPriority(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["priority"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setTopicStatus_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
 		})
 	if err != nil {
 		return nil, err
@@ -4074,6 +6662,36 @@ func (ec *executionContext) field_Mutation_updateProfile_args(ctx context.Contex
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_updateResource_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.ResourceInput, error) {
+			return ec.unmarshalNResourceInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "videos",
+		func(ctx context.Context, v any) ([]*model.NewVideoInput, error) {
+			return ec.unmarshalNNewVideoInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewVideoInputᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["videos"] = arg2
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_updateSubject_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -4088,6 +6706,50 @@ func (ec *executionContext) field_Mutation_updateSubject_args(ctx context.Contex
 	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
 		func(ctx context.Context, v any) (model.NewSubjectInput, error) {
 			return ec.unmarshalNNewSubjectInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewSubjectInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateVideo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.UpdateVideoInput, error) {
+			return ec.unmarshalNUpdateVideoInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUpdateVideoInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateWork_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.WorkInput, error) {
+			return ec.unmarshalNWorkInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkInput(ctx, v)
 		})
 	if err != nil {
 		return nil, err
@@ -4358,6 +7020,20 @@ func (ec *executionContext) field_Query_materialItem_args(ctx context.Context, r
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
 		func(ctx context.Context, v any) (uuid.UUID, error) {
 			return ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_mySubject_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
 		})
 	if err != nil {
 		return nil, err
@@ -4690,6 +7366,34 @@ func (ec *executionContext) field_Query_receivedSyllabi_args(ctx context.Context
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_studyTopic_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_subject_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_syllabus_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -4777,6 +7481,102 @@ func (ec *executionContext) field___Type_inputFields_args(ctx context.Context, r
 // endregion ***************************** args.gotpl *****************************
 
 // region    **************************** field.gotpl *****************************
+
+func (ec *executionContext) _Bookmarks_topics(ctx context.Context, field graphql.CollectedField, obj *model.Bookmarks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Bookmarks_topics(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Topics, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopicᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Bookmarks_topics(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bookmarks",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Bookmarks_resources(ctx context.Context, field graphql.CollectedField, obj *model.Bookmarks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Bookmarks_resources(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Resources, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Bookmarks_resources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bookmarks",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Bookmarks_material(ctx context.Context, field graphql.CollectedField, obj *model.Bookmarks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Bookmarks_material(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Material, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.LibraryMaterial) graphql.Marshaler {
+			return ec.marshalNLibraryMaterial2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐLibraryMaterialᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Bookmarks_material(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bookmarks",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LibraryMaterial(ctx, field)
+		},
+	}
+	return fc, nil
+}
 
 func (ec *executionContext) _Course_id(ctx context.Context, field graphql.CollectedField, obj *model.Course) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
@@ -5320,6 +8120,167 @@ func (ec *executionContext) fieldContext_CoursePermissions_editMaterial(_ contex
 	return graphql.NewScalarFieldContext("CoursePermissions", field, false, false, "Boolean")
 }
 
+func (ec *executionContext) _Definition_id(ctx context.Context, field graphql.CollectedField, obj *model.Definition) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Definition_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Definition_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Definition", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _Definition_term(ctx context.Context, field graphql.CollectedField, obj *model.Definition) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Definition_term(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Term, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Definition_term(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Definition", field, false, false, "String")
+}
+
+func (ec *executionContext) _Definition_definition(ctx context.Context, field graphql.CollectedField, obj *model.Definition) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Definition_definition(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Definition, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Definition_definition(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Definition", field, false, false, "String")
+}
+
+func (ec *executionContext) _Diagram_id(ctx context.Context, field graphql.CollectedField, obj *model.Diagram) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Diagram_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Diagram_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Diagram", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _Diagram_caption(ctx context.Context, field graphql.CollectedField, obj *model.Diagram) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Diagram_caption(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Caption, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Diagram_caption(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Diagram", field, false, false, "String")
+}
+
+func (ec *executionContext) _Diagram_url(ctx context.Context, field graphql.CollectedField, obj *model.Diagram) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Diagram_url(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.URL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Diagram_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Diagram", field, false, false, "String")
+}
+
+func (ec *executionContext) _Diagram_pictureOnDevice(ctx context.Context, field graphql.CollectedField, obj *model.Diagram) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Diagram_pictureOnDevice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PictureOnDevice, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Diagram_pictureOnDevice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Diagram", field, false, false, "Boolean")
+}
+
 func (ec *executionContext) _DraftSubtopic_title(ctx context.Context, field graphql.CollectedField, obj *model.DraftSubtopic) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -5639,6 +8600,144 @@ func (ec *executionContext) fieldContext_DraftUnit_topics(_ context.Context, fie
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _Equation_id(ctx context.Context, field graphql.CollectedField, obj *model.Equation) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Equation_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Equation_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Equation", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _Equation_latex(ctx context.Context, field graphql.CollectedField, obj *model.Equation) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Equation_latex(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Latex, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Equation_latex(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Equation", field, false, false, "String")
+}
+
+func (ec *executionContext) _Equation_caption(ctx context.Context, field graphql.CollectedField, obj *model.Equation) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Equation_caption(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Caption, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Equation_caption(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Equation", field, false, false, "String")
+}
+
+func (ec *executionContext) _Example_id(ctx context.Context, field graphql.CollectedField, obj *model.Example) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Example_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Example_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Example", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _Example_title(ctx context.Context, field graphql.CollectedField, obj *model.Example) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Example_title(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Title, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Example_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Example", field, false, false, "String")
+}
+
+func (ec *executionContext) _Example_body(ctx context.Context, field graphql.CollectedField, obj *model.Example) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Example_body(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Body, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Example_body(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Example", field, false, false, "String")
 }
 
 func (ec *executionContext) _FeatureFlag_name(ctx context.Context, field graphql.CollectedField, obj *model.FeatureFlag) (ret graphql.Marshaler) {
@@ -6250,6 +9349,29 @@ func (ec *executionContext) _LibraryMaterial_status(ctx context.Context, field g
 }
 func (ec *executionContext) fieldContext_LibraryMaterial_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LibraryMaterial", field, false, false, "ProgressStatus")
+}
+
+func (ec *executionContext) _LibraryMaterial_bookmarked(ctx context.Context, field graphql.CollectedField, obj *model.LibraryMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LibraryMaterial_bookmarked(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Bookmarked, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LibraryMaterial_bookmarked(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LibraryMaterial", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Mutation_updateProfile(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -7388,6 +10510,1124 @@ func (ec *executionContext) fieldContext_Mutation_removePerson(ctx context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_addResource(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addResource(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddResource(ctx, fc.Args["input"].(model.ResourceInput), fc.Args["videos"].([]*model.NewVideoInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addResource(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addResource_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateResource(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateResource(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateResource(ctx, fc.Args["id"].(uuid.UUID), fc.Args["input"].(model.ResourceInput), fc.Args["videos"].([]*model.NewVideoInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateResource(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateResource_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteResource(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteResource(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteResource(ctx, fc.Args["id"].(uuid.UUID))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteResource(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type UUID does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteResource_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setResourceStatus(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setResourceStatus(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetResourceStatus(ctx, fc.Args["id"].(uuid.UUID), fc.Args["status"].(model.ProgressStatus))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setResourceStatus(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setResourceStatus_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setResourceBookmark(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setResourceBookmark(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetResourceBookmark(ctx, fc.Args["id"].(uuid.UUID), fc.Args["bookmarked"].(bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setResourceBookmark(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setResourceBookmark_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setMaterialBookmark(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setMaterialBookmark(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetMaterialBookmark(ctx, fc.Args["id"].(uuid.UUID), fc.Args["bookmarked"].(bool))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				flag, err := ec.unmarshalNFeatureName2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐFeatureName(ctx, "COURSE_MATERIAL")
+				if err != nil {
+					var zeroVal *model.LibraryMaterial
+					return zeroVal, err
+				}
+				if ec.Directives.Feature == nil {
+					var zeroVal *model.LibraryMaterial
+					return zeroVal, errors.New("directive feature is not implemented")
+				}
+				return ec.Directives.Feature(ctx, nil, directive0, flag)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.LibraryMaterial) graphql.Marshaler {
+			return ec.marshalNLibraryMaterial2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐLibraryMaterial(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setMaterialBookmark(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LibraryMaterial(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setMaterialBookmark_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addVideos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addVideos(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddVideos(ctx, fc.Args["resourceId"].(uuid.UUID), fc.Args["videos"].([]*model.NewVideoInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addVideos(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addVideos_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateVideo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateVideo(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateVideo(ctx, fc.Args["id"].(uuid.UUID), fc.Args["input"].(model.UpdateVideoInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateVideo(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateVideo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_moveVideo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_moveVideo(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().MoveVideo(ctx, fc.Args["id"].(uuid.UUID), fc.Args["direction"].(model.MoveDirection))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_moveVideo(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_moveVideo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_removeVideo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_removeVideo(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RemoveVideo(ctx, fc.Args["id"].(uuid.UUID))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_removeVideo(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_removeVideo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addSubject(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addSubject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddSubject(ctx, fc.Args["input"].(model.NewSubjectInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addSubject(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addSubject_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_renameSubject(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_renameSubject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RenameSubject(ctx, fc.Args["id"].(string), fc.Args["input"].(model.NewSubjectInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_renameSubject(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_renameSubject_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_moveSubject(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_moveSubject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().MoveSubject(ctx, fc.Args["id"].(string), fc.Args["direction"].(model.MoveDirection))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubjectᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_moveSubject(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_moveSubject_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteSubject(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteSubject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteSubject(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubjectᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteSubject(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteSubject_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setTopicStatus(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setTopicStatus(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetTopicStatus(ctx, fc.Args["id"].(string), fc.Args["status"].(model.ProgressStatus))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setTopicStatus(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setTopicStatus_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setTopicPriority(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setTopicPriority(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetTopicPriority(ctx, fc.Args["id"].(string), fc.Args["priority"].(model.Priority))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setTopicPriority(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setTopicPriority_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setTopicEstimate(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setTopicEstimate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetTopicEstimate(ctx, fc.Args["id"].(string), fc.Args["minutes"].(int))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setTopicEstimate(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setTopicEstimate_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setTopicInReview(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setTopicInReview(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetTopicInReview(ctx, fc.Args["id"].(string), fc.Args["inReview"].(bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setTopicInReview(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setTopicInReview_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_reviewTopic(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_reviewTopic(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().ReviewTopic(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_reviewTopic(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_reviewTopic_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setTopicBookmark(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setTopicBookmark(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetTopicBookmark(ctx, fc.Args["id"].(string), fc.Args["bookmarked"].(bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setTopicBookmark(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setTopicBookmark_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_saveNote(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_saveNote(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SaveNote(ctx, fc.Args["input"].(model.SaveNoteInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_saveNote(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_saveNote_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_saveStudyMaterial(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_saveStudyMaterial(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SaveStudyMaterial(ctx, fc.Args["input"].(model.SaveStudyMaterialInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_saveStudyMaterial(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_saveStudyMaterial_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addWork(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addWork(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddWork(ctx, fc.Args["input"].(model.WorkInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addWork(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addWork_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateWork(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateWork(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateWork(ctx, fc.Args["id"].(uuid.UUID), fc.Args["input"].(model.WorkInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateWork(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateWork_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteWork(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteWork(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteWork(ctx, fc.Args["id"].(uuid.UUID))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteWork(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteWork_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_importSyllabus(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -7604,6 +11844,364 @@ func (ec *executionContext) fieldContext_Mutation_undoMerge(ctx context.Context,
 	if fc.Args, err = ec.field_Mutation_undoMerge_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MySubject_id(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "ID")
+}
+
+func (ec *executionContext) _MySubject_name(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "String")
+}
+
+func (ec *executionContext) _MySubject_short(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_short(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Short, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_short(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "String")
+}
+
+func (ec *executionContext) _MySubject_slot(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_slot(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Slot, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_slot(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "Int")
+}
+
+func (ec *executionContext) _MySubject_own(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_own(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Own, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_own(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _MySubject_syllabus(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_syllabus(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Syllabus, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Syllabus) graphql.Marshaler {
+			return ec.marshalOSyllabus2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSyllabus(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_syllabus(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MySubject",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Syllabus(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MySubject_receivedId(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_receivedId(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ReceivedID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOID2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_receivedId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "ID")
+}
+
+func (ec *executionContext) _MySubject_unitCount(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_unitCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UnitCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_unitCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "Int")
+}
+
+func (ec *executionContext) _MySubject_topicCount(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_topicCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TopicCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_topicCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "Int")
+}
+
+func (ec *executionContext) _MySubject_completedCount(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_completedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CompletedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_completedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "Int")
+}
+
+func (ec *executionContext) _MySubject_completedPercent(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_completedPercent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CompletedPercent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_completedPercent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MySubject", field, false, false, "Float")
+}
+
+func (ec *executionContext) _MySubject_marks(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_marks(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Marks, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SubjectMarks) graphql.Marshaler {
+			return ec.marshalNSubjectMarks2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubjectMarks(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_marks(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MySubject",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_SubjectMarks(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MySubject_footprint(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_footprint(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Footprint, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SubjectFootprint) graphql.Marshaler {
+			return ec.marshalNSubjectFootprint2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubjectFootprint(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_footprint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MySubject",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_SubjectFootprint(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MySubject_can(ctx context.Context, field graphql.CollectedField, obj *model.MySubject) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MySubject_can(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Can, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SubjectPermissions) graphql.Marshaler {
+			return ec.marshalNSubjectPermissions2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubjectPermissions(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MySubject_can(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MySubject",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_SubjectPermissions(ctx, field)
+		},
 	}
 	return fc, nil
 }
@@ -8081,6 +12679,245 @@ func (ec *executionContext) fieldContext_PersonConnection_endCursor(_ context.Co
 	return graphql.NewScalarFieldContext("PersonConnection", field, false, false, "String")
 }
 
+func (ec *executionContext) _Playlist_videos(ctx context.Context, field graphql.CollectedField, obj *model.Playlist) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Playlist_videos(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Videos, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.PlaylistVideo) graphql.Marshaler {
+			return ec.marshalNPlaylistVideo2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPlaylistVideoᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Playlist_videos(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Playlist",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_PlaylistVideo(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Playlist_watchedCount(ctx context.Context, field graphql.CollectedField, obj *model.Playlist) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Playlist_watchedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.WatchedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Playlist_watchedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Playlist", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Playlist_totalSeconds(ctx context.Context, field graphql.CollectedField, obj *model.Playlist) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Playlist_totalSeconds(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalSeconds, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Playlist_totalSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Playlist", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Playlist_remainingSeconds(ctx context.Context, field graphql.CollectedField, obj *model.Playlist) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Playlist_remainingSeconds(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RemainingSeconds, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Playlist_remainingSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Playlist", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Playlist_percent(ctx context.Context, field graphql.CollectedField, obj *model.Playlist) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Playlist_percent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Percent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Playlist_percent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Playlist", field, false, false, "Int")
+}
+
+func (ec *executionContext) _PlaylistVideo_id(ctx context.Context, field graphql.CollectedField, obj *model.PlaylistVideo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PlaylistVideo_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PlaylistVideo_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PlaylistVideo", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _PlaylistVideo_title(ctx context.Context, field graphql.CollectedField, obj *model.PlaylistVideo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PlaylistVideo_title(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Title, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PlaylistVideo_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PlaylistVideo", field, false, false, "String")
+}
+
+func (ec *executionContext) _PlaylistVideo_seconds(ctx context.Context, field graphql.CollectedField, obj *model.PlaylistVideo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PlaylistVideo_seconds(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Seconds, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PlaylistVideo_seconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PlaylistVideo", field, false, false, "Int")
+}
+
+func (ec *executionContext) _PlaylistVideo_url(ctx context.Context, field graphql.CollectedField, obj *model.PlaylistVideo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PlaylistVideo_url(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.URL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_PlaylistVideo_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PlaylistVideo", field, false, false, "String")
+}
+
+func (ec *executionContext) _PlaylistVideo_watched(ctx context.Context, field graphql.CollectedField, obj *model.PlaylistVideo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PlaylistVideo_watched(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Watched, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PlaylistVideo_watched(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PlaylistVideo", field, false, false, "Boolean")
+}
+
 func (ec *executionContext) _Query_viewer(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -8249,6 +13086,50 @@ func (ec *executionContext) fieldContext_Query_subjects(_ context.Context, field
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Subject(ctx, field)
 		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_subject(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_subject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().Subject(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Subject) graphql.Marshaler {
+			return ec.marshalNSubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_subject(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Subject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_subject_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -8689,6 +13570,222 @@ func (ec *executionContext) fieldContext_Query_previewPeopleUpload(ctx context.C
 	if fc.Args, err = ec.field_Query_previewPeopleUpload_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_myResources(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_myResources(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().MyResources(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Resource) graphql.Marshaler {
+			return ec.marshalNResource2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_myResources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Resource(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_bookmarks(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_bookmarks(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().Bookmarks(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Bookmarks) graphql.Marshaler {
+			return ec.marshalNBookmarks2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐBookmarks(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_bookmarks(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Bookmarks(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_mySubjects(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_mySubjects(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().MySubjects(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubjectᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_mySubjects(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_mySubject(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_mySubject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().MySubject(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_mySubject(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_mySubject_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_studyTopic(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_studyTopic(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().StudyTopic(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_studyTopic(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_studyTopic_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_notedTopics(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_notedTopics(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().NotedTopics(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.StudyTopic) graphql.Marshaler {
+			return ec.marshalNStudyTopic2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopicᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_notedTopics(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
 	}
 	return fc, nil
 }
@@ -9140,6 +14237,61 @@ func (ec *executionContext) fieldContext_ReceivedSyllabus_units(_ context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _RelatedTopic_id(ctx context.Context, field graphql.CollectedField, obj *model.RelatedTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RelatedTopic_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RelatedTopic_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RelatedTopic", field, false, false, "ID")
+}
+
+func (ec *executionContext) _RelatedTopic_topic(ctx context.Context, field graphql.CollectedField, obj *model.RelatedTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RelatedTopic_topic(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Topic, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+			return ec.marshalOStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_RelatedTopic_topic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RelatedTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyTopic(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _RepeatedTopic_keep(ctx context.Context, field graphql.CollectedField, obj *model.RepeatedTopic) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -9202,6 +14354,456 @@ func (ec *executionContext) fieldContext_RepeatedTopic_extra(_ context.Context, 
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _Resource_id(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _Resource_type(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_type(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Type, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.ResourceType) graphql.Marshaler {
+			return ec.marshalNResourceType2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceType(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "ResourceType")
+}
+
+func (ec *executionContext) _Resource_title(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_title(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Title, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "String")
+}
+
+func (ec *executionContext) _Resource_subject(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_subject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Subject, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_subject(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Resource",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Resource_unit(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_unit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Unit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.UnitName) graphql.Marshaler {
+			return ec.marshalOUnitName2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUnitName(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_unit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Resource",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_UnitName(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Resource_topic(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_topic(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Topic, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Topic) graphql.Marshaler {
+			return ec.marshalOTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopic(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_topic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Resource",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Topic(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Resource_url(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_url(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.URL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "String")
+}
+
+func (ec *executionContext) _Resource_fileName(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_fileName(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.FileName, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_fileName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "String")
+}
+
+func (ec *executionContext) _Resource_minutes(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_minutes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Minutes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_minutes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Resource_chapter(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_chapter(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Chapter, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_chapter(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "String")
+}
+
+func (ec *executionContext) _Resource_pages(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_pages(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Pages, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_pages(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Resource_questions(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_questions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Questions, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_questions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Resource_priority(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_priority(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Priority, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.Priority) graphql.Marshaler {
+			return ec.marshalNPriority2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPriority(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_priority(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "Priority")
+}
+
+func (ec *executionContext) _Resource_status(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_status(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Status, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.ProgressStatus) graphql.Marshaler {
+			return ec.marshalNProgressStatus2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐProgressStatus(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "ProgressStatus")
+}
+
+func (ec *executionContext) _Resource_notes(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_notes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Notes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_notes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "String")
+}
+
+func (ec *executionContext) _Resource_playlist(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_playlist(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Playlist, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Playlist) graphql.Marshaler {
+			return ec.marshalOPlaylist2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPlaylist(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_playlist(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Resource",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Playlist(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Resource_bookmarked(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_bookmarked(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Bookmarked, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_bookmarked(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _Resource_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.Resource) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Resource_updatedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UpdatedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNDateTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Resource_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Resource", field, false, false, "DateTime")
 }
 
 func (ec *executionContext) _SignInLink_url(ctx context.Context, field graphql.CollectedField, obj *model.SignInLink) (ret graphql.Marshaler) {
@@ -9294,6 +14896,606 @@ func (ec *executionContext) _SkippedLine_reason(ctx context.Context, field graph
 }
 func (ec *executionContext) fieldContext_SkippedLine_reason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("SkippedLine", field, false, false, "SkippedLineReason")
+}
+
+func (ec *executionContext) _SolvedProblem_id(ctx context.Context, field graphql.CollectedField, obj *model.SolvedProblem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SolvedProblem_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SolvedProblem_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SolvedProblem", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _SolvedProblem_problem(ctx context.Context, field graphql.CollectedField, obj *model.SolvedProblem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SolvedProblem_problem(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Problem, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SolvedProblem_problem(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SolvedProblem", field, false, false, "String")
+}
+
+func (ec *executionContext) _SolvedProblem_solution(ctx context.Context, field graphql.CollectedField, obj *model.SolvedProblem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SolvedProblem_solution(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Solution, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SolvedProblem_solution(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SolvedProblem", field, false, false, "String")
+}
+
+func (ec *executionContext) _StudyMaterial_version(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_version(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Version, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("StudyMaterial", field, false, false, "Int")
+}
+
+func (ec *executionContext) _StudyMaterial_objectives(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_objectives(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Objectives, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalNString2ᚕstringᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_objectives(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("StudyMaterial", field, false, false, "String")
+}
+
+func (ec *executionContext) _StudyMaterial_notes(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_notes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Notes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_notes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("StudyMaterial", field, false, false, "String")
+}
+
+func (ec *executionContext) _StudyMaterial_definitions(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_definitions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Definitions, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Definition) graphql.Marshaler {
+			return ec.marshalNDefinition2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinitionᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_definitions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyMaterial",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Definition(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyMaterial_equations(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_equations(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Equations, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Equation) graphql.Marshaler {
+			return ec.marshalNEquation2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquationᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_equations(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyMaterial",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Equation(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyMaterial_diagrams(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_diagrams(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Diagrams, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Diagram) graphql.Marshaler {
+			return ec.marshalNDiagram2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagramᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_diagrams(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyMaterial",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Diagram(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyMaterial_examples(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_examples(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Examples, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Example) graphql.Marshaler {
+			return ec.marshalNExample2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExampleᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_examples(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyMaterial",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Example(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyMaterial_solved(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_solved(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Solved, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.SolvedProblem) graphql.Marshaler {
+			return ec.marshalNSolvedProblem2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblemᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_solved(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyMaterial",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_SolvedProblem(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyMaterial_related(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_related(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Related, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.RelatedTopic) graphql.Marshaler {
+			return ec.marshalNRelatedTopic2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐRelatedTopicᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_related(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyMaterial",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RelatedTopic(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyMaterial_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.StudyMaterial) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyMaterial_updatedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UpdatedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNDateTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyMaterial_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("StudyMaterial", field, false, false, "DateTime")
+}
+
+func (ec *executionContext) _StudyTopic_topic(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_topic(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Topic, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Topic) graphql.Marshaler {
+			return ec.marshalNTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_topic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Topic(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyTopic_subject(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_subject(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Subject, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+			return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_subject(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MySubject(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyTopic_unit(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_unit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Unit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.UnitName) graphql.Marshaler {
+			return ec.marshalNUnitName2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUnitName(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_unit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_UnitName(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyTopic_previous(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_previous(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Previous, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Topic) graphql.Marshaler {
+			return ec.marshalOTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopic(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_previous(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Topic(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyTopic_next(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_next(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Next, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Topic) graphql.Marshaler {
+			return ec.marshalOTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopic(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_next(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Topic(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyTopic_source(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_source(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Source, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("StudyTopic", field, false, false, "String")
+}
+
+func (ec *executionContext) _StudyTopic_note(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_note(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Note, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TopicNote) graphql.Marshaler {
+			return ec.marshalOTopicNote2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopicNote(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_note(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TopicNote(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _StudyTopic_studyMaterial(ctx context.Context, field graphql.CollectedField, obj *model.StudyTopic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_StudyTopic_studyMaterial(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StudyMaterial, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.StudyMaterial) graphql.Marshaler {
+			return ec.marshalOStudyMaterial2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyMaterial(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_StudyTopic_studyMaterial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "StudyTopic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_StudyMaterial(ctx, field)
+		},
+	}
+	return fc, nil
 }
 
 func (ec *executionContext) _Subject_id(ctx context.Context, field graphql.CollectedField, obj *model.Subject) (ret graphql.Marshaler) {
@@ -9450,6 +15652,222 @@ func (ec *executionContext) fieldContext_Subject_can(_ context.Context, field gr
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _SubjectFootprint_topics(ctx context.Context, field graphql.CollectedField, obj *model.SubjectFootprint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectFootprint_topics(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Topics, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectFootprint_topics(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectFootprint", field, false, false, "Int")
+}
+
+func (ec *executionContext) _SubjectFootprint_notes(ctx context.Context, field graphql.CollectedField, obj *model.SubjectFootprint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectFootprint_notes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Notes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectFootprint_notes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectFootprint", field, false, false, "Int")
+}
+
+func (ec *executionContext) _SubjectFootprint_studyMaterial(ctx context.Context, field graphql.CollectedField, obj *model.SubjectFootprint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectFootprint_studyMaterial(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StudyMaterial, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectFootprint_studyMaterial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectFootprint", field, false, false, "Int")
+}
+
+func (ec *executionContext) _SubjectFootprint_resources(ctx context.Context, field graphql.CollectedField, obj *model.SubjectFootprint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectFootprint_resources(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Resources, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectFootprint_resources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectFootprint", field, false, false, "Int")
+}
+
+func (ec *executionContext) _SubjectFootprint_work(ctx context.Context, field graphql.CollectedField, obj *model.SubjectFootprint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectFootprint_work(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Work, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectFootprint_work(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectFootprint", field, false, false, "Int")
+}
+
+func (ec *executionContext) _SubjectMarks_work(ctx context.Context, field graphql.CollectedField, obj *model.SubjectMarks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectMarks_work(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Work, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Work) graphql.Marshaler {
+			return ec.marshalNWork2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectMarks_work(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SubjectMarks",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Work(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SubjectMarks_got(ctx context.Context, field graphql.CollectedField, obj *model.SubjectMarks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectMarks_got(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Got, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectMarks_got(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectMarks", field, false, false, "Float")
+}
+
+func (ec *executionContext) _SubjectMarks_outOf(ctx context.Context, field graphql.CollectedField, obj *model.SubjectMarks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectMarks_outOf(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.OutOf, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectMarks_outOf(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectMarks", field, false, false, "Float")
+}
+
+func (ec *executionContext) _SubjectMarks_percent(ctx context.Context, field graphql.CollectedField, obj *model.SubjectMarks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SubjectMarks_percent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Percent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_SubjectMarks_percent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SubjectMarks", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SubjectPermissions_editSyllabus(ctx context.Context, field graphql.CollectedField, obj *model.SubjectPermissions) (ret graphql.Marshaler) {
@@ -9813,6 +16231,38 @@ func (ec *executionContext) _Syllabus_editedAfterImport(ctx context.Context, fie
 }
 func (ec *executionContext) fieldContext_Syllabus_editedAfterImport(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Syllabus", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _Syllabus_received(ctx context.Context, field graphql.CollectedField, obj *model.Syllabus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Syllabus_received(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Received, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.ReceivedSyllabus) graphql.Marshaler {
+			return ec.marshalOReceivedSyllabus2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐReceivedSyllabus(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Syllabus_received(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Syllabus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ReceivedSyllabus(ctx, field)
+		},
+	}
+	return fc, nil
 }
 
 func (ec *executionContext) _Syllabus_units(ctx context.Context, field graphql.CollectedField, obj *model.Syllabus) (ret graphql.Marshaler) {
@@ -10260,6 +16710,392 @@ func (ec *executionContext) fieldContext_Topic_subtopics(_ context.Context, fiel
 	return fc, nil
 }
 
+func (ec *executionContext) _Topic_mine(ctx context.Context, field graphql.CollectedField, obj *model.Topic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Topic_mine(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Mine, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TopicState) graphql.Marshaler {
+			return ec.marshalNTopicState2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopicState(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Topic_mine(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Topic",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TopicState(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TopicNote_text(ctx context.Context, field graphql.CollectedField, obj *model.TopicNote) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicNote_text(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Text, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicNote_text(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicNote", field, false, false, "String")
+}
+
+func (ec *executionContext) _TopicNote_version(ctx context.Context, field graphql.CollectedField, obj *model.TopicNote) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicNote_version(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Version, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicNote_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicNote", field, false, false, "Int")
+}
+
+func (ec *executionContext) _TopicNote_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.TopicNote) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicNote_updatedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UpdatedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNDateTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicNote_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicNote", field, false, false, "DateTime")
+}
+
+func (ec *executionContext) _TopicReview_due(ctx context.Context, field graphql.CollectedField, obj *model.TopicReview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicReview_due(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Due, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicReview_due(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicReview", field, false, false, "String")
+}
+
+func (ec *executionContext) _TopicReview_isDue(ctx context.Context, field graphql.CollectedField, obj *model.TopicReview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicReview_isDue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsDue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicReview_isDue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicReview", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _TopicReview_round(ctx context.Context, field graphql.CollectedField, obj *model.TopicReview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicReview_round(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Round, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicReview_round(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicReview", field, false, false, "Int")
+}
+
+func (ec *executionContext) _TopicReview_rounds(ctx context.Context, field graphql.CollectedField, obj *model.TopicReview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicReview_rounds(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Rounds, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicReview_rounds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicReview", field, false, false, "Int")
+}
+
+func (ec *executionContext) _TopicState_status(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_status(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Status, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.ProgressStatus) graphql.Marshaler {
+			return ec.marshalNProgressStatus2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐProgressStatus(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicState", field, false, false, "ProgressStatus")
+}
+
+func (ec *executionContext) _TopicState_completedAt(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_completedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CompletedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalODateTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_completedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicState", field, false, false, "DateTime")
+}
+
+func (ec *executionContext) _TopicState_priority(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_priority(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Priority, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.Priority) graphql.Marshaler {
+			return ec.marshalNPriority2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPriority(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_priority(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicState", field, false, false, "Priority")
+}
+
+func (ec *executionContext) _TopicState_estimateMinutes(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_estimateMinutes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EstimateMinutes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_estimateMinutes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicState", field, false, false, "Int")
+}
+
+func (ec *executionContext) _TopicState_review(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_review(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Review, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TopicReview) graphql.Marshaler {
+			return ec.marshalOTopicReview2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopicReview(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_review(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TopicState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TopicReview(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TopicState_bookmarked(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_bookmarked(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Bookmarked, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_bookmarked(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicState", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _TopicState_hasNote(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_hasNote(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.HasNote, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_hasNote(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicState", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _TopicState_hasStudyMaterial(ctx context.Context, field graphql.CollectedField, obj *model.TopicState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TopicState_hasStudyMaterial(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.HasStudyMaterial, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TopicState_hasStudyMaterial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TopicState", field, false, false, "Boolean")
+}
+
 func (ec *executionContext) _Unit_id(ctx context.Context, field graphql.CollectedField, obj *model.Unit) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -10414,6 +17250,75 @@ func (ec *executionContext) fieldContext_Unit_topics(_ context.Context, field gr
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _UnitName_id(ctx context.Context, field graphql.CollectedField, obj *model.UnitName) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UnitName_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UnitName_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UnitName", field, false, false, "ID")
+}
+
+func (ec *executionContext) _UnitName_label(ctx context.Context, field graphql.CollectedField, obj *model.UnitName) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UnitName_label(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Label, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UnitName_label(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UnitName", field, false, false, "String")
+}
+
+func (ec *executionContext) _UnitName_title(ctx context.Context, field graphql.CollectedField, obj *model.UnitName) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UnitName_title(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Title, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UnitName_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UnitName", field, false, false, "String")
 }
 
 func (ec *executionContext) _Viewer_id(ctx context.Context, field graphql.CollectedField, obj *model.Viewer) (ret graphql.Marshaler) {
@@ -10722,6 +17627,190 @@ func (ec *executionContext) _ViewerPermissions_createCourses(ctx context.Context
 }
 func (ec *executionContext) fieldContext_ViewerPermissions_createCourses(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("ViewerPermissions", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _Work_id(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2uuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Work_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _Work_kind(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_kind(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.WorkKind) graphql.Marshaler {
+			return ec.marshalNWorkKind2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkKind(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Work_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "WorkKind")
+}
+
+func (ec *executionContext) _Work_title(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_title(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Title, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Work_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "String")
+}
+
+func (ec *executionContext) _Work_date(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_date(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Date, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Work_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "String")
+}
+
+func (ec *executionContext) _Work_marks(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_marks(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Marks, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Work_marks(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "Float")
+}
+
+func (ec *executionContext) _Work_outOf(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_outOf(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.OutOf, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Work_outOf(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "Float")
+}
+
+func (ec *executionContext) _Work_done(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_done(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Done, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Work_done(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _Work_overdue(ctx context.Context, field graphql.CollectedField, obj *model.Work) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Work_overdue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Overdue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Work_overdue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Work", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -12552,6 +19641,414 @@ func UnmarshalCreateCourseInput(ctx context.Context, raw any) (model.CreateCours
 	return out, err
 }
 
+func (ec *executionContext) unmarshalInputDefinitionInput(ctx context.Context, obj any) (model.DefinitionInput, error) {
+	var it model.DefinitionInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "term", "definition"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "term":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("term"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 500)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Term = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "definition":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("definition"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 20000)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Definition = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalDefinitionInput unmarshals raw into the DefinitionInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalDefinitionInput(ctx context.Context, raw any) (model.DefinitionInput, error) {
+	var out model.DefinitionInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "DefinitionInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputDiagramInput(ctx context.Context, obj any) (model.DiagramInput, error) {
+	var it model.DiagramInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "caption", "url", "pictureOnDevice"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "caption":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("caption"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 500)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Caption = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "url":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("url"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 2000)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				format, err := ec.unmarshalOConstraintFormat2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐConstraintFormat(ctx, "WEB_URL")
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, format)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.URL = data
+			} else if tmp == nil {
+				it.URL = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "pictureOnDevice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pictureOnDevice"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PictureOnDevice = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalDiagramInput unmarshals raw into the DiagramInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalDiagramInput(ctx context.Context, raw any) (model.DiagramInput, error) {
+	var out model.DiagramInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "DiagramInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputEquationInput(ctx context.Context, obj any) (model.EquationInput, error) {
+	var it model.EquationInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "latex", "caption"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "latex":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("latex"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 5000)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Latex = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "caption":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("caption"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 500)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Caption = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalEquationInput unmarshals raw into the EquationInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalEquationInput(ctx context.Context, raw any) (model.EquationInput, error) {
+	var out model.EquationInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "EquationInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputExampleInput(ctx context.Context, obj any) (model.ExampleInput, error) {
+	var it model.ExampleInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "title", "body"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "title":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("title"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 500)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Title = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "body":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("body"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 50000)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Body = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalExampleInput unmarshals raw into the ExampleInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalExampleInput(ctx context.Context, raw any) (model.ExampleInput, error) {
+	var out model.ExampleInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "ExampleInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputImportSyllabusInput(ctx context.Context, obj any) (model.ImportSyllabusInput, error) {
 	var it model.ImportSyllabusInput
 	if obj == nil {
@@ -13047,6 +20544,834 @@ func (ec *executionContext) unmarshalInputNewSubjectInput(ctx context.Context, o
 func UnmarshalNewSubjectInput(ctx context.Context, raw any) (model.NewSubjectInput, error) {
 	var out model.NewSubjectInput
 	err := graphql.UnmarshalNamedInputFromContext(ctx, "NewSubjectInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputNewVideoInput(ctx context.Context, obj any) (model.NewVideoInput, error) {
+	var it model.NewVideoInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	if _, present := asMap["seconds"]; !present {
+		asMap["seconds"] = 0
+	}
+
+	fieldsInOrder := [...]string{"title", "seconds", "url"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "title":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("title"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 300)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Title = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "seconds":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("seconds"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNInt2int(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 0)
+				if err != nil {
+					var zeroVal int
+					return zeroVal, err
+				}
+				max, err := ec.unmarshalOInt2ᚖint(ctx, 360000)
+				if err != nil {
+					var zeroVal int
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal int
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, max, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(int); ok {
+				it.Seconds = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be int`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "url":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("url"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 2000)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				format, err := ec.unmarshalOConstraintFormat2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐConstraintFormat(ctx, "WEB_URL")
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, format)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.URL = data
+			} else if tmp == nil {
+				it.URL = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalNewVideoInput unmarshals raw into the NewVideoInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalNewVideoInput(ctx context.Context, raw any) (model.NewVideoInput, error) {
+	var out model.NewVideoInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "NewVideoInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputResourceInput(ctx context.Context, obj any) (model.ResourceInput, error) {
+	var it model.ResourceInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	if _, present := asMap["priority"]; !present {
+		asMap["priority"] = "NORMAL"
+	}
+	if _, present := asMap["status"]; !present {
+		asMap["status"] = "NOT_STARTED"
+	}
+
+	fieldsInOrder := [...]string{"type", "title", "subjectId", "unitId", "topicId", "url", "fileName", "minutes", "chapter", "pages", "questions", "priority", "status", "notes"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "type":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("type"))
+			data, err := ec.unmarshalNResourceType2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceType(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Type = data
+		case "title":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("title"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 200)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Title = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "subjectId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("subjectId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SubjectID = data
+		case "unitId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("unitId"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.UnitID = data
+		case "topicId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("topicId"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TopicID = data
+		case "url":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("url"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 2000)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				format, err := ec.unmarshalOConstraintFormat2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐConstraintFormat(ctx, "WEB_URL")
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, format)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.URL = data
+			} else if tmp == nil {
+				it.URL = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "fileName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("fileName"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 255)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.FileName = data
+			} else if tmp == nil {
+				it.FileName = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "minutes":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("minutes"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOInt2ᚖint(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 0)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				max, err := ec.unmarshalOInt2ᚖint(ctx, 60000)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *int
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, max, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*int); ok {
+				it.Minutes = data
+			} else if tmp == nil {
+				it.Minutes = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *int`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "chapter":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("chapter"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 100)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.Chapter = data
+			} else if tmp == nil {
+				it.Chapter = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "pages":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pages"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOInt2ᚖint(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				max, err := ec.unmarshalOInt2ᚖint(ctx, 100000)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *int
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, max, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*int); ok {
+				it.Pages = data
+			} else if tmp == nil {
+				it.Pages = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *int`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "questions":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("questions"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOInt2ᚖint(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				max, err := ec.unmarshalOInt2ᚖint(ctx, 100000)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *int
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, max, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*int); ok {
+				it.Questions = data
+			} else if tmp == nil {
+				it.Questions = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *int`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "priority":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("priority"))
+			data, err := ec.unmarshalNPriority2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPriority(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Priority = data
+		case "status":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("status"))
+			data, err := ec.unmarshalNProgressStatus2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐProgressStatus(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Status = data
+		case "notes":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notes"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 5000)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.Notes = data
+			} else if tmp == nil {
+				it.Notes = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalResourceInput unmarshals raw into the ResourceInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalResourceInput(ctx context.Context, raw any) (model.ResourceInput, error) {
+	var out model.ResourceInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "ResourceInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputSaveNoteInput(ctx context.Context, obj any) (model.SaveNoteInput, error) {
+	var it model.SaveNoteInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"topicId", "baseVersion", "text"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "topicId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("topicId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TopicID = data
+		case "baseVersion":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("baseVersion"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNInt2int(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 0)
+				if err != nil {
+					var zeroVal int
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal int
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(int); ok {
+				it.BaseVersion = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be int`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "text":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("text"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 100000)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Text = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalSaveNoteInput unmarshals raw into the SaveNoteInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSaveNoteInput(ctx context.Context, raw any) (model.SaveNoteInput, error) {
+	var out model.SaveNoteInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SaveNoteInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputSaveStudyMaterialInput(ctx context.Context, obj any) (model.SaveStudyMaterialInput, error) {
+	var it model.SaveStudyMaterialInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"topicId", "baseVersion", "objectives", "notes", "definitions", "equations", "diagrams", "examples", "solved", "relatedTopicIds"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "topicId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("topicId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TopicID = data
+		case "baseVersion":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("baseVersion"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNInt2int(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 0)
+				if err != nil {
+					var zeroVal int
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal int
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(int); ok {
+				it.BaseVersion = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be int`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "objectives":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("objectives"))
+			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Objectives = data
+		case "notes":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notes"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 100000)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Notes = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "definitions":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("definitions"))
+			data, err := ec.unmarshalNDefinitionInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinitionInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Definitions = data
+		case "equations":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("equations"))
+			data, err := ec.unmarshalNEquationInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquationInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Equations = data
+		case "diagrams":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("diagrams"))
+			data, err := ec.unmarshalNDiagramInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagramInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Diagrams = data
+		case "examples":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("examples"))
+			data, err := ec.unmarshalNExampleInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExampleInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Examples = data
+		case "solved":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("solved"))
+			data, err := ec.unmarshalNSolvedProblemInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblemInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Solved = data
+		case "relatedTopicIds":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("relatedTopicIds"))
+			data, err := ec.unmarshalNID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.RelatedTopicIds = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalSaveStudyMaterialInput unmarshals raw into the SaveStudyMaterialInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSaveStudyMaterialInput(ctx context.Context, raw any) (model.SaveStudyMaterialInput, error) {
+	var out model.SaveStudyMaterialInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SaveStudyMaterialInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputSolvedProblemInput(ctx context.Context, obj any) (model.SolvedProblemInput, error) {
+	var it model.SolvedProblemInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "problem", "solution"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNUUID2uuidᚐUUID(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "problem":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("problem"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 50000)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Problem = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "solution":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("solution"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 50000)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Solution = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalSolvedProblemInput unmarshals raw into the SolvedProblemInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSolvedProblemInput(ctx context.Context, raw any) (model.SolvedProblemInput, error) {
+	var out model.SolvedProblemInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SolvedProblemInput", raw, &out)
 	return out, err
 }
 
@@ -13945,6 +22270,298 @@ func UnmarshalUpdateUnitInput(ctx context.Context, raw any) (model.UpdateUnitInp
 	return out, err
 }
 
+func (ec *executionContext) unmarshalInputUpdateVideoInput(ctx context.Context, obj any) (model.UpdateVideoInput, error) {
+	var it model.UpdateVideoInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"title", "seconds", "watched"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "title":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("title"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 300)
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.Title = data
+			} else if tmp == nil {
+				it.Title = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "seconds":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("seconds"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOInt2ᚖint(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 0)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				max, err := ec.unmarshalOInt2ᚖint(ctx, 360000)
+				if err != nil {
+					var zeroVal *int
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *int
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, max, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*int); ok {
+				it.Seconds = data
+			} else if tmp == nil {
+				it.Seconds = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *int`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "watched":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("watched"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Watched = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalUpdateVideoInput unmarshals raw into the UpdateVideoInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalUpdateVideoInput(ctx context.Context, raw any) (model.UpdateVideoInput, error) {
+	var out model.UpdateVideoInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "UpdateVideoInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputWorkInput(ctx context.Context, obj any) (model.WorkInput, error) {
+	var it model.WorkInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	if _, present := asMap["done"]; !present {
+		asMap["done"] = false
+	}
+
+	fieldsInOrder := [...]string{"subjectId", "kind", "title", "date", "marks", "outOf", "done"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "subjectId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("subjectId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SubjectID = data
+		case "kind":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("kind"))
+			data, err := ec.unmarshalNWorkKind2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkKind(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Kind = data
+		case "title":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("title"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				minLength, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				maxLength, err := ec.unmarshalOInt2ᚖint(ctx, 120)
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, minLength, maxLength, nil, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Title = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "date":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("date"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				format, err := ec.unmarshalOConstraintFormat2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐConstraintFormat(ctx, "DAY")
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, nil, nil, format)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Date = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "marks":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("marks"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOFloat2ᚖfloat64(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 0)
+				if err != nil {
+					var zeroVal *float64
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *float64
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, nil, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*float64); ok {
+				it.Marks = data
+			} else if tmp == nil {
+				it.Marks = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *float64`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "outOf":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("outOf"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOFloat2ᚖfloat64(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				min, err := ec.unmarshalOInt2ᚖint(ctx, 1)
+				if err != nil {
+					var zeroVal *float64
+					return zeroVal, err
+				}
+				max, err := ec.unmarshalOInt2ᚖint(ctx, 1000)
+				if err != nil {
+					var zeroVal *float64
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *float64
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, nil, nil, min, max, nil)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*float64); ok {
+				it.OutOf = data
+			} else if tmp == nil {
+				it.OutOf = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *float64`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "done":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("done"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Done = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalWorkInput unmarshals raw into the WorkInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalWorkInput(ctx context.Context, raw any) (model.WorkInput, error) {
+	var out model.WorkInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "WorkInput", raw, &out)
+	return out, err
+}
+
 // endregion **************************** input.gotpl *****************************
 
 // region    ************************** interface.gotpl ***************************
@@ -13952,6 +22569,49 @@ func UnmarshalUpdateUnitInput(ctx context.Context, raw any) (model.UpdateUnitInp
 // endregion ************************** interface.gotpl ***************************
 
 // region    **************************** object.gotpl ****************************
+
+var bookmarksImplementors = []string{"Bookmarks"}
+
+func (ec *executionContext) _Bookmarks(ctx context.Context, sel ast.SelectionSet, obj *model.Bookmarks) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bookmarksImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Bookmarks")
+		case "topics":
+			out.Values[i] = ec._Bookmarks_topics(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "resources":
+			out.Values[i] = ec._Bookmarks_resources(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "material":
+			out.Values[i] = ec._Bookmarks_material(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
 
 var courseImplementors = []string{"Course"}
 
@@ -14175,6 +22835,97 @@ func (ec *executionContext) _CoursePermissions(ctx context.Context, sel ast.Sele
 	return out
 }
 
+var definitionImplementors = []string{"Definition"}
+
+func (ec *executionContext) _Definition(ctx context.Context, sel ast.SelectionSet, obj *model.Definition) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, definitionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Definition")
+		case "id":
+			out.Values[i] = ec._Definition_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "term":
+			out.Values[i] = ec._Definition_term(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "definition":
+			out.Values[i] = ec._Definition_definition(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var diagramImplementors = []string{"Diagram"}
+
+func (ec *executionContext) _Diagram(ctx context.Context, sel ast.SelectionSet, obj *model.Diagram) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, diagramImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Diagram")
+		case "id":
+			out.Values[i] = ec._Diagram_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "caption":
+			out.Values[i] = ec._Diagram_caption(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "url":
+			out.Values[i] = ec._Diagram_url(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "pictureOnDevice":
+			out.Values[i] = ec._Diagram_pictureOnDevice(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var draftSubtopicImplementors = []string{"DraftSubtopic"}
 
 func (ec *executionContext) _DraftSubtopic(ctx context.Context, sel ast.SelectionSet, obj *model.DraftSubtopic) graphql.Marshaler {
@@ -14299,6 +23050,92 @@ func (ec *executionContext) _DraftUnit(ctx context.Context, sel ast.SelectionSet
 			}
 		case "topics":
 			out.Values[i] = ec._DraftUnit_topics(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var equationImplementors = []string{"Equation"}
+
+func (ec *executionContext) _Equation(ctx context.Context, sel ast.SelectionSet, obj *model.Equation) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, equationImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Equation")
+		case "id":
+			out.Values[i] = ec._Equation_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "latex":
+			out.Values[i] = ec._Equation_latex(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "caption":
+			out.Values[i] = ec._Equation_caption(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var exampleImplementors = []string{"Example"}
+
+func (ec *executionContext) _Example(ctx context.Context, sel ast.SelectionSet, obj *model.Example) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, exampleImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Example")
+		case "id":
+			out.Values[i] = ec._Example_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._Example_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "body":
+			out.Values[i] = ec._Example_body(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -14539,6 +23376,11 @@ func (ec *executionContext) _LibraryMaterial(ctx context.Context, sel ast.Select
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "bookmarked":
+			out.Values[i] = ec._LibraryMaterial_bookmarked(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -14750,6 +23592,181 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "addResource":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addResource(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateResource":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateResource(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteResource":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteResource(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setResourceStatus":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setResourceStatus(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setResourceBookmark":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setResourceBookmark(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setMaterialBookmark":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setMaterialBookmark(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addVideos":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addVideos(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateVideo":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateVideo(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "moveVideo":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_moveVideo(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "removeVideo":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_removeVideo(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addSubject":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addSubject(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "renameSubject":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_renameSubject(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "moveSubject":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_moveSubject(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteSubject":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteSubject(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setTopicStatus":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setTopicStatus(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setTopicPriority":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setTopicPriority(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setTopicEstimate":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setTopicEstimate(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setTopicInReview":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setTopicInReview(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "reviewTopic":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_reviewTopic(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setTopicBookmark":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setTopicBookmark(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "saveNote":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_saveNote(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "saveStudyMaterial":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_saveStudyMaterial(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addWork":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addWork(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateWork":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateWork(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteWork":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteWork(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "importSyllabus":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_importSyllabus(ctx, field)
@@ -14782,6 +23799,104 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_undoMerge(ctx, field)
 			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var mySubjectImplementors = []string{"MySubject"}
+
+func (ec *executionContext) _MySubject(ctx context.Context, sel ast.SelectionSet, obj *model.MySubject) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, mySubjectImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MySubject")
+		case "id":
+			out.Values[i] = ec._MySubject_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._MySubject_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "short":
+			out.Values[i] = ec._MySubject_short(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "slot":
+			out.Values[i] = ec._MySubject_slot(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "own":
+			out.Values[i] = ec._MySubject_own(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "syllabus":
+			out.Values[i] = ec._MySubject_syllabus(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "receivedId":
+			out.Values[i] = ec._MySubject_receivedId(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "unitCount":
+			out.Values[i] = ec._MySubject_unitCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "topicCount":
+			out.Values[i] = ec._MySubject_topicCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "completedCount":
+			out.Values[i] = ec._MySubject_completedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "completedPercent":
+			out.Values[i] = ec._MySubject_completedPercent(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "marks":
+			out.Values[i] = ec._MySubject_marks(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "footprint":
+			out.Values[i] = ec._MySubject_footprint(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "can":
+			out.Values[i] = ec._MySubject_can(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -15009,6 +24124,112 @@ func (ec *executionContext) _PersonConnection(ctx context.Context, sel ast.Selec
 	return out
 }
 
+var playlistImplementors = []string{"Playlist"}
+
+func (ec *executionContext) _Playlist(ctx context.Context, sel ast.SelectionSet, obj *model.Playlist) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, playlistImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Playlist")
+		case "videos":
+			out.Values[i] = ec._Playlist_videos(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "watchedCount":
+			out.Values[i] = ec._Playlist_watchedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalSeconds":
+			out.Values[i] = ec._Playlist_totalSeconds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "remainingSeconds":
+			out.Values[i] = ec._Playlist_remainingSeconds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "percent":
+			out.Values[i] = ec._Playlist_percent(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var playlistVideoImplementors = []string{"PlaylistVideo"}
+
+func (ec *executionContext) _PlaylistVideo(ctx context.Context, sel ast.SelectionSet, obj *model.PlaylistVideo) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, playlistVideoImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("PlaylistVideo")
+		case "id":
+			out.Values[i] = ec._PlaylistVideo_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._PlaylistVideo_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "seconds":
+			out.Values[i] = ec._PlaylistVideo_seconds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "url":
+			out.Values[i] = ec._PlaylistVideo_url(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "watched":
+			out.Values[i] = ec._PlaylistVideo_watched(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var queryImplementors = []string{"Query"}
 
 func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -15057,6 +24278,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, true,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_subjects(ctx, field)
+				})
+		case "subject":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_subject(ctx, field)
 				})
 		case "courseStudents":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
@@ -15117,6 +24344,42 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, true,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_previewPeopleUpload(ctx, field)
+				})
+		case "myResources":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_myResources(ctx, field)
+				})
+		case "bookmarks":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_bookmarks(ctx, field)
+				})
+		case "mySubjects":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_mySubjects(ctx, field)
+				})
+		case "mySubject":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_mySubject(ctx, field)
+				})
+		case "studyTopic":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_studyTopic(ctx, field)
+				})
+		case "notedTopics":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_notedTopics(ctx, field)
 				})
 		case "syllabus":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
@@ -15245,6 +24508,44 @@ func (ec *executionContext) _ReceivedSyllabus(ctx context.Context, sel ast.Selec
 	return out
 }
 
+var relatedTopicImplementors = []string{"RelatedTopic"}
+
+func (ec *executionContext) _RelatedTopic(ctx context.Context, sel ast.SelectionSet, obj *model.RelatedTopic) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, relatedTopicImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RelatedTopic")
+		case "id":
+			out.Values[i] = ec._RelatedTopic_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "topic":
+			out.Values[i] = ec._RelatedTopic_topic(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var repeatedTopicImplementors = []string{"RepeatedTopic"}
 
 func (ec *executionContext) _RepeatedTopic(ctx context.Context, sel ast.SelectionSet, obj *model.RepeatedTopic) graphql.Marshaler {
@@ -15263,6 +24564,124 @@ func (ec *executionContext) _RepeatedTopic(ctx context.Context, sel ast.Selectio
 			}
 		case "extra":
 			out.Values[i] = ec._RepeatedTopic_extra(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var resourceImplementors = []string{"Resource"}
+
+func (ec *executionContext) _Resource(ctx context.Context, sel ast.SelectionSet, obj *model.Resource) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, resourceImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Resource")
+		case "id":
+			out.Values[i] = ec._Resource_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "type":
+			out.Values[i] = ec._Resource_type(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._Resource_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "subject":
+			out.Values[i] = ec._Resource_subject(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unit":
+			out.Values[i] = ec._Resource_unit(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "topic":
+			out.Values[i] = ec._Resource_topic(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "url":
+			out.Values[i] = ec._Resource_url(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "fileName":
+			out.Values[i] = ec._Resource_fileName(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "minutes":
+			out.Values[i] = ec._Resource_minutes(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "chapter":
+			out.Values[i] = ec._Resource_chapter(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "pages":
+			out.Values[i] = ec._Resource_pages(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "questions":
+			out.Values[i] = ec._Resource_questions(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "priority":
+			out.Values[i] = ec._Resource_priority(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "status":
+			out.Values[i] = ec._Resource_status(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notes":
+			out.Values[i] = ec._Resource_notes(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "playlist":
+			out.Values[i] = ec._Resource_playlist(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "bookmarked":
+			out.Values[i] = ec._Resource_bookmarked(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._Resource_updatedAt(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -15359,6 +24778,195 @@ func (ec *executionContext) _SkippedLine(ctx context.Context, sel ast.SelectionS
 	return out
 }
 
+var solvedProblemImplementors = []string{"SolvedProblem"}
+
+func (ec *executionContext) _SolvedProblem(ctx context.Context, sel ast.SelectionSet, obj *model.SolvedProblem) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, solvedProblemImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SolvedProblem")
+		case "id":
+			out.Values[i] = ec._SolvedProblem_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "problem":
+			out.Values[i] = ec._SolvedProblem_problem(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "solution":
+			out.Values[i] = ec._SolvedProblem_solution(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var studyMaterialImplementors = []string{"StudyMaterial"}
+
+func (ec *executionContext) _StudyMaterial(ctx context.Context, sel ast.SelectionSet, obj *model.StudyMaterial) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, studyMaterialImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("StudyMaterial")
+		case "version":
+			out.Values[i] = ec._StudyMaterial_version(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "objectives":
+			out.Values[i] = ec._StudyMaterial_objectives(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notes":
+			out.Values[i] = ec._StudyMaterial_notes(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "definitions":
+			out.Values[i] = ec._StudyMaterial_definitions(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "equations":
+			out.Values[i] = ec._StudyMaterial_equations(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "diagrams":
+			out.Values[i] = ec._StudyMaterial_diagrams(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "examples":
+			out.Values[i] = ec._StudyMaterial_examples(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "solved":
+			out.Values[i] = ec._StudyMaterial_solved(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "related":
+			out.Values[i] = ec._StudyMaterial_related(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._StudyMaterial_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var studyTopicImplementors = []string{"StudyTopic"}
+
+func (ec *executionContext) _StudyTopic(ctx context.Context, sel ast.SelectionSet, obj *model.StudyTopic) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, studyTopicImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("StudyTopic")
+		case "topic":
+			out.Values[i] = ec._StudyTopic_topic(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "subject":
+			out.Values[i] = ec._StudyTopic_subject(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unit":
+			out.Values[i] = ec._StudyTopic_unit(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "previous":
+			out.Values[i] = ec._StudyTopic_previous(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "next":
+			out.Values[i] = ec._StudyTopic_next(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "source":
+			out.Values[i] = ec._StudyTopic_source(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "note":
+			out.Values[i] = ec._StudyTopic_note(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "studyMaterial":
+			out.Values[i] = ec._StudyTopic_studyMaterial(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var subjectImplementors = []string{"Subject"}
 
 func (ec *executionContext) _Subject(ctx context.Context, sel ast.SelectionSet, obj *model.Subject) graphql.Marshaler {
@@ -15398,6 +25006,107 @@ func (ec *executionContext) _Subject(ctx context.Context, sel ast.SelectionSet, 
 		case "can":
 			out.Values[i] = ec._Subject_can(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var subjectFootprintImplementors = []string{"SubjectFootprint"}
+
+func (ec *executionContext) _SubjectFootprint(ctx context.Context, sel ast.SelectionSet, obj *model.SubjectFootprint) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, subjectFootprintImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SubjectFootprint")
+		case "topics":
+			out.Values[i] = ec._SubjectFootprint_topics(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notes":
+			out.Values[i] = ec._SubjectFootprint_notes(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "studyMaterial":
+			out.Values[i] = ec._SubjectFootprint_studyMaterial(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "resources":
+			out.Values[i] = ec._SubjectFootprint_resources(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "work":
+			out.Values[i] = ec._SubjectFootprint_work(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var subjectMarksImplementors = []string{"SubjectMarks"}
+
+func (ec *executionContext) _SubjectMarks(ctx context.Context, sel ast.SelectionSet, obj *model.SubjectMarks) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, subjectMarksImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SubjectMarks")
+		case "work":
+			out.Values[i] = ec._SubjectMarks_work(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "got":
+			out.Values[i] = ec._SubjectMarks_got(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "outOf":
+			out.Values[i] = ec._SubjectMarks_outOf(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "percent":
+			out.Values[i] = ec._SubjectMarks_percent(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
 		default:
@@ -15557,6 +25266,11 @@ func (ec *executionContext) _Syllabus(ctx context.Context, sel ast.SelectionSet,
 		case "editedAfterImport":
 			out.Values[i] = ec._Syllabus_editedAfterImport(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "received":
+			out.Values[i] = ec._Syllabus_received(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
 		case "units":
@@ -15728,6 +25442,170 @@ func (ec *executionContext) _Topic(ctx context.Context, sel ast.SelectionSet, ob
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "mine":
+			out.Values[i] = ec._Topic_mine(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var topicNoteImplementors = []string{"TopicNote"}
+
+func (ec *executionContext) _TopicNote(ctx context.Context, sel ast.SelectionSet, obj *model.TopicNote) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, topicNoteImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TopicNote")
+		case "text":
+			out.Values[i] = ec._TopicNote_text(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "version":
+			out.Values[i] = ec._TopicNote_version(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._TopicNote_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var topicReviewImplementors = []string{"TopicReview"}
+
+func (ec *executionContext) _TopicReview(ctx context.Context, sel ast.SelectionSet, obj *model.TopicReview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, topicReviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TopicReview")
+		case "due":
+			out.Values[i] = ec._TopicReview_due(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isDue":
+			out.Values[i] = ec._TopicReview_isDue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "round":
+			out.Values[i] = ec._TopicReview_round(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "rounds":
+			out.Values[i] = ec._TopicReview_rounds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var topicStateImplementors = []string{"TopicState"}
+
+func (ec *executionContext) _TopicState(ctx context.Context, sel ast.SelectionSet, obj *model.TopicState) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, topicStateImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TopicState")
+		case "status":
+			out.Values[i] = ec._TopicState_status(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "completedAt":
+			out.Values[i] = ec._TopicState_completedAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "priority":
+			out.Values[i] = ec._TopicState_priority(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "estimateMinutes":
+			out.Values[i] = ec._TopicState_estimateMinutes(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "review":
+			out.Values[i] = ec._TopicState_review(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "bookmarked":
+			out.Values[i] = ec._TopicState_bookmarked(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "hasNote":
+			out.Values[i] = ec._TopicState_hasNote(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "hasStudyMaterial":
+			out.Values[i] = ec._TopicState_hasStudyMaterial(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -15783,6 +25661,49 @@ func (ec *executionContext) _Unit(ctx context.Context, sel ast.SelectionSet, obj
 			}
 		case "topics":
 			out.Values[i] = ec._Unit_topics(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var unitNameImplementors = []string{"UnitName"}
+
+func (ec *executionContext) _UnitName(ctx context.Context, sel ast.SelectionSet, obj *model.UnitName) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, unitNameImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("UnitName")
+		case "id":
+			out.Values[i] = ec._UnitName_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "label":
+			out.Values[i] = ec._UnitName_label(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._UnitName_title(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -15904,6 +25825,74 @@ func (ec *executionContext) _ViewerPermissions(ctx context.Context, sel ast.Sele
 			}
 		case "createCourses":
 			out.Values[i] = ec._ViewerPermissions_createCourses(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var workImplementors = []string{"Work"}
+
+func (ec *executionContext) _Work(ctx context.Context, sel ast.SelectionSet, obj *model.Work) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, workImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Work")
+		case "id":
+			out.Values[i] = ec._Work_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kind":
+			out.Values[i] = ec._Work_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._Work_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "date":
+			out.Values[i] = ec._Work_date(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "marks":
+			out.Values[i] = ec._Work_marks(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "outOf":
+			out.Values[i] = ec._Work_outOf(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "done":
+			out.Values[i] = ec._Work_done(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "overdue":
+			out.Values[i] = ec._Work_overdue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -16291,6 +26280,14 @@ func (ec *executionContext) unmarshalNAddMaterialInput2githubᚗcomᚋSamPariat�
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalNBookmarks2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐBookmarks(ctx context.Context, sel ast.SelectionSet, v *model.Bookmarks) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Bookmarks!")
+		return graphql.Null
+	}
+	return ec._Bookmarks(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNBoolean2bool(ctx context.Context, v any) (bool, error) {
 	res, err := graphql.UnmarshalBoolean(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -16424,6 +26421,92 @@ func (ec *executionContext) marshalNDateTime2timeᚐTime(ctx context.Context, se
 	return res
 }
 
+func (ec *executionContext) marshalNDefinition2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinitionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Definition) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNDefinition2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinition(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNDefinition2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinition(ctx context.Context, sel ast.SelectionSet, v *model.Definition) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Definition!")
+		return graphql.Null
+	}
+	return ec._Definition(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNDefinitionInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinitionInputᚄ(ctx context.Context, v any) ([]*model.DefinitionInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.DefinitionInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNDefinitionInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinitionInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNDefinitionInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDefinitionInput(ctx context.Context, v any) (*model.DefinitionInput, error) {
+	res, err := ec.unmarshalInputDefinitionInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNDiagram2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagramᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Diagram) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNDiagram2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagram(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNDiagram2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagram(ctx context.Context, sel ast.SelectionSet, v *model.Diagram) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Diagram!")
+		return graphql.Null
+	}
+	return ec._Diagram(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNDiagramInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagramInputᚄ(ctx context.Context, v any) ([]*model.DiagramInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.DiagramInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNDiagramInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagramInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNDiagramInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDiagramInput(ctx context.Context, v any) (*model.DiagramInput, error) {
+	res, err := ec.unmarshalInputDiagramInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNDraftSubtopic2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐDraftSubtopicᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.DraftSubtopic) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -16494,6 +26577,92 @@ func (ec *executionContext) marshalNDraftUnit2ᚖgithubᚗcomᚋSamPariatᚋcour
 		return graphql.Null
 	}
 	return ec._DraftUnit(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNEquation2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquationᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Equation) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNEquation2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquation(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNEquation2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquation(ctx context.Context, sel ast.SelectionSet, v *model.Equation) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Equation!")
+		return graphql.Null
+	}
+	return ec._Equation(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNEquationInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquationInputᚄ(ctx context.Context, v any) ([]*model.EquationInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.EquationInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNEquationInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquationInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNEquationInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐEquationInput(ctx context.Context, v any) (*model.EquationInput, error) {
+	res, err := ec.unmarshalInputEquationInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNExample2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExampleᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Example) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNExample2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExample(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNExample2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExample(ctx context.Context, sel ast.SelectionSet, v *model.Example) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Example!")
+		return graphql.Null
+	}
+	return ec._Example(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNExampleInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExampleInputᚄ(ctx context.Context, v any) ([]*model.ExampleInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.ExampleInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNExampleInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExampleInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNExampleInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐExampleInput(ctx context.Context, v any) (*model.ExampleInput, error) {
+	res, err := ec.unmarshalInputExampleInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) marshalNFeatureFlag2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐFeatureFlagᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.FeatureFlag) graphql.Marshaler {
@@ -16582,6 +26751,20 @@ func (ec *executionContext) marshalNFeatureName2ᚕgithubᚗcomᚋSamPariatᚋco
 	}
 
 	return ret
+}
+
+func (ec *executionContext) unmarshalNFloat2float64(ctx context.Context, v any) (float64, error) {
+	res, err := graphql.UnmarshalFloatContext(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNFloat2float64(ctx context.Context, sel ast.SelectionSet, v float64) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalFloatContext(v)
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "Float!")
+	}
+	return graphql.WrapContextMarshaler(ctx, res)
 }
 
 func (ec *executionContext) unmarshalNID2string(ctx context.Context, v any) (string, error) {
@@ -16753,6 +26936,30 @@ func (ec *executionContext) marshalNMoveDirection2githubᚗcomᚋSamPariatᚋcou
 	return v
 }
 
+func (ec *executionContext) marshalNMySubject2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubjectᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.MySubject) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNMySubject2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐMySubject(ctx context.Context, sel ast.SelectionSet, v *model.MySubject) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "MySubject!")
+		return graphql.Null
+	}
+	return ec._MySubject(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNNewInvite2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewInviteᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.NewInvite) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -16780,6 +26987,25 @@ func (ec *executionContext) marshalNNewInvite2ᚖgithubᚗcomᚋSamPariatᚋcour
 func (ec *executionContext) unmarshalNNewSubjectInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewSubjectInput(ctx context.Context, v any) (model.NewSubjectInput, error) {
 	res, err := ec.unmarshalInputNewSubjectInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNNewVideoInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewVideoInputᚄ(ctx context.Context, v any) ([]*model.NewVideoInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.NewVideoInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNNewVideoInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewVideoInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNNewVideoInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐNewVideoInput(ctx context.Context, v any) (*model.NewVideoInput, error) {
+	res, err := ec.unmarshalInputNewVideoInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNPeopleUploadProblem2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPeopleUploadProblem(ctx context.Context, v any) (model.PeopleUploadProblem, error) {
@@ -16888,6 +27114,40 @@ func (ec *executionContext) marshalNPersonStatus2githubᚗcomᚋSamPariatᚋcour
 	return v
 }
 
+func (ec *executionContext) marshalNPlaylistVideo2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPlaylistVideoᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.PlaylistVideo) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNPlaylistVideo2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPlaylistVideo(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNPlaylistVideo2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPlaylistVideo(ctx context.Context, sel ast.SelectionSet, v *model.PlaylistVideo) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "PlaylistVideo!")
+		return graphql.Null
+	}
+	return ec._PlaylistVideo(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNPriority2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPriority(ctx context.Context, v any) (model.Priority, error) {
+	var res model.Priority
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNPriority2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPriority(ctx context.Context, sel ast.SelectionSet, v model.Priority) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNProgressStatus2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐProgressStatus(ctx context.Context, v any) (model.ProgressStatus, error) {
 	var res model.ProgressStatus
 	err := res.UnmarshalGQL(v)
@@ -16932,6 +27192,30 @@ func (ec *executionContext) marshalNReceivedSyllabus2ᚖgithubᚗcomᚋSamPariat
 	return ec._ReceivedSyllabus(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNRelatedTopic2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐRelatedTopicᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.RelatedTopic) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNRelatedTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐRelatedTopic(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNRelatedTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐRelatedTopic(ctx context.Context, sel ast.SelectionSet, v *model.RelatedTopic) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RelatedTopic!")
+		return graphql.Null
+	}
+	return ec._RelatedTopic(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNRepeatedTopic2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐRepeatedTopicᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.RepeatedTopic) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -16956,6 +27240,45 @@ func (ec *executionContext) marshalNRepeatedTopic2ᚖgithubᚗcomᚋSamPariatᚋ
 	return ec._RepeatedTopic(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNResource2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Resource) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNResource2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResource(ctx context.Context, sel ast.SelectionSet, v *model.Resource) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Resource!")
+		return graphql.Null
+	}
+	return ec._Resource(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNResourceInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceInput(ctx context.Context, v any) (model.ResourceInput, error) {
+	res, err := ec.unmarshalInputResourceInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNResourceType2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceType(ctx context.Context, v any) (model.ResourceType, error) {
+	var res model.ResourceType
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNResourceType2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐResourceType(ctx context.Context, sel ast.SelectionSet, v model.ResourceType) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNRole2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐRole(ctx context.Context, v any) (model.Role, error) {
 	var res model.Role
 	err := res.UnmarshalGQL(v)
@@ -16964,6 +27287,16 @@ func (ec *executionContext) unmarshalNRole2githubᚗcomᚋSamPariatᚋcourseᚑf
 
 func (ec *executionContext) marshalNRole2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐRole(ctx context.Context, sel ast.SelectionSet, v model.Role) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) unmarshalNSaveNoteInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSaveNoteInput(ctx context.Context, v any) (model.SaveNoteInput, error) {
+	res, err := ec.unmarshalInputSaveNoteInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNSaveStudyMaterialInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSaveStudyMaterialInput(ctx context.Context, v any) (model.SaveStudyMaterialInput, error) {
+	res, err := ec.unmarshalInputSaveStudyMaterialInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) marshalNSignInLink2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSignInLink(ctx context.Context, sel ast.SelectionSet, v *model.SignInLink) graphql.Marshaler {
@@ -17006,6 +27339,49 @@ func (ec *executionContext) unmarshalNSkippedLineReason2githubᚗcomᚋSamPariat
 
 func (ec *executionContext) marshalNSkippedLineReason2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSkippedLineReason(ctx context.Context, sel ast.SelectionSet, v model.SkippedLineReason) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) marshalNSolvedProblem2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblemᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.SolvedProblem) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNSolvedProblem2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblem(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSolvedProblem2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblem(ctx context.Context, sel ast.SelectionSet, v *model.SolvedProblem) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "SolvedProblem!")
+		return graphql.Null
+	}
+	return ec._SolvedProblem(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNSolvedProblemInput2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblemInputᚄ(ctx context.Context, v any) ([]*model.SolvedProblemInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.SolvedProblemInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNSolvedProblemInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblemInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNSolvedProblemInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSolvedProblemInput(ctx context.Context, v any) (*model.SolvedProblemInput, error) {
+	res, err := ec.unmarshalInputSolvedProblemInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v any) (string, error) {
@@ -17051,6 +27427,30 @@ func (ec *executionContext) marshalNString2ᚕstringᚄ(ctx context.Context, sel
 	return ret
 }
 
+func (ec *executionContext) marshalNStudyTopic2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopicᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.StudyTopic) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx context.Context, sel ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "StudyTopic!")
+		return graphql.Null
+	}
+	return ec._StudyTopic(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNSubject2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubjectᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Subject) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -17073,6 +27473,22 @@ func (ec *executionContext) marshalNSubject2ᚖgithubᚗcomᚋSamPariatᚋcourse
 		return graphql.Null
 	}
 	return ec._Subject(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSubjectFootprint2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubjectFootprint(ctx context.Context, sel ast.SelectionSet, v *model.SubjectFootprint) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "SubjectFootprint!")
+		return graphql.Null
+	}
+	return ec._SubjectFootprint(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSubjectMarks2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubjectMarks(ctx context.Context, sel ast.SelectionSet, v *model.SubjectMarks) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "SubjectMarks!")
+		return graphql.Null
+	}
+	return ec._SubjectMarks(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNSubjectPermissions2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSubjectPermissions(ctx context.Context, sel ast.SelectionSet, v *model.SubjectPermissions) graphql.Marshaler {
@@ -17206,6 +27622,14 @@ func (ec *executionContext) marshalNTopic2ᚖgithubᚗcomᚋSamPariatᚋcourse�
 	return ec._Topic(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNTopicState2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopicState(ctx context.Context, sel ast.SelectionSet, v *model.TopicState) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "TopicState!")
+		return graphql.Null
+	}
+	return ec._TopicState(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNUUID2uuidᚐUUID(ctx context.Context, v any) (uuid.UUID, error) {
 	res, err := scalar.UnmarshalUUID(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -17273,6 +27697,14 @@ func (ec *executionContext) marshalNUnit2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑ
 	return ec._Unit(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNUnitName2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUnitName(ctx context.Context, sel ast.SelectionSet, v *model.UnitName) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "UnitName!")
+		return graphql.Null
+	}
+	return ec._UnitName(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNUpdateCourseInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUpdateCourseInput(ctx context.Context, v any) (model.UpdateCourseInput, error) {
 	res, err := ec.unmarshalInputUpdateCourseInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -17285,6 +27717,11 @@ func (ec *executionContext) unmarshalNUpdateMaterialInput2githubᚗcomᚋSamPari
 
 func (ec *executionContext) unmarshalNUpdateProfileInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUpdateProfileInput(ctx context.Context, v any) (model.UpdateProfileInput, error) {
 	res, err := ec.unmarshalInputUpdateProfileInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNUpdateVideoInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUpdateVideoInput(ctx context.Context, v any) (model.UpdateVideoInput, error) {
+	res, err := ec.unmarshalInputUpdateVideoInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
@@ -17302,6 +27739,45 @@ func (ec *executionContext) marshalNViewerPermissions2ᚖgithubᚗcomᚋSamParia
 		return graphql.Null
 	}
 	return ec._ViewerPermissions(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNWork2ᚕᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Work) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNWork2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWork(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNWork2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWork(ctx context.Context, sel ast.SelectionSet, v *model.Work) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Work!")
+		return graphql.Null
+	}
+	return ec._Work(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNWorkInput2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkInput(ctx context.Context, v any) (model.WorkInput, error) {
+	res, err := ec.unmarshalInputWorkInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNWorkKind2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkKind(ctx context.Context, v any) (model.WorkKind, error) {
+	var res model.WorkKind
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNWorkKind2githubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐWorkKind(ctx context.Context, sel ast.SelectionSet, v model.WorkKind) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx context.Context, sel ast.SelectionSet, v introspection.Directive) graphql.Marshaler {
@@ -17550,6 +28026,23 @@ func (ec *executionContext) marshalODateTime2ᚖtimeᚐTime(ctx context.Context,
 	return res
 }
 
+func (ec *executionContext) unmarshalOFloat2ᚖfloat64(ctx context.Context, v any) (*float64, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalFloatContext(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOFloat2ᚖfloat64(ctx context.Context, sel ast.SelectionSet, v *float64) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	_ = sel
+	res := graphql.MarshalFloatContext(*v)
+	return graphql.WrapContextMarshaler(ctx, res)
+}
+
 func (ec *executionContext) unmarshalOID2ᚖstring(ctx context.Context, v any) (*string, error) {
 	if v == nil {
 		return nil, nil
@@ -17626,6 +28119,20 @@ func (ec *executionContext) unmarshalONewSubjectInput2ᚖgithubᚗcomᚋSamParia
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalOPlaylist2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐPlaylist(ctx context.Context, sel ast.SelectionSet, v *model.Playlist) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._Playlist(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOReceivedSyllabus2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐReceivedSyllabus(ctx context.Context, sel ast.SelectionSet, v *model.ReceivedSyllabus) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._ReceivedSyllabus(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalOString2ᚖstring(ctx context.Context, v any) (*string, error) {
 	if v == nil {
 		return nil, nil
@@ -17642,6 +28149,20 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	_ = ctx
 	res := graphql.MarshalString(*v)
 	return res
+}
+
+func (ec *executionContext) marshalOStudyMaterial2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyMaterial(ctx context.Context, sel ast.SelectionSet, v *model.StudyMaterial) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._StudyMaterial(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOStudyTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐStudyTopic(ctx context.Context, sel ast.SelectionSet, v *model.StudyTopic) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._StudyTopic(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalOSyllabus2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐSyllabus(ctx context.Context, sel ast.SelectionSet, v *model.Syllabus) graphql.Marshaler {
@@ -17665,6 +28186,34 @@ func (ec *executionContext) marshalOSyllabusDraftProblem2ᚖgithubᚗcomᚋSamPa
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) marshalOTopic2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopic(ctx context.Context, sel ast.SelectionSet, v *model.Topic) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._Topic(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOTopicNote2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopicNote(ctx context.Context, sel ast.SelectionSet, v *model.TopicNote) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._TopicNote(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOTopicReview2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐTopicReview(ctx context.Context, sel ast.SelectionSet, v *model.TopicReview) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._TopicReview(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOUnitName2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUnitName(ctx context.Context, sel ast.SelectionSet, v *model.UnitName) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._UnitName(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOUpdateSubtopicInput2ᚖgithubᚗcomᚋSamPariatᚋcourseᚑflowᚋappsᚋapiᚋinternalᚋadaptersᚋinboundᚋgraphqlapiᚋmodelᚐUpdateSubtopicInput(ctx context.Context, v any) (*model.UpdateSubtopicInput, error) {

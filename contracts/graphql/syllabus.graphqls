@@ -1,4 +1,5 @@
-# The one syllabus of a subject. Whoever may see one of its courses can read it.
+# The one syllabus of a subject. Whoever may see one of its courses can read it. That of a subject somebody added themselves is
+# theirs alone, to read and to change.
 
 "Where a syllabus came from."
 enum SyllabusKind {
@@ -31,6 +32,8 @@ type Syllabus {
   updatedAt: DateTime!
   "Changed by hand since it was imported."
   editedAfterImport: Boolean!
+  "The document it was read from. Null for every other kind."
+  received: ReceivedSyllabus
   units: [Unit!]!
   "Topics that a unit lists more than once. Empty when there are none."
   repeats: [RepeatedTopic!]!

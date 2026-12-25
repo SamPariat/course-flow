@@ -49,3 +49,13 @@ Browser ─> Vercel: Next.js as plain files ─ /api/* ─> Render: Go API ─> 
 | Notes are cleaned by DOMPurify (the old app's version). In somebody else's note only `https://` links work, pictures of other sites wait for a click, and nothing can name or press parts of the page | An editor's note is a stranger's text to a student                                                                                      |
 | Locks are always taken in this order: catalogue, people by id, course, subject, material                                                                                                              | No deadlocks                                                                                                                            |
 | `STACK=44` starts a second copy of the test stack on ports 4400 to 4410                                                                                                                               | Tests do not disturb a copy that somebody is looking at                                                                                 |
+
+## What a student has for themselves (milestone 2, part B)
+
+| Decision                                                                                                          | Why                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| A subject that somebody adds is in the same tables as a shared one, with an `owner_id`                            | One parser, editor and set of rules. Everything that opens rows to the owner has to leave these out |
+| What a student wrote stays under the id it was written for, and merged topics are put together when they are read | A merge changes one syllabus and not the rows of 100 students, and Undo has nothing to repair       |
+| Each part of a topic's state has its own time                                                                     | It tells whether a copy's part was there already when the person last wrote                         |
+| Notes and study material have versions; ticks do not                                                              | A lost text hurts, and a tick made twice does not                                                   |
+| Files and pictures of a student stay in their browser                                                             | There is no file store, and pictures would fill the free 500 MB database                            |
