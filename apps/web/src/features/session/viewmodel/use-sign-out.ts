@@ -20,10 +20,17 @@ export function useSignOut() {
     signOut: () => {
       sign.mutate('here');
     },
-    signOutEverywhere: () => {
-      sign.mutate('everywhere');
+    /** `onUnanswered` is for when it may have been done although nothing says so. */
+    signOutEverywhere: (onUnanswered?: () => void) => {
+      sign.mutate('everywhere', {
+        onError: (error) => {
+          if (Problems.isUnanswered(error)) onUnanswered?.();
+        },
+      });
     },
     isPending: sign.isPending,
     errorCode: Problems.codeOfFailure(sign.error),
+    /** Whether signing out everywhere may have been done after all. */
+    isEverywhereUnanswered: sign.variables === 'everywhere' && Problems.isUnanswered(sign.error),
   };
 }

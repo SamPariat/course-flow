@@ -9,6 +9,8 @@ html:has([data-shell]) { scroll-padding-top: 4.5rem; }
 /* Forced colours paint backgrounds away, and with them what is chosen: say it again in the system's own colours. */
 @media (forced-colors: active) {
   [data-on] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  /* Fields mark focus with a shadow, and no shadow is painted here. Outside every layer, so it wins over them. */
+  *:focus-visible { outline: 2px solid Highlight; }
 }
 
 /* The password field has its own button to show what was typed: Edge's would be a second one. */

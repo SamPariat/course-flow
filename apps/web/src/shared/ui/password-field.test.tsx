@@ -71,14 +71,28 @@ describe('PasswordField', () => {
 
   it('shows and hides what was typed with a button that says which it will do', () => {
     render(inMessages(<Controlled />));
-    const button = screen.getByRole('button', { name: 'Show password' });
+    const button = screen.getByRole('button', { name: 'Password: show password' });
     expect(button.getAttribute('type')).toBe('button');
     expect(button.getAttribute('tabindex')).toBeNull();
-    press('Show password');
+    press('Password: show password');
     expect(field().type).toBe('text');
-    expect(screen.queryByRole('button', { name: 'Show password' })).toBeNull();
-    press('Hide password');
+    expect(screen.queryByRole('button', { name: 'Password: show password' })).toBeNull();
+    press('Password: hide password');
     expect(field().type).toBe('password');
+  });
+
+  it('names each button after its field, so that several can be told apart', () => {
+    render(
+      inMessages(
+        <>
+          <PasswordField label="Current password" error={undefined} />
+          <PasswordField label="Repeat it" error={undefined} />
+        </>,
+      ),
+    );
+    expect(screen.getByRole('button', { name: 'Current password: show password' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Repeat it: show password' }));
+    expect(screen.getByRole('button', { name: 'Repeat it: hide password' })).toBeTruthy();
   });
 
   it('does not send the form, and leaves the focus and the cursor in the field', () => {
@@ -88,7 +102,7 @@ describe('PasswordField', () => {
       field().focus();
     });
     field().setSelectionRange(3, 7);
-    const button = screen.getByRole('button', { name: 'Show password' });
+    const button = screen.getByRole('button', { name: 'Password: show password' });
     // A press that is not prevented would take the focus off the field.
     expect(fireEvent.mouseDown(button)).toBe(false);
     fireEvent.click(button);
@@ -99,19 +113,19 @@ describe('PasswordField', () => {
 
   it('hides again when the form is sent', () => {
     render(inMessages(<Controlled />));
-    press('Show password');
+    press('Password: show password');
     press('Sign in');
     expect(field().type).toBe('password');
-    expect(screen.getByRole('button', { name: 'Show password' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Password: show password' })).toBeTruthy();
   });
 
   it('hides again when the field is emptied, by the person or by the page', () => {
     render(inMessages(<Controlled />));
-    press('Show password');
+    press('Password: show password');
     fireEvent.change(field(), { target: { value: '' } });
     expect(field().type).toBe('password');
     fireEvent.change(field(), { target: { value: SECRET } });
-    press('Show password');
+    press('Password: show password');
     press('Empty');
     expect(field().type).toBe('password');
   });
@@ -119,14 +133,14 @@ describe('PasswordField', () => {
   it('hides again when a field that keeps its own text is emptied', () => {
     render(inMessages(<PasswordField label="Password" error={undefined} />));
     fireEvent.change(field(), { target: { value: SECRET } });
-    press('Show password');
+    press('Password: show password');
     fireEvent.change(field(), { target: { value: '' } });
     expect(field().type).toBe('password');
   });
 
   it('puts what was typed nowhere but in the input', () => {
     const { container } = render(inMessages(<Controlled />));
-    press('Show password');
+    press('Password: show password');
     const clone = container.cloneNode(true);
     if (!(clone instanceof HTMLElement)) throw new TypeError('not an element');
     clone.querySelector('input')?.remove();

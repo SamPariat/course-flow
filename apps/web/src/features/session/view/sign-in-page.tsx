@@ -14,7 +14,7 @@ import { Waking } from './waking';
 
 const link = 'w-full text-center text-[12.5px] text-accent-400 hover:underline';
 
-function Ways() {
+function Ways({ isRetried }: { readonly isRetried: boolean }) {
   const t = useTranslations('session.signIn');
   // Nothing until the person chooses: the page opens with the password form, and takes no focus.
   const [chosen, setChosen] = useState<'others' | 'owner' | 'password'>();
@@ -22,7 +22,7 @@ function Ways() {
     setChosen(way);
   };
   if (chosen === undefined || chosen === 'password') {
-    return <PasswordSignInForm isWanted={chosen === 'password'} onOtherWays={choose('others')} />;
+    return <PasswordSignInForm isWanted={isRetried || chosen === 'password'} onOtherWays={choose('others')} />;
   }
   if (chosen === 'owner') {
     return (
@@ -61,7 +61,7 @@ export function SignInPage() {
         </p>
       );
     }
-    return <Ways />;
+    return <Ways isRetried={awake.isRetried} />;
   };
   return (
     <AccessFrame

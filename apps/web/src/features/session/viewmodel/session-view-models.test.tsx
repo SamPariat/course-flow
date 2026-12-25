@@ -309,7 +309,7 @@ describe('the view models of signing in', () => {
   describe('useChangePassword', () => {
     it('says nothing when somebody else signed out while it was under way', async () => {
       const answer = Promise.withResolvers<Reply>();
-      const news = { changed: vi.fn(), notSent: vi.fn(), failed: vi.fn() };
+      const news = { changed: vi.fn(), notSent: vi.fn(), failed: vi.fn(), unanswered: vi.fn() };
       const { result, sent, container } = renderViewModel(
         () => useChangePassword(news),
         async () => answer.promise,
@@ -333,6 +333,7 @@ describe('the view models of signing in', () => {
       });
       expect(news.failed).not.toHaveBeenCalled();
       expect(news.changed).not.toHaveBeenCalled();
+      expect(news.unanswered).not.toHaveBeenCalled();
     });
   });
 

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type Reply, type Respond, testApp } from '@/shared/providers/view-model-harness';
 
@@ -73,7 +73,10 @@ const busy: Reply = { ...refused(429, 'TOO_MANY_REQUESTS'), headers: { 'retry-af
 const toSignIn = () => screen.queryByRole('link', { name: 'Go to sign in' })?.getAttribute('href');
 
 describe('JoinPage', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
 
   it('asks a person who was invited to confirm their name, and spends nothing before the button', async () => {
     const { sent, left, location } = show(answering(ok(personal)));
@@ -99,6 +102,26 @@ describe('JoinPage', () => {
     });
     expect(acceptance(sent)).not.toHaveProperty('email');
     expect(screen.getByRole('status').textContent).toContain('You are in');
+  });
+
+  const NEW_PASSWORD =
+    'If you already have an account, this sets a new password for it and signs out your other devices.';
+
+  it('says what a personal link does to an account that is already there', async () => {
+    show(answering(ok(personal)));
+    await heading('You are invited');
+    const password = screen.getByLabelText('Password');
+    const description = document.querySelector(`#${CSS.escape(password.getAttribute('aria-describedby') ?? '')}`);
+    expect(description?.textContent).toBe(NEW_PASSWORD);
+  });
+
+  it.each([
+    ['class', classLink],
+    ['sign_in', { kind: 'sign_in', displayName: 'Sam', email: null }],
+  ])('does not say that for a %s link', async (_kind, invite) => {
+    show(answering(ok(invite)));
+    await screen.findByLabelText(/password/i, { selector: 'input' });
+    expect(screen.queryByText(NEW_PASSWORD)).toBeNull();
   });
 
   it('asks for a name, an address and a password on a class link', async () => {
@@ -269,6 +292,23 @@ describe('JoinPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     const title = await heading('You are invited');
     expect(document.activeElement).toBe(title);
+  });
+
+  it('keeps the focus after "Try again" on a site that could not be reached, up to what arrives', async () => {
+    vi.useFakeTimers();
+    let isUp = false;
+    show(({ url }) => {
+      const reply = url === '/session' ? session : ok(personal);
+      return isUp ? reply : 'lost';
+    });
+    await act(async () => vi.advanceTimersByTimeAsync(90_000));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await act(async () => vi.advanceTimersByTimeAsync(100));
+    expect(document.activeElement?.textContent).toContain('Getting things ready');
+    isUp = true;
+    await act(async () => vi.advanceTimersByTimeAsync(4000));
+    await act(async () => vi.advanceTimersByTimeAsync(100));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'You are invited' }));
   });
 
   it('keeps the person on the page when accepting is refused', async () => {

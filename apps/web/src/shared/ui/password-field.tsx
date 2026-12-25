@@ -58,7 +58,8 @@ export function PasswordField({ className = '', onChange, ...field }: PasswordFi
           ref={buttonRef}
           type="button"
           disabled={field.disabled}
-          aria-label={isShown ? t('hidePassword') : t('showPassword')}
+          // The field's name first, so that several are told apart and can be asked for by voice.
+          aria-label={isShown ? t('hidePassword', { field: field.label }) : t('showPassword', { field: field.label })}
           className="absolute inset-y-0 right-0 flex w-8 cursor-pointer items-center justify-center rounded-md text-zinc-400 hover:text-zinc-100 focus-visible:-outline-offset-2 disabled:cursor-default disabled:opacity-60"
           // Pressing it with a pointer leaves the focus, and so the cursor, in the field.
           onMouseDown={(event) => {

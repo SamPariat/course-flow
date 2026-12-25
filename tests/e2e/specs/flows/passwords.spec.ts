@@ -95,15 +95,15 @@ test('changing the password signs the other device out, and only the new one wor
   await phone.waitForURL('**/dashboard');
 
   await laptop.goto('/settings');
-  await laptop.getByLabel('Current password').fill('not the password');
-  await laptop.getByLabel('New password').fill(ANOTHER);
-  await laptop.getByLabel('Repeat it').fill(ANOTHER);
+  await laptop.getByLabel('Current password', { exact: true }).fill('not the password');
+  await laptop.getByLabel('New password', { exact: true }).fill(ANOTHER);
+  await laptop.getByLabel('Repeat it', { exact: true }).fill(ANOTHER);
   const change = laptop.getByRole('button', { name: 'Change password' });
   await change.click();
-  await expect(laptop.getByText('That password is not right.').first()).toBeVisible();
-  await laptop.getByLabel('Current password').fill(PASSWORD);
-  await laptop.getByLabel('New password').fill(ANOTHER);
-  await laptop.getByLabel('Repeat it').fill(ANOTHER);
+  await expect(laptop.getByText('That password is not right.').filter({ visible: true }).first()).toBeVisible();
+  await laptop.getByLabel('Current password', { exact: true }).fill(PASSWORD);
+  await laptop.getByLabel('New password', { exact: true }).fill(ANOTHER);
+  await laptop.getByLabel('Repeat it', { exact: true }).fill(ANOTHER);
   await change.click();
   await expect(laptop.getByText('Password changed').first()).toBeVisible();
 
@@ -128,7 +128,7 @@ test('the owner sends somebody who forgot their password a link that sets a new 
 
   const page = await openContext(browser);
   await page.goto(link);
-  await page.getByLabel('New password').fill(ANOTHER);
+  await page.getByLabel('New password', { exact: true }).fill(ANOTHER);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL('**/dashboard');
   await expectSignedOut(old);
@@ -179,11 +179,11 @@ test('deleting an account needs its password', async ({ browser }) => {
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Delete my account' }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete your account?' });
-  await dialog.getByLabel('Your password').fill('not the password');
+  await dialog.getByLabel('Your password', { exact: true }).fill('not the password');
   await dialog.getByLabel('Type delete to confirm').fill('delete');
   await dialog.getByRole('button', { name: 'Delete for good' }).click();
   await expect(dialog.getByRole('alert')).toBeVisible();
-  await dialog.getByLabel('Your password').fill(PASSWORD);
+  await dialog.getByLabel('Your password', { exact: true }).fill(PASSWORD);
   await dialog.getByRole('button', { name: 'Delete for good' }).click();
   await page.waitForURL((url) => url.pathname === '/' || url.pathname === '/sign-in');
   const again = await signInElsewhere(browser, email);

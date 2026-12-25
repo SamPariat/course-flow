@@ -16,6 +16,9 @@ import { InviteMany } from './invite-many';
 import { InviteOne } from './invite-one';
 import { LinksOnce } from './links-once';
 
+const ROWS = '[data-actions-of]';
+const FIELDS = 'input, textarea';
+
 /**
  * The ways to let somebody in. What each way was told is kept here, not in its panel, so that changing to another one
  * does not lose track of what is still on its way.
@@ -49,8 +52,16 @@ export function InvitePanel() {
       <LinksOnce
         links={invites}
         onDone={() => {
-          // The button that has the focus goes away with the links.
-          panelRef.current?.focus();
+          // The button that has the focus goes away with the links: back to the row they were made from, or else to the
+          // first field of the form.
+          const from = invites.every((link) => link.fromPersonId !== undefined)
+            ? invites.at(-1)?.fromPersonId
+            : undefined;
+          const row = [...document.querySelectorAll<HTMLElement>(ROWS)].find(
+            (cell) => cell.dataset['actionsOf'] === from,
+          );
+          const next = row?.querySelector('button') ?? panelRef.current?.querySelector<HTMLElement>(FIELDS);
+          next?.focus();
           doneInvites();
           if (one.hasInvited) one.startAgain();
           if (many.hasInvited) {
@@ -60,9 +71,7 @@ export function InvitePanel() {
           if (upload.hasInvited) upload.clear();
         }}
       />
-      <div ref={panelRef} tabIndex={-1} className="outline-none">
-        {panels[how]}
-      </div>
+      <div ref={panelRef}>{panels[how]}</div>
     </SectionCard>
   );
 }

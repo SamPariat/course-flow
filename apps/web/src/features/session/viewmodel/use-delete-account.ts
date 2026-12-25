@@ -14,7 +14,7 @@ function isReady(value: { readonly password: string; readonly word: string }): b
 }
 
 /** Deleting the account for good. It asks for the password and the word: an open browser is not enough. */
-export function useDeleteAccount() {
+export function useDeleteAccount(onUnanswered?: () => void) {
   const { sessions, gate } = useContainer();
   const [refusals, setRefusals] = useState(0);
   const remove = useSecretSend(
@@ -37,6 +37,7 @@ export function useDeleteAccount() {
             form.setFieldValue('password', '');
             setRefusals((count) => count + 1);
           }
+          if (Problems.isUnanswered(error)) onUnanswered?.();
           const fields = Problems.ofFields(error, ['password']);
           return Problems.onForm(fields);
         }
@@ -54,6 +55,7 @@ export function useDeleteAccount() {
     errorCode: remove.errorCode,
     retryAfter: remove.retryAfter,
     refusals,
+    isUnanswered: Problems.isUnanswered(remove.error),
     isPasswordRefused: Problems.refusesPassword(remove.error, 'password'),
   };
 }

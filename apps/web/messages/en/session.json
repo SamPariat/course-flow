@@ -46,6 +46,7 @@
     "toSignIn": "Go to sign in",
     "personalTitle": "You are invited",
     "personalFor": "This invite is for <who>{email}</who>.",
+    "personalHint": "If you already have an account, this sets a new password for it and signs out your other devices.",
     "name": "Your name",
     "email": "E-mail",
     "password": "Password",
@@ -89,11 +90,15 @@
     "passwordShort": "Use at least 8 characters",
     "passwordLong": "Use no more than 128 characters",
     "passwordDiffers": "The two passwords differ",
+    "changeLost": "CourseFlow cannot be reached. Your new password may already work: if the current one is refused, use the new one.",
+    "changeFailed": "Something went wrong on our side. Your new password may already work: if the current one is refused, use the new one.",
     "everywhereLabel": "Lost a device, or used a shared one?",
     "everywhereHint": "Ends every sign-in for this account, including this browser’s.",
     "everywhere": "Sign out everywhere",
     "everywhereTitle": "Sign out everywhere?",
     "everywhereMessage": "This browser signs out now, and so does every other device. Codes and links that have not been used stop working too.",
+    "everywhereLost": "CourseFlow cannot be reached. You may already be signed out on every device: reload the page to see.",
+    "everywhereFailed": "Something went wrong on our side. You may already be signed out on every device: reload the page to see.",
     "deviceLabel": "Add a device",
     "deviceHint": "Sign in on your phone or another computer with a code. You can use two devices: a third signs out the one used longest ago.",
     "showCode": "Show a code",
@@ -128,6 +133,8 @@
     "keep": "Keep it",
     "forGood": "Delete for good",
     "deleting": "Deleting…",
-    "lastOwner": "You are the only owner, so this account cannot be deleted."
+    "lastOwner": "You are the only owner, so this account cannot be deleted.",
+    "deleteLost": "CourseFlow cannot be reached. Your account may already be deleted: reload the page to see.",
+    "deleteFailed": "Something went wrong on our side. Your account may already be deleted: reload the page to see."
   }
 }

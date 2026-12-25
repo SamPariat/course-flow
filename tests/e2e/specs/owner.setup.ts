@@ -12,7 +12,7 @@ setup('the owner signs in with the owner code', async ({ page }) => {
   await page.getByRole('button', { name: 'Forgot your password? Other ways in' }).click();
   await page.getByRole('button', { name: 'Sign in with the owner code' }).click();
   await page.getByLabel('Owner code').fill(OWNER_CODE);
-  await page.getByLabel('New password').fill(PASSWORD);
+  await page.getByLabel('New password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const email = page.getByLabel('E-mail', { exact: true });
   const list = page.getByRole('heading', { level: 2, name: 'People', exact: true });

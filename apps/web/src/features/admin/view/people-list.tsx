@@ -185,7 +185,7 @@ export function PeopleList() {
                   <span translate="no">{adminWords.day(person.lastSeenAt)}</span>
                 )}
               </td>
-              <td>
+              <td data-actions-of={person.id}>
                 <RowMenu
                   label={t('actionsFor', { name: person.displayName })}
                   items={itemsFor(person).map((item) => ({ ...item, disabled: actions.pendingId === person.id }))}

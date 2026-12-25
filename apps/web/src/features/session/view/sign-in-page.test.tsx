@@ -408,9 +408,12 @@ describe('SignInPage', () => {
     expect(status()).toContain('Nearly there');
     await act(async () => vi.advanceTimersByTimeAsync(20_000));
     expect(screen.getByRole('alert').textContent).toContain('cannot be reached');
-    isUp = true;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await act(async () => vi.advanceTimersByTimeAsync(100));
-    expect(screen.getByLabelText('Password')).toBeDefined();
+    // The button is gone, so the focus is on what says what happens now.
+    expect(document.activeElement).toBe(screen.getByRole('status'));
+    isUp = true;
+    await act(async () => vi.advanceTimersByTimeAsync(4000));
+    expect(document.activeElement).toBe(screen.getByLabelText('E-mail'));
   });
 });

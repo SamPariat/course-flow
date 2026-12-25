@@ -115,6 +115,16 @@ export class Problems {
     return isCancel(error);
   }
 
+  /**
+   * Whether a change may have been made although nothing says so: the answer was lost or came too late, or the API
+   * failed. Only a clear refusal means that nothing changed.
+   */
+  public static isUnanswered(error: unknown): boolean {
+    if (error === null || isCancel(error)) return false;
+    const status = error instanceof ApiError ? error.status : undefined;
+    return status === undefined || status < 400 || status >= 500;
+  }
+
   public static retryAfterOf(error: unknown): number | undefined {
     return error instanceof ApiError ? error.retryAfter : undefined;
   }

@@ -164,9 +164,29 @@ describe('Admin', () => {
     expect(screen.queryByText(/class link and typed this address/)).toBeNull();
     fireEvent.click(mark);
     expect(mark.getAttribute('aria-expanded')).toBe('true');
-    const explanation = screen.getByText(/class link and typed this address/);
+    const explanation = await screen.findByRole('dialog', { name: 'Not confirmed' });
     expect(mark.getAttribute('aria-controls')).toBe(explanation.id);
+    expect(explanation.textContent).toContain('class link and typed this address');
     expect(explanation.textContent).toContain('sets a new password and signs out whoever is using the account');
+    // The row's header is read with every cell of the row, so the explanation is no part of it.
+    expect(screen.getByRole('rowheader').textContent).not.toContain('class link');
+    await waitFor(() => {
+      expect(document.activeElement).toBe(explanation);
+    });
+    fireEvent.keyDown(explanation, { key: 'Escape' });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(mark);
+    });
+  });
+
+  it('gives the focus back to the row once a personal link made there is put away', async () => {
+    draw(<PeoplePage />, true, unconfirmed);
+    await openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Send a personal link' }));
+    const done = await screen.findByRole('button', { name: 'Done' });
+    done.focus();
+    fireEvent.click(done);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Actions for Ben Shah' }));
   });
 
   it('leaves a confirmed address without the mark, and offers no personal link for it', async () => {
@@ -290,8 +310,8 @@ describe('Admin', () => {
     done.focus();
     fireEvent.click(done);
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
-    expect(document.activeElement?.contains(address)).toBe(true);
-    expect(document.activeElement).not.toBe(document.body);
+    // A box around the form would have no name and no outline.
+    expect(document.activeElement).toBe(address);
   });
 
   it('keeps the focus on the file field after another file is asked for', async () => {
