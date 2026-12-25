@@ -31,9 +31,21 @@ end
 $$;
 -- +goose StatementEnd
 
--- "set local role" needs the SET option, which a role's creator does not have on its own since PostgreSQL 16.
-grant courseflow_app to current_user with inherit false, set true;
-grant courseflow_auth to current_user with inherit false, set true;
+-- "set local role" needs the SET option, which a role's creator does not have on its own since PostgreSQL 16. Granting
+-- only when it is missing matters: a grant, even of what is there, holds the role for the whole server until this file
+-- is committed, and another database that is being migrated would wait for it and give up.
+-- +goose StatementBegin
+do $$
+begin
+  if not pg_has_role(current_user, 'courseflow_app', 'set') then
+    grant courseflow_app to current_user with inherit false, set true;
+  end if;
+  if not pg_has_role(current_user, 'courseflow_auth', 'set') then
+    grant courseflow_auth to current_user with inherit false, set true;
+  end if;
+end
+$$;
+-- +goose StatementEnd
 
 grant usage on schema courseflow to courseflow_app, courseflow_auth;
 

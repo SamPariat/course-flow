@@ -274,7 +274,7 @@ func (q *Queries) GiveCourses(ctx context.Context, arg GiveCoursesParams) error 
 	return err
 }
 
-const keepLatestSessions = `-- name: KeepLatestSessions :exec
+const keepLatestSessions = `-- name: KeepLatestSessions :execrows
 delete from courseflow.login_sessions where id in (
   select s.id from courseflow.login_sessions s where s.user_id = $1
   order by s.last_used_at desc, s.created_at desc, s.id desc offset $2::int
@@ -287,9 +287,12 @@ type KeepLatestSessionsParams struct {
 }
 
 // Ends all but the @kept used last.
-func (q *Queries) KeepLatestSessions(ctx context.Context, arg KeepLatestSessionsParams) error {
-	_, err := q.db.Exec(ctx, keepLatestSessions, arg.UserID, arg.Kept)
-	return err
+func (q *Queries) KeepLatestSessions(ctx context.Context, arg KeepLatestSessionsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, keepLatestSessions, arg.UserID, arg.Kept)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const listEditorships = `-- name: ListEditorships :many

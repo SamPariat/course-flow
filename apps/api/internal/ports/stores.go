@@ -141,7 +141,8 @@ type SessionStore interface {
 	FindSession(ctx context.Context, hash identity.SecretHash, now time.Time) (identity.Session, access.Viewer, error)
 	// MakeRoomForSession is called before a session is saved, in the same transaction. It holds the person, and deletes
 	// their sessions that have run out by now, the replaced one if it is theirs, and then those used longest ago until
-	// at most keep are left. No replaced session is the zero hash.
+	// at most keep are left. No replaced session is the zero hash. When a session that had not run out ends here, open
+	// device codes end as EndSession says.
 	MakeRoomForSession(
 		ctx context.Context,
 		person uuid.UUID,
@@ -154,6 +155,7 @@ type SessionStore interface {
 	// RenewSession sets when it was last used and when it ends. It answers ErrNotFound when the session ended
 	// meanwhile.
 	RenewSession(ctx context.Context, id uuid.UUID, usedAt, expiresAt time.Time) error
+	// EndSession also ends the person's open device codes: one of them may still be on the screen that is left behind.
 	EndSession(ctx context.Context, hash identity.SecretHash) error
 	// RequireSession answers ErrNotFound when that session of the person has ended. Ask after the person's row is
 	// held, so that signing out cannot come in between.

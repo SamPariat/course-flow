@@ -200,40 +200,32 @@ func readPersonal(
 	return refused(append(fields, check.TimeZone("timeZone", in.TimeZone)...))
 }
 
-// readClass applies the rules for new passwords only to an address without an account: an account keeps its own.
+// readClass applies the rules for a new password to every request, before it looks the address up: refused fields must
+// not say which addresses have accounts, which would cost no try and no use. An account's own password met the same
+// rules when it was set, so nobody is shut out.
 func readClass(
 	ctx context.Context, store ports.AuthStore, in *AcceptInviteInput, read *asked,
 ) error {
 	name, fields := check.Name("displayName", in.DisplayName)
 	email, wrong := check.Email("email", in.Email)
 	fields = append(fields, wrong...)
+	fields = append(fields, check.NewPassword("password", in.Password, email)...)
 	read.name, read.email = name, email
-
-	if !email.IsEmpty() {
-		person, err := store.FindAccountByEmail(ctx, email)
-		if err != nil && !errors.Is(err, ports.ErrNotFound) {
-			return fmt.Errorf("find account: %w", err)
-		}
-
-		read.member = person.ID
-	}
-
-	if read.member == uuid.Nil() {
-		fields = append(fields, check.NewPassword("password", in.Password, email)...)
-	} else {
-		fields = append(fields, check.Password("password", in.Password)...)
-	}
 
 	if err := refused(append(fields, check.TimeZone("timeZone", in.TimeZone)...)); err != nil {
 		return err
 	}
 
-	if read.member == uuid.Nil() {
+	person, err := store.FindAccountByEmail(ctx, email)
+	if errors.Is(err, ports.ErrNotFound) {
 		return nil
 	}
 
-	var err error
+	if err != nil {
+		return fmt.Errorf("find account: %w", err)
+	}
 
+	read.member = person.ID
 	read.hash, err = findPassword(ctx, store, read.member)
 
 	return err

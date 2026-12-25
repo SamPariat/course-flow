@@ -11,7 +11,8 @@ import (
 )
 
 // How many may wait for a turn, in all and for one caller. The first bounds what waiting requests can use. The second
-// leaves room for others while one network floods, and is twice a class behind one network.
+// is twice a class behind one network. A few networks can still reach the first between them, so when every place is
+// taken, somebody who has none takes the newest one of whoever has most.
 const (
 	mostWaiting          = 200
 	mostWaitingForCaller = 60
@@ -29,8 +30,12 @@ type turns struct {
 	total int
 }
 
-// waiter is one who waits. granted is closed when the turn is theirs.
-type waiter struct{ granted chan struct{} }
+// waiter is one who waits. settled is closed when the turn is theirs, or when their place went to somebody else, which
+// refused says. refused is written before that and under the lock.
+type waiter struct {
+	settled chan struct{}
+	refused bool
+}
 
 func newTurns(atOnce int) *turns {
 	return &turns{mu: sync.Mutex{}, free: atOnce, waiting: map[string][]*waiter{}, round: nil, total: 0}
@@ -53,10 +58,16 @@ func (t *turns) take(ctx context.Context, caller string, wait time.Duration) err
 	defer late.Stop()
 
 	select {
-	case <-own.granted:
+	case <-own.settled:
 		// Both may have happened, and select picks either.
-		if err = ctx.Err(); err != nil {
+		switch {
+		case own.refused:
+			err = ports.ErrBusy
+		case ctx.Err() != nil:
+			err = ctx.Err()
+
 			t.release()
+		default:
 		}
 	case <-ctx.Done():
 		err = ctx.Err()
@@ -80,20 +91,25 @@ func (t *turns) join(caller string) (*waiter, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
-	own := &waiter{granted: make(chan struct{})}
+	own := &waiter{settled: make(chan struct{}), refused: false}
 
 	// A turn is free only while nobody waits.
 	if t.free > 0 {
 		t.free--
 
-		close(own.granted)
+		close(own.settled)
 
 		return own, nil
 	}
 
 	queue := t.waiting[caller]
-	if t.total >= mostWaiting || len(queue) >= mostWaitingForCaller {
+	// Whoever waits already gets no more out of somebody else.
+	if len(queue) >= mostWaitingForCaller || (t.total >= mostWaiting && len(queue) > 0) {
 		return nil, fmt.Errorf("wait for a turn: %w", ports.ErrBusy)
+	}
+
+	if t.total >= mostWaiting {
+		t.makeRoom()
 	}
 
 	if len(queue) == 0 {
@@ -106,10 +122,51 @@ func (t *turns) join(caller string) (*waiter, error) {
 	return own, nil
 }
 
+// makeRoom refuses the newest of the longest queue. Of several as long, the one whose turn is furthest off. The lock
+// has to be held.
+func (t *turns) makeRoom() {
+	var longest string
+
+	for _, caller := range t.round {
+		if len(t.waiting[caller]) >= len(t.waiting[longest]) {
+			longest = caller
+		}
+	}
+
+	queue := t.waiting[longest]
+	// Never so: there is somebody waiting when every place is taken.
+	if len(queue) == 0 {
+		return
+	}
+
+	newest := queue[len(queue)-1]
+	t.remove(longest, len(queue)-1)
+
+	newest.refused = true
+
+	close(newest.settled)
+}
+
+// remove takes one out of their caller's queue. The lock has to be held.
+func (t *turns) remove(caller string, at int) {
+	t.waiting[caller] = slices.Delete(t.waiting[caller], at, at+1)
+	t.total--
+
+	if len(t.waiting[caller]) == 0 {
+		delete(t.waiting, caller)
+		t.round = slices.DeleteFunc(t.round, func(other string) bool { return other == caller })
+	}
+}
+
 // leave takes out somebody who will not work. When the turn has come to them meanwhile, it goes to the next.
 func (t *turns) leave(caller string, own *waiter) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+
+	// Their place has gone already, and they never had a turn.
+	if own.refused {
+		return
+	}
 
 	at := slices.Index(t.waiting[caller], own)
 	if at < 0 {
@@ -118,13 +175,7 @@ func (t *turns) leave(caller string, own *waiter) {
 		return
 	}
 
-	t.waiting[caller] = slices.Delete(t.waiting[caller], at, at+1)
-	t.total--
-
-	if len(t.waiting[caller]) == 0 {
-		delete(t.waiting, caller)
-		t.round = slices.DeleteFunc(t.round, func(other string) bool { return other == caller })
-	}
+	t.remove(caller, at)
 }
 
 func (t *turns) release() {
@@ -155,7 +206,7 @@ func (t *turns) passOn() {
 
 		t.total--
 
-		close(queue[0].granted)
+		close(queue[0].settled)
 
 		return
 	}
