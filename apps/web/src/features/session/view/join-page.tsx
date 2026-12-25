@@ -95,10 +95,11 @@ interface LinkFieldProps {
   readonly model: Model;
   readonly name: 'displayName' | 'email' | 'password';
   readonly label: string;
+  readonly hint?: string;
 }
 
 /** One field of the form that uses a link. */
-function LinkField({ model, name, label }: LinkFieldProps) {
+function LinkField({ model, name, label, hint }: LinkFieldProps) {
   const words = useErrorWords();
   const { form } = model;
   const autoComplete = { displayName: 'name', email: 'username', password: 'new-password' }[name];
@@ -118,7 +119,7 @@ function LinkField({ model, name, label }: LinkFieldProps) {
                 field.handleChange(event.target.value);
               },
             };
-            if (name === 'password') return <PasswordField {...shared} />;
+            if (name === 'password') return <PasswordField {...shared} {...(hint !== undefined && { hint })} />;
             return <TextField {...shared} type={name === 'email' ? 'email' : 'text'} />;
           }}
         </form.Subscribe>
@@ -178,7 +179,13 @@ function LinkForm({ invite, model }: Readonly<{ invite: Invitation; model: Model
         <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
       )}
       <div ref={passwordRef}>
-        <LinkField model={model} name="password" label={kind === 'sign_in' ? t('newPassword') : t('password')} />
+        <LinkField
+          model={model}
+          name="password"
+          label={kind === 'sign_in' ? t('newPassword') : t('password')}
+          // The page is not told whether there is an account, so this is said in a way that is true either way.
+          {...(kind === 'personal' && { hint: t('personalHint') })}
+        />
       </div>
       <Refused isClass={kind === 'class'} model={model} />
       <form.Subscribe selector={(state) => state.isSubmitting}>

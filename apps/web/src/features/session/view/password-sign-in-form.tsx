@@ -13,7 +13,7 @@ import { Failure } from './failure';
 import { useRefocus } from './use-refocus';
 
 interface PasswordSignInFormProps {
-  /** Whether somebody came back to this form, so the focus belongs in it. Not when the page opens. */
+  /** Whether somebody came back to this form, or waited for it, so the focus belongs in it. Not when the page opens. */
   readonly isWanted: boolean;
   onOtherWays(): void;
 }

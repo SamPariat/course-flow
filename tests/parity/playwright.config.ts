@@ -17,7 +17,7 @@ export default defineConfig({
       { name: 'computer', width: 1440, height: 900 },
     ].map(({ name, ...viewport }) => ({
       name,
-      testMatch: 'parity.spec.ts',
+      testMatch: ['parity.spec.ts', 'pieces.spec.ts'],
       dependencies: ['setup'],
       use: { viewport },
     })),

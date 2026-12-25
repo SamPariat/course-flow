@@ -2,10 +2,10 @@
   "cancel": "Cancel",
   "close": "Close",
   "confirm": "Confirm",
-  "hidePassword": "Hide password",
+  "hidePassword": "{field}: hide password",
   "loading": "Loading",
   "notification": "Notification",
   "notifications": "Notifications ({hotkey})",
-  "showPassword": "Show password",
+  "showPassword": "{field}: show password",
   "tagline": "plan. learn. track. achieve"
 }

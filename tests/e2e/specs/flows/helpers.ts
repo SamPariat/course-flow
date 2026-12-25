@@ -30,7 +30,7 @@ export async function openContext(browser: Browser, storageState?: string): Prom
       await route.fulfill({ response });
     } catch (error) {
       // A request still under way when its test ends has nobody left to answer.
-      if (!(error instanceof Error && error.message.includes('closed'))) throw error;
+      if (!(error instanceof Error && /closed|Test ended/u.test(error.message))) throw error;
     }
   });
   return context.newPage();

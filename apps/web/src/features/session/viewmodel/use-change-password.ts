@@ -19,6 +19,8 @@ export interface PasswordNews {
   changed(): void;
   notSent(why: 'differs' | 'long' | 'short'): void;
   failed(code: ErrorCode, retryAfter: number | undefined): void;
+  /** The password may have been changed. */
+  unanswered(code: ErrorCode): void;
 }
 
 function whyNot(next: string, repeated: string): 'differs' | 'long' | 'short' | undefined {
@@ -69,7 +71,8 @@ export function useChangePassword(news: PasswordNews) {
           }
           const fields = Problems.ofFields(error, ['currentPassword', 'newPassword']);
           if (fields !== undefined) return Problems.onForm(fields);
-          news.failed(Problems.codeOf(error), Problems.retryAfterOf(error));
+          if (Problems.isUnanswered(error)) news.unanswered(Problems.codeOf(error));
+          else news.failed(Problems.codeOf(error), Problems.retryAfterOf(error));
           return;
         }
       },

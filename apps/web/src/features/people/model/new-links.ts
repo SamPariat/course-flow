@@ -4,6 +4,8 @@ export interface NewLink {
   readonly name: string;
   readonly email: string;
   readonly expiresAt: string;
+  /** Whose actions it was made from, where it was not made with the form. */
+  readonly fromPersonId?: string;
 }
 
 /** An invite as the API answers when it makes one. */
@@ -59,13 +61,14 @@ export class NewLinks {
     return this.#signIns;
   }
 
-  public addInvites(made: readonly MadeInvite[]): void {
+  public addInvites(made: readonly MadeInvite[], fromPersonId?: string): void {
     const added = made.map(({ url, invite }) => ({
       inviteId: invite.id,
       url,
       name: invite.displayName ?? invite.email ?? invite.label ?? '',
       email: invite.email ?? '',
       expiresAt: invite.expiresAt,
+      ...(fromPersonId !== undefined && { fromPersonId }),
     }));
     // A new invite for an address ends the one before. The same invite can be answered twice, after a double click.
     const older = this.#invites.filter((link) =>

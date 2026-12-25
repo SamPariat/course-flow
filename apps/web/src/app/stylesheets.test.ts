@@ -12,3 +12,11 @@ describe('the stylesheets', () => {
     expect(read(file)).toBe(read(`${OLD}/${file}`));
   });
 });
+
+describe('the additions', () => {
+  // `.field` takes the outline away and marks focus with a shadow, which forced colours do not paint.
+  it('give whatever has the focus a real outline under forced colours', () => {
+    const forced = read('additions.css').split('@media (forced-colors: active)').slice(1).join('');
+    expect(forced).toMatch(/\*:focus-visible\s*\{[^}]*outline:\s*2px solid Highlight/u);
+  });
+});

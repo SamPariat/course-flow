@@ -30,8 +30,17 @@ export function AccountCard({ viewer }: AccountCardProps) {
   const words = useErrorWords();
   const shouldGoOn = useConfirm();
   const sign = useSignOut();
-  // A new password ends every device code, so one that is on screen is dropped with it.
-  const [changes, setChanges] = useState(0);
+  // What ends every device code drops the one that is on screen, also when it only may have been done.
+  const [endings, setEndings] = useState(0);
+  const dropCode = () => {
+    setEndings((count) => count + 1);
+  };
+  const signOutWords = () => {
+    if (sign.errorCode === undefined) return;
+    if (!sign.isEverywhereUnanswered) return words.of(sign.errorCode);
+    return t(sign.errorCode === 'UNREACHABLE' ? 'everywhereLost' : 'everywhereFailed');
+  };
+  const signOutFailure = signOutWords();
 
   const ask = async (title: string, message: string, label: string, act: () => void) => {
     if (await shouldGoOn({ title, message, confirmLabel: label })) act();
@@ -62,27 +71,24 @@ export function AccountCard({ viewer }: AccountCardProps) {
             {t('signOut')}
           </Button>
         </SettingRow>
-        <PasswordForm
-          email={viewer.email}
-          onChanged={() => {
-            setChanges((count) => count + 1);
-          }}
-        />
-        <AddDevice key={changes} />
+        <PasswordForm email={viewer.email} onCodesEnded={dropCode} />
+        <AddDevice key={endings} />
         <SettingRow label={t('everywhereLabel')} hint={t('everywhereHint')}>
           <Button
             size="sm"
             disabled={sign.isPending}
             onClick={() => {
-              void ask(t('everywhereTitle'), t('everywhereMessage'), t('everywhere'), sign.signOutEverywhere);
+              void ask(t('everywhereTitle'), t('everywhereMessage'), t('everywhere'), () => {
+                sign.signOutEverywhere(dropCode);
+              });
             }}
           >
             {t('everywhere')}
           </Button>
         </SettingRow>
-        {sign.errorCode !== undefined && <Failure words={words.of(sign.errorCode)} />}
+        {signOutFailure !== undefined && <Failure words={signOutFailure} />}
         <ProfileRows />
-        <DeleteAccount />
+        <DeleteAccount onUnanswered={dropCode} />
       </div>
     </section>
   );

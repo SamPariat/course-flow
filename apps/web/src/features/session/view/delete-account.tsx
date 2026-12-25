@@ -15,17 +15,29 @@ import { Failure } from './failure';
 import { SettingRow } from './setting-row';
 import { useRefocus } from './use-refocus';
 
-function DeleteDialog(props: Readonly<{ close(): void }>) {
+interface DeleteAccountProps {
+  /** The account may have been deleted, or not: nothing says. */
+  onUnanswered(): void;
+}
+
+function DeleteDialog(props: Readonly<DeleteAccountProps & { close(): void }>) {
   const t = useTranslations('session.settings');
   const words = useErrorWords();
   const formId = useId();
-  const { form, isReady, isDone, errorCode, retryAfter, refusals, isPasswordRefused } = useDeleteAccount();
+  const { form, isReady, isDone, errorCode, retryAfter, refusals, isUnanswered, isPasswordRefused } = useDeleteAccount(
+    () => {
+      props.onUnanswered();
+    },
+  );
   const passwordRef = useRefocus(refusals);
   // Not while the answer is on its way: closing would look like cancelling, and the account is being deleted.
   const close = () => {
     if (!form.state.isSubmitting) props.close();
   };
-  const refused = () => (errorCode === 'CONFLICT' ? t('lastOwner') : words.of(errorCode, retryAfter));
+  const refused = () => {
+    if (isUnanswered) return t(errorCode === 'UNREACHABLE' ? 'deleteLost' : 'deleteFailed');
+    return errorCode === 'CONFLICT' ? t('lastOwner') : words.of(errorCode, retryAfter);
+  };
   const fields = [
     { name: 'password', label: t('yourPassword') },
     { name: 'word', label: t('deleteWord') },
@@ -90,7 +102,7 @@ function DeleteDialog(props: Readonly<{ close(): void }>) {
   );
 }
 
-export function DeleteAccount() {
+export function DeleteAccount(props: Readonly<DeleteAccountProps>) {
   const t = useTranslations('session.settings');
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -107,6 +119,9 @@ export function DeleteAccount() {
       {/* Made anew each time, so nothing typed or refused before is left in it. */}
       {isOpen && (
         <DeleteDialog
+          onUnanswered={() => {
+            props.onUnanswered();
+          }}
           close={() => {
             setIsOpen(false);
           }}

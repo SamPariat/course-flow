@@ -10,7 +10,7 @@ describe('Waking', () => {
   it('says in the exported page that signing in needs JavaScript', () => {
     const page = renderToString(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <Waking stage={0} isUnreachable={false} retry={() => 0} />
+        <Waking stage={0} isUnreachable={false} isRetried={false} retry={() => 0} />
       </NextIntlClientProvider>,
     );
     expect(page).toMatch(/<noscript>.*needs JavaScript.*<\/noscript>/u);

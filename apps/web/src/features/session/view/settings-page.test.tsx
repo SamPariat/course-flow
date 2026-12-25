@@ -107,6 +107,53 @@ function loseFocus() {
   elsewhere.remove();
 }
 
+const lost = (): 'lost' => 'lost';
+const failed = (): Reply => refusal(500, 'INTERNAL');
+
+/** A settings page with a device code on it, where every other change is answered as told. */
+async function withCode(change: () => Reply | 'lost') {
+  const app = show({ respond: answering({ change: ({ url }) => (url === '/device-links' ? made : change()) }) });
+  fireEvent.click(await button('Show a code'));
+  await screen.findByText('ABCD-EFGH');
+  return app;
+}
+
+async function changePassword() {
+  fill('the old one', 'the new one', 'the new one');
+  fireEvent.click(screen.getByRole('button', { name: 'Change password' }));
+}
+
+async function signOutEverywhere() {
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+  const dialog = await screen.findByRole('alertdialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Sign out everywhere' }));
+}
+
+async function deleteAccount() {
+  const { confirm, forGood } = await openDelete();
+  confirm('secret one', 'delete');
+  fireEvent.click(forGood());
+}
+
+const UNMARKED = { invalid: 'false', words: undefined, isHidden: false };
+
+/** What a screen reader is told about a field, besides its name. */
+function mark(label: string) {
+  const input = screen.getByLabelText(label);
+  const id = input.getAttribute('aria-describedby');
+  const said = [...document.querySelectorAll('[id]')].find((element) => element.id === id);
+  return {
+    invalid: input.getAttribute('aria-invalid'),
+    words: said?.textContent,
+    // Not a second copy on the page: it is there for the field alone.
+    isHidden: said?.hasAttribute('hidden') ?? false,
+  };
+}
+
+const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;
+
+const MAY_WORK = 'Your new password may already work: if the current one is refused, use the new one.';
+
 describe('SettingsPage', () => {
   afterEach(() => {
     cleanup();
@@ -156,9 +203,9 @@ describe('SettingsPage', () => {
   });
 
   it.each([
-    ['short', 'short', 'Use at least 8 characters'],
-    ['the new one', 'the new two', 'The two passwords differ'],
-  ])('does not send the new password %j repeated as %j', async (next, again, words) => {
+    ['short', 'short', 'Use at least 8 characters', 'New password'],
+    ['the new one', 'the new two', 'The two passwords differ', 'Repeat it'],
+  ])('does not send the new password %j repeated as %j', async (next, again, words, at) => {
     const { sent } = show();
     await button('Change password');
     fill('the old one', next, again);
@@ -166,6 +213,10 @@ describe('SettingsPage', () => {
     const said = await screen.findAllByText(words);
     expect(said.length).toBeGreaterThan(0);
     expect(changes(sent)).toHaveLength(0);
+    expect(mark(at)).toEqual({ invalid: 'true', words, isHidden: true });
+    expect(marked()).toBe(1);
+    fireEvent.change(screen.getByLabelText(at), { target: { value: 'x' } });
+    expect(mark(at)).toEqual(UNMARKED);
   });
 
   it('empties a wrong current password and goes back to it', async () => {
@@ -179,6 +230,14 @@ describe('SettingsPage', () => {
       expect(document.activeElement).toBe(screen.getByLabelText('Current password'));
     });
     expect(passwords()).toEqual(['', 'the new one', 'the new one']);
+    // Marked for longer than the passing message, and until something is typed there.
+    const words = 'That password is not right.';
+    expect(mark('Current password')).toEqual({ invalid: 'true', words, isHidden: true });
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'another one' } });
+    expect(mark('Current password').invalid).toBe('true');
+    fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'n' } });
+    expect(mark('Current password')).toEqual(UNMARKED);
+    expect(marked()).toBe(0);
   });
 
   it('drops a device code on screen once the password that ends it is changed', async () => {
@@ -191,6 +250,88 @@ describe('SettingsPage', () => {
       expect(screen.queryByText('ABCD-EFGH')).toBeNull();
     });
     expect(screen.getByRole('button', { name: 'Show a code' })).toBeDefined();
+  });
+
+  it.each([
+    ['the answer is lost', lost, `CourseFlow cannot be reached. ${MAY_WORK}`],
+    ['the API fails', failed, `Something went wrong on our side. ${MAY_WORK}`],
+  ])('drops the code, and says the new password may work, when %s', async (_how, change, words) => {
+    await withCode(change);
+    const press = screen.getByRole('button', { name: 'Change password' });
+    press.focus();
+    await changePassword();
+    loseFocus();
+    const alert = await screen.findByRole('alert');
+    // Under the form, where it stays: a message of its own would be gone after a few seconds.
+    expect([alert.textContent, alert.closest('form')]).toEqual([words, press.closest('form')]);
+    expect(screen.getAllByText(words)).toHaveLength(1);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(press);
+    });
+    expect(screen.queryByText('ABCD-EFGH')).toBeNull();
+  });
+
+  it.each(['Current password', 'New password', 'Repeat it'])(
+    'takes the message about a lost answer away once the person types in %j',
+    async (label) => {
+      await withCode(lost);
+      await changePassword();
+      await screen.findByRole('alert');
+      fireEvent.change(screen.getByLabelText(label), { target: { value: 'something else' } });
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+
+  it('takes the message about a lost answer away at the next try', async () => {
+    const answers: (Reply | 'lost')[] = ['lost'];
+    await withCode(() => answers.shift() ?? none);
+    await changePassword();
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+  });
+
+  it.each([
+    [403, 'WRONG_PASSWORD', 'That password is not right.'],
+    [422, 'INVALID_INPUT', 'Something needs another look. Check what you typed and try again.'],
+    [429, 'TOO_MANY_REQUESTS', 'Too many tries. Wait a few minutes, then try again.'],
+  ])('keeps the code when the change is clearly refused: %i %s', async (status, code, words) => {
+    await withCode(() => refusal(status, code));
+    await changePassword();
+    const said = await screen.findAllByText(words);
+    expect(said.length).toBeGreaterThan(0);
+    expect(screen.getByText('ABCD-EFGH')).toBeDefined();
+  });
+
+  it.each([
+    [
+      'signing out everywhere',
+      signOutEverywhere,
+      'CourseFlow cannot be reached. You may already be signed out on every device: reload the page to see.',
+    ],
+    [
+      'deleting the account',
+      deleteAccount,
+      'CourseFlow cannot be reached. Your account may already be deleted: reload the page to see.',
+    ],
+  ])('drops the code, and says it may be done, when the answer to %s is lost', async (_what, send, words) => {
+    await withCode(lost);
+    await send();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(words);
+    expect(screen.queryByText('ABCD-EFGH')).toBeNull();
+  });
+
+  it.each([
+    ['signing out everywhere', signOutEverywhere],
+    ['deleting the account', deleteAccount],
+  ])('keeps the code when %s is clearly refused', async (_what, send) => {
+    await withCode(() => refusal(429, 'TOO_MANY_REQUESTS'));
+    await send();
+    await screen.findByRole('alert');
+    expect(screen.getByText('ABCD-EFGH')).toBeDefined();
   });
 
   it('goes to the current password after a change', async () => {
@@ -274,7 +415,10 @@ describe('SettingsPage', () => {
     await act(async () => vi.advanceTimersByTimeAsync(301_000));
     expect(screen.queryByText('ABCD-EFGH')).toBeNull();
     expect(screen.queryByRole('img', { name: 'QR code that signs in another device' })).toBeNull();
-    expect(screen.getAllByText('This code no longer works. Make a new one.').length).toBeGreaterThan(0);
+    // Said once: one element, which is also the one that is read out.
+    expect(screen.getByText('This code no longer works. Make a new one.').getAttribute('role')).toBe('status');
+    // The focus stays where the code was.
+    expect(document.activeElement).not.toBe(document.body);
     vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
     fireEvent.click(screen.getByRole('button', { name: 'New code' }));
     await screen.findByText('ABCD-EFGH');

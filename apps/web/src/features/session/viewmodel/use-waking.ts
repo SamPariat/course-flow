@@ -19,6 +19,7 @@ export function useWaking(start: Start) {
   const { isReady, isFetching } = start;
   const [since, setSince] = useState(() => Date.now());
   const [now, setNow] = useState(since);
+  const [isRetried, setIsRetried] = useState(false);
   const elapsed = now - since;
   const isHopeful = elapsed < PATIENCE_MS;
   const askAgain = useEffectEvent(() => {
@@ -49,7 +50,10 @@ export function useWaking(start: Start) {
     /** 0 to 3, the longer the higher. */
     stage: LATER_MS.filter((later) => elapsed >= later).length,
     isUnreachable: !isReady && !isFetching && !isHopeful,
+    /** Somebody pressed the button, which went away with that. So the focus has to be put somewhere. */
+    isRetried,
     retry: () => {
+      setIsRetried(true);
       const restarted = Date.now();
       setSince(restarted);
       setNow(restarted);

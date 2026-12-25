@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Button, ButtonLink } from '@/shared/ui/button';
+import { useFocusOn } from '@/shared/ui/use-focus-on';
 
 import { useAwake } from '../viewmodel/use-awake';
 import { useErrorWords } from '../viewmodel/use-error-words';
@@ -64,9 +65,13 @@ export function DevicePage() {
   const awake = useAwake();
   // Taken out of the address bar at once, not only when the API has woken up.
   usePageSecret();
+  // After "Try again" the focus goes on to what has arrived.
+  const titleRef = useFocusOn<HTMLHeadingElement>(awake.isRetried && awake.isAwake ? 'arrived' : undefined);
   return (
     <AccessFrame lead={t('lead')}>
-      <h2 className="section-title mb-3">{t('title')}</h2>
+      <h2 ref={titleRef} tabIndex={-1} className="section-title mb-3 outline-none">
+        {t('title')}
+      </h2>
       {awake.isAwake ? <Redeem isSignedIn={awake.isSignedIn} /> : <Waking {...awake} />}
     </AccessFrame>
   );

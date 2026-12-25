@@ -35,14 +35,17 @@ export function usePersonActions() {
   const remove = useMutation({ ...people.remove(), onError: kept.keep, onSuccess: shutOut });
   // The API is given an address here, not an id, so whom it is for is kept apart.
   const [invitedId, setInvitedId] = useState<string>();
+  const invitedRef = useRef(new Map<string, string>());
   const invite = useMutation({
     ...people.invite(),
     gcTime: 0,
     // As in `useInvitePeople`: by when the answer is here, somebody else may be, and the link is not theirs.
     onMutate: () => ({ askedIn: gate.generation }),
     onError: kept.keep,
-    onSuccess: ({ invitePeople }, _variables, { askedIn }) => {
-      if (askedIn === gate.generation) newLinks.addInvites(invitePeople);
+    onSuccess: ({ invitePeople }, variables, { askedIn }) => {
+      const [sent] = [variables.people].flat();
+      const from = sent === undefined ? undefined : invitedRef.current.get(sent.email);
+      if (askedIn === gate.generation) newLinks.addInvites(invitePeople, from);
     },
   });
   const all = [link, suspend, restore, signOut, remove, invite];
@@ -74,6 +77,7 @@ export function usePersonActions() {
     sendPersonalLink: (person: Person) => {
       about(person, () => {
         setInvitedId(person.id);
+        invitedRef.current.set(person.email, person.id);
         invite.mutate({ people: [{ email: person.email, courseIds: [] }] });
       });
     },
