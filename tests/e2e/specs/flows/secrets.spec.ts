@@ -37,10 +37,12 @@ async function answerWith(page: Page, path: string, answer: () => Answer): Promi
 
 const wrong = { status: 403, code: 'WRONG_PASSWORD' };
 
-async function openSettings(page: Page): Promise<void> {
-  await new FakeApi(page, { who: 'student' }).start();
+async function openSettings(page: Page): Promise<FakeApi> {
+  const api = new FakeApi(page, { who: 'student' });
+  await api.start();
   await page.goto('/settings');
   await expect(page.getByLabel('Current password', { exact: true })).toBeVisible();
+  return api;
 }
 
 test('changing the password with the keyboard only, and where the focus goes after each answer', async ({ page }) => {
@@ -182,9 +184,12 @@ test('a session that had ended sends the password form and the delete dialog to 
       await dialog.getByRole('button', { name: 'Delete for good' }).click();
     },
   ]) {
-    await openSettings(page);
+    const api = await openSettings(page);
     for (const path of ['/password', '/account']) {
-      await answerWith(page, path, () => ({ status: 401, code: 'SIGNED_OUT' }));
+      await answerWith(page, path, () => {
+        api.endSession();
+        return { status: 401, code: 'SIGNED_OUT' };
+      });
     }
     await press();
     await page.waitForURL('**/sign-in**');

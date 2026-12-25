@@ -106,6 +106,11 @@ export class FakeApi {
     await this.#page.route('**/api/graphql', async (route) => this.#graphql(route));
   }
 
+  /** From now on nobody is signed in, as after a refusal with SIGNED_OUT. Otherwise the sign-in page sends them back in. */
+  public endSession(): void {
+    this.#who = 'nobody';
+  }
+
   async #rest(route: Route): Promise<void> {
     if (!this.isUp) return route.abort();
     const method = route.request().method();
