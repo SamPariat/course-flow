@@ -21,6 +21,7 @@
   ],
   "dictionaryDefinitions": [{ "name": "project", "path": "./tools/words.txt", "addWords": true }],
   "ignorePaths": [
+    "apps/api/internal/adapters/outbound/received/syllabi.json",
     "legacy",
     "data",
     "pnpm-lock.yaml",

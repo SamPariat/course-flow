@@ -38,3 +38,20 @@ when { principal.managesTests.contains(resource) };
 @id("grade-tests")
 permit (principal, action == Action::"gradeCourseTests", resource is Course)
 when { principal.grades.contains(resource) };
+
+// A subject is read by whoever can see one of its courses.
+@id("read-subject")
+permit (principal, action == Action::"readSubject", resource is Subject)
+when
+{
+  resource.open ||
+  resource.courses.containsAny(principal.studies) ||
+  resource.courses.containsAny(principal.editsMaterial) ||
+  resource.courses.containsAny(principal.managesTests) ||
+  resource.courses.containsAny(principal.grades)
+};
+
+// Its one syllabus is changed only with the material switch in every course of it. Without a course, only the owner.
+@id("edit-syllabus")
+permit (principal, action == Action::"editSyllabus", resource is Subject)
+when { resource.taught && principal.editsMaterial.containsAll(resource.courses) };

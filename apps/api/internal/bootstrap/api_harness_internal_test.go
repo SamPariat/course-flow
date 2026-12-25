@@ -26,7 +26,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/passwords"
-	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres/postgrestest"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
 )
@@ -105,7 +104,7 @@ func newSystem(t *testing.T, more ...string) *system {
 	database, err := openDatabase(t.Context(), config, logger)
 	require.NoError(t, err)
 	t.Cleanup(database.Close)
-	require.NoError(t, postgres.NewMigrator(database, logger).Up(t.Context()))
+	require.NoError(t, bringUpToDate(t.Context(), database, logger))
 
 	handler, err := newHandler(config, database, logger, cheap())
 	require.NoError(t, err)

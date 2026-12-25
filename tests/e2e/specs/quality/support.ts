@@ -18,7 +18,7 @@ export function viewer(over: object): object {
       timeZone: 'Europe/Paris',
       dayEndsHour: 4,
       features: ['OPEN_CLASS_LINKS'],
-      can: { openAdmin: true, managePeople: true, manageFlags: true },
+      can: { openAdmin: true, managePeople: true, manageFlags: true, manageCourses: true, createCourses: true },
       ...over,
     },
   };

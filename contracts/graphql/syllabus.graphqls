@@ -1,0 +1,290 @@
+# The one syllabus of a subject. Whoever may see one of its courses can read it.
+
+"Where a syllabus came from."
+enum SyllabusKind {
+  "One of the documents that came with CourseFlow."
+  RECEIVED
+  PASTED
+  FILE
+  JSON
+  "Entered by hand."
+  MANUAL
+}
+
+type Syllabus {
+  subject: Subject!
+  "Goes up with every change. Send it back as `baseVersion`."
+  version: Int!
+  kind: SyllabusKind!
+  """
+  What the person called it, or a received document's name. Null when it has none: the page then says "Pasted syllabus text",
+  names the file, or says "Entered by hand".
+  """
+  label: String
+  fileName: String
+  "The course code printed on it."
+  code: String
+  "The text it was read from, exactly."
+  rawText: String
+  readings: [String!]!
+  importedAt: DateTime!
+  updatedAt: DateTime!
+  "Changed by hand since it was imported."
+  editedAfterImport: Boolean!
+  units: [Unit!]!
+  "Topics that a unit lists more than once. Empty when there are none."
+  repeats: [RepeatedTopic!]!
+}
+
+type Unit {
+  id: ID!
+  "Such as Unit 1."
+  label: String!
+  "Empty when it has none."
+  title: String!
+  "As printed, such as 8 hrs."
+  hours: String
+  flags: [SyllabusFlag!]!
+  topics: [Topic!]!
+}
+
+type Topic {
+  id: ID!
+  "Such as 1.1."
+  number: String
+  title: String!
+  "The heading it stands under inside its unit."
+  group: String
+  "Its title, with its heading in front where the title alone says too little. For lists that do not show the heading."
+  name: String!
+  addedByHand: Boolean!
+  flags: [SyllabusFlag!]!
+  subtopics: [Subtopic!]!
+}
+
+type Subtopic {
+  id: ID!
+  title: String!
+  flags: [SyllabusFlag!]!
+}
+
+enum SyllabusFlagCode {
+  "The text has no unit headings, so everything was put in one unit."
+  NO_UNIT_HEADINGS
+  "No topics were found under this unit."
+  NO_TOPICS
+  "Somebody's own words about this place, in `text`. Content: never translated."
+  NOTE
+}
+
+"Something to check against the syllabus."
+type SyllabusFlag {
+  code: SyllabusFlagCode!
+  text: String
+}
+
+type RepeatedTopic {
+  keep: Topic!
+  extra: [Topic!]!
+}
+
+enum SyllabusMode {
+  "JSON when it starts with a bracket. Otherwise lines or paragraphs, whichever it looks like."
+  AUTO
+  LINES
+  PARAGRAPH
+  JSON
+}
+
+enum SyllabusDraftProblem {
+  JSON_UNREADABLE
+  "The JSON is not a list of units, and holds none under `units`."
+  JSON_WITHOUT_UNITS
+  "Over 100 units, 2,000 topics, 10,000 subtopics or 400,000 characters in all titles together."
+  TOO_LARGE
+}
+
+enum SkippedLineReason {
+  "Readings, outcomes or similar: not course content."
+  NOT_CONTENT
+  "Part of readings, outcomes or similar."
+  PART_OF_NOT_CONTENT
+  BEFORE_FIRST_UNIT
+}
+
+type SkippedLine {
+  text: String!
+  reason: SkippedLineReason!
+}
+
+"What would be imported. Nothing is reworded. When `problem` is set there are no units."
+type SyllabusDraft {
+  "How it was read. Never AUTO."
+  mode: SyllabusMode!
+  problem: SyllabusDraftProblem
+  "Topics were split at full stops and commas, and headings became groups: worth a check."
+  splitFromParagraphs: Boolean!
+  units: [DraftUnit!]!
+  skipped: [SkippedLine!]!
+}
+
+type DraftUnit {
+  label: String!
+  title: String!
+  hours: String
+  flags: [SyllabusFlag!]!
+  topics: [DraftTopic!]!
+}
+
+type DraftTopic {
+  number: String
+  title: String!
+  group: String
+  flags: [SyllabusFlag!]!
+  subtopics: [DraftSubtopic!]!
+}
+
+type DraftSubtopic {
+  title: String!
+  flags: [SyllabusFlag!]!
+}
+
+enum ReceivedFormat {
+  PDF
+  IMAGE
+  TEXT
+}
+
+"A document that came with CourseFlow, already read."
+type ReceivedSyllabus {
+  id: ID!
+  label: String!
+  fileName: String
+  "A day, such as 2026-12-19."
+  receivedOn: String!
+  format: ReceivedFormat!
+  code: String
+  "How it was structured. Content: never translated."
+  method: String!
+  rawText: String!
+  readings: [String!]!
+  units: [DraftUnit!]!
+}
+
+"Text, or one of the received documents. `receivedId` without `text`, or `text` without `receivedId`."
+input ImportSyllabusInput {
+  subjectId: ID!
+  "The version it replaces, and 0 when there is none."
+  baseVersion: Int! @constraint(min: 0)
+  receivedId: ID
+  "At most 200,000 characters."
+  text: String @constraint(minLength: 1, maxLength: 200000)
+  mode: SyllabusMode! = AUTO
+  "What to call it. Leave it out for none."
+  label: String @constraint(minLength: 1, maxLength: 200)
+  "Set when the text was read from a file."
+  fileName: String @constraint(minLength: 1, maxLength: 255)
+}
+
+"One change by hand. Exactly one field is set, or it is refused with `required` or `unique` on `change`."
+input SyllabusChangeInput {
+  addUnit: AddUnitInput
+  updateUnit: UpdateUnitInput
+  deleteUnit: ID
+  moveUnit: MoveInput
+  addTopic: AddTopicInput
+  updateTopic: UpdateTopicInput
+  deleteTopic: ID
+  moveTopic: MoveInput
+  moveTopicToUnit: MoveTopicToUnitInput
+  addSubtopic: AddSubtopicInput
+  updateSubtopic: UpdateSubtopicInput
+  deleteSubtopic: ID
+  moveSubtopic: MoveInput
+}
+
+input AddUnitInput {
+  label: String! @constraint(minLength: 1, maxLength: 100)
+  title: String! = "" @constraint(maxLength: 500)
+}
+
+"What is left out stays as it is. An empty text takes away `title` or `hours`."
+input UpdateUnitInput {
+  id: ID!
+  label: String @constraint(minLength: 1, maxLength: 100)
+  title: String @constraint(maxLength: 500)
+  hours: String @constraint(maxLength: 50)
+}
+
+input AddTopicInput {
+  unitId: ID!
+  title: String! @constraint(minLength: 1, maxLength: 500)
+  group: String @constraint(maxLength: 500)
+}
+
+"What is left out stays as it is. An empty text takes away `number` or `group`."
+input UpdateTopicInput {
+  id: ID!
+  title: String @constraint(minLength: 1, maxLength: 500)
+  number: String @constraint(maxLength: 50)
+  group: String @constraint(maxLength: 500)
+}
+
+"To the end of another unit. It keeps its id, so everything attached to it stays."
+input MoveTopicToUnitInput {
+  id: ID!
+  unitId: ID!
+}
+
+input AddSubtopicInput {
+  topicId: ID!
+  title: String! @constraint(minLength: 1, maxLength: 500)
+}
+
+input UpdateSubtopicInput {
+  id: ID!
+  title: String! @constraint(minLength: 1, maxLength: 500)
+}
+
+enum MoveDirection {
+  UP
+  DOWN
+}
+
+"One place up or down. At the end of the list it stays where it is."
+input MoveInput {
+  id: ID!
+  direction: MoveDirection!
+}
+
+extend type Query {
+  "Null when the subject has none yet. NOT_FOUND for a subject the person asking has no course of."
+  syllabus(subjectId: ID!): Syllabus
+  "For whoever may edit the subject's syllabus."
+  receivedSyllabi(subjectId: ID!): [ReceivedSyllabus!]!
+  "How the text would be read. Saves nothing. For whoever may edit the subject's syllabus."
+  previewSyllabus(
+    subjectId: ID!
+    text: String! @constraint(minLength: 1, maxLength: 200000)
+    mode: SyllabusMode! = AUTO
+  ): SyllabusDraft!
+}
+
+# Everything below is for whoever may edit the subject's syllabus, and reaches everybody who has the subject. It is refused
+# with CONFLICT when the syllabus is no longer at `baseVersion`: somebody else changed it, and nothing was saved.
+extend type Mutation {
+  """
+  Reads the text again and saves it, in the place of the one there was. Units, topics and subtopics that are in both keep their
+  ids. A text that gives no units is refused with `format` on `text`.
+  """
+  importSyllabus(input: ImportSyllabusInput!): Syllabus! @affects(types: ["Syllabus"])
+  "Topics disappear from every page. What students wrote is kept, and is there again when a topic of that name comes back."
+  removeSyllabus(subjectId: ID!, baseVersion: Int! @constraint(min: 1)): Subject! @affects(types: ["Syllabus"])
+  "`baseVersion` 0 starts an empty syllabus and makes the change in it."
+  changeSyllabus(subjectId: ID!, baseVersion: Int! @constraint(min: 0), change: SyllabusChangeInput!): Syllabus!
+    @affects(types: ["Syllabus"])
+  "Makes the copies of every repeated topic into the first. Their ticks and notes follow."
+  mergeRepeatedTopics(subjectId: ID!, baseVersion: Int! @constraint(min: 1)): Syllabus! @affects(types: ["Syllabus"])
+  "Takes back the last merge. Only possible while nothing else has changed since: `baseVersion` is the one the merge gave."
+  undoMerge(subjectId: ID!, baseVersion: Int! @constraint(min: 1)): Syllabus! @affects(types: ["Syllabus"])
+}

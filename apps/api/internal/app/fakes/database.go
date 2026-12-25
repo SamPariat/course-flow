@@ -28,6 +28,10 @@ type Database struct {
 	meanwhile []func(*State)
 	// Calls are the writes to do with joining, in the order they were made, also those that were rolled back.
 	Calls []string
+	// Waiting holds what somebody else commits while a transaction waits for a lock. It is keyed by the name of the
+	// method that takes the lock, such as "HoldSyllabus", and happens once.
+	Waiting map[string]func(*State)
+	others  []func(*State)
 }
 
 // NewDatabase returns an empty database.
@@ -40,6 +44,8 @@ func NewDatabase() *Database {
 		open:         false,
 		meanwhile:    nil,
 		Calls:        nil,
+		Waiting:      map[string]func(*State){},
+		others:       nil,
 	}
 }
 
@@ -51,14 +57,14 @@ func (d *Database) As(
 	ctx context.Context, viewer access.Viewer, work func(context.Context, ports.AppStore) error,
 ) error {
 	return d.transaction(func() error {
-		return work(ctx, &store{database: d, actor: viewer.ID, session: viewer.SessionID, held: map[uuid.UUID]bool{}})
+		return work(ctx, newStore(d, viewer.ID, viewer.SessionID))
 	})
 }
 
 // Run implements ports.AuthDatabase.
 func (d *Database) Run(ctx context.Context, work func(context.Context, ports.AuthStore) error) error {
 	return d.transaction(func() error {
-		return work(ctx, &store{database: d, actor: [16]byte{}, session: [16]byte{}, held: map[uuid.UUID]bool{}})
+		return work(ctx, newStore(d, [16]byte{}, [16]byte{}))
 	})
 }
 
@@ -76,7 +82,13 @@ func (d *Database) transaction(work func() error) error {
 	err := work()
 	if err != nil {
 		d.State = before
+
+		for _, commit := range d.others {
+			commit(&d.State)
+		}
 	}
+
+	d.others = nil
 
 	for _, commit := range d.meanwhile {
 		commit(&d.State)
@@ -85,4 +97,8 @@ func (d *Database) transaction(work func() error) error {
 	d.meanwhile = nil
 
 	return err
+}
+
+func newStore(d *Database, actor, session uuid.UUID) *store {
+	return &store{database: d, actor: actor, session: session, held: map[uuid.UUID]bool{}, locks: map[string]bool{}}
 }

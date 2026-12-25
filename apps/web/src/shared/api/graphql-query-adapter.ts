@@ -1,9 +1,13 @@
 import {
+  type DataTag,
+  hashKey,
   infiniteQueryOptions,
   mutationOptions,
   type Query,
   type QueryClient,
+  type QueryKey,
   queryOptions,
+  type Updater,
 } from '@tanstack/react-query';
 
 import type { SavedMutation, SavedQuery } from '@/shared/graphql/saved-operation';
@@ -11,6 +15,16 @@ import type { SavedMutation, SavedQuery } from '@/shared/graphql/saved-operation
 import type { ApiError } from './api-error';
 import type { GraphQLClient } from './graphql-client';
 import type { SessionGate } from './session-gate';
+
+/** For an answer that holds what a query would read: it is put in its place. */
+export interface AnswerCache {
+  put<Data>(
+    query: { readonly queryKey: DataTag<QueryKey, Data, ApiError> },
+    update: Updater<NoInfer<Data> | undefined, NoInfer<Data> | undefined>,
+  ): void;
+}
+
+type Store<Result, Variables> = (result: Result, variables: Variables, cache: AnswerCache) => void;
 
 /** Turns saved operations into TanStack options. Cache keys and what goes stale come from here and nowhere else. */
 export class GraphQLQueryAdapter {
@@ -52,27 +66,41 @@ export class GraphQLQueryAdapter {
     });
   }
 
-  public mutation<Result, Variables>(operation: SavedMutation<Result, Variables>) {
+  /**
+   * With `store`, what it puts in the cache is not read again, and the change is done as soon as the answer is there:
+   * the rest that is affected is read without being waited for.
+   */
+  public mutation<Result, Variables>(operation: SavedMutation<Result, Variables>, store?: Store<Result, Variables>) {
     return mutationOptions<Result, ApiError, Variables>({
       // Not "online": a change must not wait in the dark and be sent long after the click.
       networkMode: 'always',
       retry: false,
       // The cache is brought up to date here, not in a callback, which a view model would replace with its own.
       mutationFn: async (variables) => {
-        let hasSucceeded = false;
+        let result: Result;
         try {
-          const result = await this.#client.mutate(operation, variables);
-          hasSucceeded = true;
-          return result;
-        } finally {
+          result = await this.#client.mutate(operation, variables);
+        } catch (error) {
           // Also after a failure: an answer that was lost says nothing about whether the change happened.
-          await this.#refresh(operation.affects, hasSucceeded);
+          await this.#refresh(operation.affects, { shouldWait: false });
+          throw error;
         }
+        const put =
+          store === undefined
+            ? undefined
+            : (cache: AnswerCache) => {
+                store(result, variables, cache);
+              };
+        await this.#refresh(operation.affects, { shouldWait: put === undefined, put });
+        return result;
       },
     });
   }
 
-  async #refresh(affects: readonly string[], shouldWait: boolean): Promise<void> {
+  async #refresh(
+    affects: readonly string[],
+    { shouldWait, put }: Readonly<{ shouldWait: boolean; put?: ((cache: AnswerCache) => void) | undefined }>,
+  ): Promise<void> {
     const affected = {
       predicate: (query: Query) => {
         const reads = query.meta?.['reads'];
@@ -81,7 +109,16 @@ export class GraphQLQueryAdapter {
     };
     // A load that is under way may answer with what was there before.
     await this.#queries.cancelQueries(affected);
-    const refetched = this.#queries.invalidateQueries(affected);
+    const answered = new Set<string>();
+    put?.({
+      put: (query, update) => {
+        this.#queries.setQueryData(query.queryKey, update);
+        answered.add(hashKey(query.queryKey));
+      },
+    });
+    const refetched = this.#queries.invalidateQueries({
+      predicate: (query) => affected.predicate(query) && !answered.has(query.queryHash),
+    });
     if (shouldWait) await refetched;
   }
 }

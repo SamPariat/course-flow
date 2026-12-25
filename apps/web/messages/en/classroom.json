@@ -1,0 +1,49 @@
+{
+  "title": "Course Classroom",
+  "views": "Course Classroom",
+  "tabs": {
+    "playlists": "Playlists",
+    "notes": "Notes",
+    "library": "Library",
+    "bookmarks": "Bookmarks"
+  },
+  "library": {
+    "intro": "Notes and links that your courses have published.",
+    "loading": "Loading your library…",
+    "tryAgain": "Try again",
+    "offTitle": "The library is switched off",
+    "emptyTitle": "Your library is empty",
+    "emptyBody": "What your courses publish appears here.",
+    "search": "Search resources",
+    "searchPlaceholder": "Search resources",
+    "subject": "Subject",
+    "allSubjects": "All subjects",
+    "type": "Type",
+    "allTypes": "All types",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "count": "<figure>{count, number}</figure> {count, plural, one {resource} other {resources}}",
+    "noMatch": "Nothing matches these filters.",
+    "found": "Showing {count, plural, =0 {0 resources} one {# resource} other {# resources}}",
+    "fromCourse": "From your course",
+    "statusOf": "Status of {title}"
+  },
+  "kinds": {
+    "NOTE": "Note",
+    "PDF": "PDF",
+    "SLIDES": "Slides",
+    "IMAGE": "Image",
+    "PAGE": "Web page"
+  },
+  "status": {
+    "NOT_STARTED": "Not started",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed"
+  },
+  "material": {
+    "back": "Library",
+    "loading": "Loading the note…",
+    "open": "Open",
+    "tryAgain": "Try again"
+  }
+}

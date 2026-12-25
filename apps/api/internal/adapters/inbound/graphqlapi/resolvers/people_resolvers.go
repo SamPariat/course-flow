@@ -168,9 +168,14 @@ func (r *queryResolver) PreviewPeopleUpload(ctx context.Context, csv string) ([]
 		return nil, fmt.Errorf("preview the upload: %w", err)
 	}
 
+	all, err := r.allCourses(ctx, viewer)
+	if err != nil {
+		return nil, err
+	}
+
 	shown := make([]*model.PeopleUploadRow, 0, len(rows))
 	for index := range rows {
-		shown = append(shown, toRow(&rows[index]))
+		shown = append(shown, toRow(&rows[index], all))
 	}
 
 	return shown, nil

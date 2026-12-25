@@ -37,7 +37,7 @@ func TestPoliciesAndQuestionsFitTheSchema(t *testing.T) {
 		count++
 	}
 
-	assert.Equal(t, 6, count)
+	assert.Equal(t, 8, count)
 
 	viewer := access.Viewer{ID: uuid.New(), Role: identity.RoleStudent, Courses: map[string]access.CourseGrant{
 		"os_full": {Student: true, Material: true, Tests: true, Grades: true},
@@ -57,6 +57,8 @@ func TestPoliciesAndQuestionsFitTheSchema(t *testing.T) {
 		access.ActionEditCourseMaterial: course,
 		access.ActionManageCourseTests:  course,
 		access.ActionGradeCourseTests:   course,
+		access.ActionReadSubject:        access.Subject{ID: "os", Courses: []access.Course{course}},
+		access.ActionEditSyllabus:       access.Subject{ID: "os", Courses: []access.Course{course}},
 	} {
 		entities, request, err := question(viewer, action, on)
 		require.NoError(t, err)

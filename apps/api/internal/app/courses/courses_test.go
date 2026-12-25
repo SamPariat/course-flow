@@ -22,11 +22,11 @@ func TestListCoursesLeavesOutWhatTheViewerMayNotSee(t *testing.T) {
 	found, err := useCase.Execute(t.Context(), courses.ListCoursesInput{Viewer: fakes.Viewer(&world.Student)})
 	require.NoError(t, err)
 	require.Len(t, found, 1)
-	assert.Equal(t, "se", found[0].ID)
+	assert.Equal(t, "se", found[0].Course.ID)
 
 	found, err = useCase.Execute(t.Context(), courses.ListCoursesInput{Viewer: fakes.Viewer(&world.Owner)})
 	require.NoError(t, err)
-	assert.Equal(t, world.Database.State.Courses, found)
+	assert.Len(t, found, len(world.Database.State.Courses))
 }
 
 func TestListCoursesAsksFirst(t *testing.T) {

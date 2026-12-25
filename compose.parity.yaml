@@ -10,7 +10,7 @@ services:
       timeout: 3s
       start_period: 20s
       start_interval: 1s
-    ports: ['127.0.0.1:4303:8080']
+    ports: ['127.0.0.1:${STACK:-43}03:8080']
     read_only: true
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
@@ -26,4 +26,4 @@ services:
       args:
         VITE_SUPABASE_URL: https://accounts-parity.invalid
         VITE_SUPABASE_ANON_KEY: sb_publishable_made_up
-    ports: ['127.0.0.1:4305:8080']
+    ports: ['127.0.0.1:${STACK:-43}05:8080']

@@ -67,9 +67,10 @@ func TestTheSeededCoursesAreTheExportedCatalogue(t *testing.T) {
 	require.NoError(t, err)
 
 	var exported []struct {
-		ID     string `json:"id"`
-		Name   string `json:"name"`
-		Colour string `json:"colour"`
+		ID         string `json:"id"`
+		Name       string `json:"name"`
+		Colour     string `json:"colour"`
+		SubjectKey string `json:"subjectKey"`
 	}
 
 	require.NoError(t, json.Unmarshal(file, &exported))
@@ -78,6 +79,7 @@ func TestTheSeededCoursesAreTheExportedCatalogue(t *testing.T) {
 	for _, course := range exported {
 		want = append(want, access.Course{
 			ID: course.ID, Name: course.Name, Colour: course.Colour, Visibility: access.VisibilityEveryone,
+			SubjectID: course.SubjectKey,
 		})
 	}
 

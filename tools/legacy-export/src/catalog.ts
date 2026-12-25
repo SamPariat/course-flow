@@ -8,6 +8,11 @@ const syllabusSchema = z.object({
   id: z.string(),
   subjectId: z.string(),
   label: z.string(),
+  fileName: z.string().optional(),
+  receivedOn: z.string(),
+  format: z.enum(['pdf', 'image', 'text']),
+  meta: z.object({ code: z.string().optional() }).optional(),
+  method: z.string(),
   rawText: z.string(),
   units: z.array(
     z.object({
@@ -24,7 +29,7 @@ const syllabusSchema = z.object({
           group: z.string().optional(),
           source: syllabusSource.optional(),
           flags: z.array(z.string()).optional(),
-          subtopics: z.array(z.object({ id: z.string(), title: z.string() })),
+          subtopics: z.array(z.object({ id: z.string(), title: z.string(), flags: z.array(z.string()).optional() })),
         }),
       ),
     }),

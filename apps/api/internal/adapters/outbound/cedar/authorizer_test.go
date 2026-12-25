@@ -115,3 +115,53 @@ func TestWhatCannotBeAnsweredIsNo(t *testing.T) {
 	require.Error(t, err)
 	assert.False(t, allowed)
 }
+
+// A subject is read with any of its courses, and its syllabus changed only with the material switch in all of them.
+func TestWhoMayDoWhatWithASubject(t *testing.T) {
+	t.Parallel()
+
+	authorizer, err := cedar.New()
+	require.NoError(t, err)
+
+	viewers := people()
+	viewers["editor of both"] = access.Viewer{
+		ID: uuid.New(), Role: identity.RoleStudent,
+		Courses: map[string]access.CourseGrant{this: {Material: true}, other: {Material: true}},
+	}
+	everyone := slices.Sorted(maps.Keys(viewers))
+	assigned := func(id string) access.Course {
+		return access.Course{ID: id, Visibility: access.VisibilityAssigned}
+	}
+	of := func(courses ...access.Course) access.Subject {
+		return access.Subject{ID: "os", Courses: courses}
+	}
+	readThis := []string{"material editor", "tests editor", "grades editor", "assigned student", "editor of both"}
+
+	for name, row := range map[string]struct {
+		subject     access.Subject
+		read, edits []string
+	}{
+		"one course": {of(assigned(this)), readThis, []string{"material editor", "editor of both"}},
+		"two courses": {
+			of(assigned(this), assigned(other)),
+			append([]string{"editor elsewhere", "other student"}, readThis...),
+			[]string{"editor of both"},
+		},
+		"a course open to everyone": {
+			of(assigned(this), access.Course{ID: "open", Visibility: access.VisibilityEveryone}), everyone, nil,
+		},
+		"no course": {of(), nil, nil},
+	} {
+		for who, viewer := range viewers {
+			for action, allowed := range map[access.Action][]string{
+				access.ActionReadSubject: row.read, access.ActionEditSyllabus: row.edits,
+			} {
+				got, err := authorizer.Allows(t.Context(), viewer, action, row.subject)
+				require.NoError(t, err)
+
+				want := who == "owner" || slices.Contains(allowed, who)
+				assert.Equal(t, want, got, "%s: %s on %s", who, action, name)
+			}
+		}
+	}
+}

@@ -14,6 +14,13 @@ enum ConstraintFormat {
   EMAIL
   "An IANA name, such as Asia/Kolkata."
   TIME_ZONE
+  "Six digits after a #, such as #e76624."
+  COLOUR
+  """
+  An https address with a host and without a name or password in it, in printable ASCII. Everything else is refused, above all
+  javascript: and data:.
+  """
+  HTTPS_URL
 }
 
 "Refused with FEATURE_OFF while the flag is off for the person asking."

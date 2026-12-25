@@ -1,12 +1,11 @@
 {
   "title": "Admin",
   "sections": "Admin pages",
-  "intro": "Invite people, look after their accounts and turn features on or off.",
-  "overview": "Overview",
+  "intro": "Invite people, look after their accounts and courses, and turn features on or off.",
+  "introEditor": "Add notes and links to your courses.",
   "people": "People",
+  "courses": "Courses",
   "flags": "Features",
-  "peopleBody": "Invite people, make links for forgotten passwords, suspend or remove accounts.",
-  "flagsBody": "Turn features on or off, for everybody or for one person.",
   "search": "Search by name or e-mail",
   "count": "{count, plural, one {# person} other {# people}}",
   "columns": {

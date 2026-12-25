@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { SITE, SITE_IN_MADE_UP_LANGUAGE } from './src/addresses.ts';
+
 export default defineConfig({
   testDir: 'specs',
   outputDir: 'results',
@@ -8,7 +10,7 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4300',
+    baseURL: SITE,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
@@ -24,7 +26,7 @@ export default defineConfig({
     { name: 'lighthouse', testMatch: 'lighthouse.spec.ts', workers: 1 },
     {
       name: 'made-up-language',
-      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4304' },
+      use: { ...devices['Desktop Chrome'], baseURL: SITE_IN_MADE_UP_LANGUAGE },
       testMatch: 'languages.spec.ts',
     },
   ],

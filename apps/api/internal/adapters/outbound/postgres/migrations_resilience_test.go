@@ -28,7 +28,7 @@ func migrator(t *testing.T, url logging.Secret) *postgres.Migrator {
 	require.NoError(t, err)
 	t.Cleanup(database.Close)
 
-	return postgres.NewMigrator(database, logger)
+	return postgres.NewMigrator(database, documents(t), logger)
 }
 
 func direct(t *testing.T, url logging.Secret) *pgx.Conn {
@@ -83,7 +83,8 @@ func gooseOn(t *testing.T, url logging.Secret) *goose.Provider {
 	require.NoError(t, err)
 
 	provider, err := goose.NewProvider(goose.DialectPostgres, connection, files,
-		goose.WithTableName("courseflow.goose_db_version"))
+		goose.WithTableName("courseflow.goose_db_version"),
+		goose.WithGoMigrations(postgres.GoMigrations(documents(t))...))
 	require.NoError(t, err)
 
 	return provider

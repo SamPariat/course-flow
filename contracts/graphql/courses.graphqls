@@ -1,19 +1,119 @@
 enum CourseVisibility {
   "Everyone who is signed in."
   EVERYONE
-  "Only the people the course was given to."
+  "Only the people the course was given to, and its editors."
   ASSIGNED
+}
+
+"What several courses can share, such as Operating Systems. It has one syllabus, for everybody."
+type Subject {
+  id: ID!
+  "Content, not interface: never translated."
+  name: String!
+  "Such as OS. No two subjects have the same, whatever the case of its letters."
+  short: String!
+  "0 to 7: which of the old app's eight subject colours."
+  slot: Int!
+  "Those the person asking may see."
+  courses: [Course!]!
+  can: SubjectPermissions!
+}
+
+"What the page may offer. The API checks again when it is used."
+type SubjectPermissions {
+  "The owner, and whoever holds the material switch in every course of the subject."
+  editSyllabus: Boolean!
 }
 
 type Course {
   id: ID!
   "Content, not interface: never translated."
   name: String!
+  "Such as #e76624."
   colour: String!
   visibility: CourseVisibility!
+  subject: Subject!
+  can: CoursePermissions!
+}
+
+type CoursePermissions {
+  "Its details, students and editors. The owner only."
+  manage: Boolean!
+  editMaterial: Boolean!
+}
+
+"Somebody who helps with a course. At least one switch is on."
+type CourseEditor {
+  person: Person!
+  material: Boolean!
+  tests: Boolean!
+  grades: Boolean!
+}
+
+input NewSubjectInput {
+  name: String! @constraint(minLength: 1, maxLength: 80)
+  short: String! @constraint(minLength: 1, maxLength: 10)
+}
+
+"Exactly one of `subjectId` and `newSubject`: neither is refused with `required` on `subjectId`, both with `unique`."
+input CreateCourseInput {
+  name: String! @constraint(minLength: 1, maxLength: 200)
+  colour: String! @constraint(format: COLOUR)
+  visibility: CourseVisibility! = ASSIGNED
+  subjectId: ID
+  newSubject: NewSubjectInput
+}
+
+"What is left out stays as it is."
+input UpdateCourseInput {
+  name: String @constraint(minLength: 1, maxLength: 200)
+  colour: String @constraint(format: COLOUR)
+  visibility: CourseVisibility
+  "Moves the course to another subject. Its students then have that subject."
+  subjectId: ID
+}
+
+input CourseEditorInput {
+  courseId: ID!
+  personId: UUID!
+  material: Boolean!
+  tests: Boolean!
+  grades: Boolean!
 }
 
 extend type Query {
   "The courses the person asking may see, in the catalogue's order."
   courses: [Course!]!
+  "For Admin: every course for the owner, and for an editor those where they hold a switch. Empty for everybody else."
+  managedCourses: [Course!]!
+  "One course the person asking may see, or NOT_FOUND."
+  course(id: ID!): Course!
+  "Owner only. In the order they were made."
+  subjects: [Subject!]!
+  "Owner only. The people the course was given to, newest first. `search` looks in names and e-mail addresses."
+  courseStudents(
+    courseId: ID!
+    search: String @constraint(maxLength: 100)
+    first: Int! = 50 @constraint(min: 1, max: 100)
+    after: String @constraint(maxLength: 200)
+  ): PersonConnection!
+  "Owner only. By name."
+  courseEditors(courseId: ID!): [CourseEditor!]!
+}
+
+extend type Mutation {
+  "Owner only. The id is made from the name. It goes to the end of the catalogue."
+  createCourse(input: CreateCourseInput!): Course! @affects(types: ["Course", "Subject"])
+  updateCourse(id: ID!, input: UpdateCourseInput!): Course! @affects(types: ["Course", "Subject"])
+  "Owner only, to put a name right. CONFLICT when another subject has the short code."
+  updateSubject(id: ID!, input: NewSubjectInput!): Subject! @affects(types: ["Course", "Subject"])
+  "Owner only. All or none, at most 500 people. Whoever has it already keeps it."
+  giveCourse(courseId: ID!, personIds: [UUID!]!): Course! @affects(types: ["Course", "Person"])
+  "Owner only. What the student wrote is kept, and is there again when the course is given back."
+  takeCourse(courseId: ID!, personId: UUID!): Course! @affects(types: ["Course", "Person"])
+  """
+  Owner only. With all three switches off the person is no longer an editor. At most 100 editors for each course. An owner
+  can do everything already (CONFLICT).
+  """
+  setCourseEditor(input: CourseEditorInput!): Course! @affects(types: ["Course", "CourseEditor", "Subject"])
 }

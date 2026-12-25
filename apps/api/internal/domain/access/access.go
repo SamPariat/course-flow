@@ -54,6 +54,12 @@ const (
 	ActionGradeCourseTests   Action = "gradeCourseTests"
 )
 
+// Actions on a subject, which several courses can share.
+const (
+	ActionReadSubject  Action = "readSubject"
+	ActionEditSyllabus Action = "editSyllabus"
+)
+
 // Visibility says who can see a course.
 type Visibility string
 
@@ -63,7 +69,7 @@ const (
 	VisibilityAssigned Visibility = "assigned"
 )
 
-// Resource is what an action is tried on. Implementations are App, Account and Course.
+// Resource is what an action is tried on. Implementations are App, Account, Course and Subject.
 type Resource interface {
 	resource()
 }
@@ -82,8 +88,23 @@ type Course struct {
 	Name       string
 	Colour     string
 	Visibility Visibility
+	SubjectID  string
+}
+
+// Subject is what courses share, with one syllabus for everybody.
+type Subject struct {
+	ID   string
+	Name string
+	// Short is its short code, such as OS.
+	Short string
+	// Slot is which of the eight subject colours it has, 0 to 7.
+	Slot int
+	// Courses are all its courses, also those the viewer may not see: whoever edits the syllabus needs the switch in
+	// every one of them. Never show the viewer one that ActionReadCourse refuses, nor that there are more.
+	Courses []Course
 }
 
 func (App) resource()     {}
 func (Account) resource() {}
 func (Course) resource()  {}
+func (Subject) resource() {}

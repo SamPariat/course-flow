@@ -286,7 +286,7 @@ func TestTwoProgramsStartAtOnceOnAnEmptyDatabaseOnAPoolOfOne(t *testing.T) {
 	first.up(t)
 	second.up(t)
 
-	assert.Equal(t, 2, strings.Count(first.log.String()+second.log.String(), `"migration applied"`))
+	assert.Equal(t, 4, strings.Count(first.log.String()+second.log.String(), `"migration applied"`))
 }
 
 // The database may still be waking up, which is why opening it connects to nothing.

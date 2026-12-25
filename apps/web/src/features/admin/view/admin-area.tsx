@@ -11,23 +11,25 @@ import { type AdminNeed, adminPages, useAdminAccess } from '../viewmodel/use-adm
 
 interface AdminAreaProps {
   readonly need: AdminNeed;
+  /** The section being shown, where the address does not say it. */
+  readonly section?: (typeof adminPages)[number]['href'];
   readonly children: ReactNode;
 }
 
 /** Somebody who may not be here is told there is no such page, and nothing of it is asked for. */
-export function AdminArea({ need, children }: Readonly<AdminAreaProps>) {
+export function AdminArea({ need, section, children }: Readonly<AdminAreaProps>) {
   const t = useTranslations('admin');
   const { isAllowed, path, can } = useAdminAccess(need);
   if (!isAllowed) return <NotFoundContent />;
+  const pages = adminPages.filter((page) => can?.[page.need] === true);
+  const at = section ?? pages.find((page) => path === page.href || path.startsWith(`${page.href}/`))?.href ?? path;
   return (
     <>
-      <PageHeader title={t('title')} description={t('intro')} />
+      <PageHeader title={t('title')} description={can?.managePeople === true ? t('intro') : t('introEditor')} />
       <SectionTabs
         label={t('sections')}
-        current={path}
-        tabs={adminPages
-          .filter((page) => can?.[page.need] === true)
-          .map((page) => ({ href: page.href, label: t(page.id) }))}
+        current={at}
+        tabs={pages.map((page) => ({ href: page.href, label: t(page.id) }))}
       />
       {children}
     </>

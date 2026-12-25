@@ -126,6 +126,32 @@ describe('GraphQLQueryAdapter', () => {
     unsubscribe();
   });
 
+  it('takes what a mutation answered for what there is, and waits for nothing', async () => {
+    let isStuck = false;
+    const stuck = Promise.withResolvers<string>();
+    const { queries, adapter, sentHashes } = setUp(async (config) => {
+      // Reading what else is affected never ends.
+      if (isStuck && String(config.data).includes(FeatureFlagsDocument.hash)) await stuck.promise;
+      return { status: 200, data: { data: answer } };
+    });
+    const flags = adapter.query(FeatureFlagsDocument, {});
+    const people = adapter.query(PeopleDocument, { first: 50, after: null });
+    const observers = [new QueryObserver(queries, flags), new QueryObserver(queries, people)];
+    const stop = observers.map((observer) => observer.subscribe(vi.fn()));
+    await vi.waitFor(() => {
+      expect(sentHashes()).toHaveLength(2);
+    });
+    isStuck = true;
+    const mutation = adapter.mutation(RestorePersonDocument, ({ restorePerson }, _variables, cache) => {
+      cache.put(people, () => ({ people: { nodes: [restorePerson], total: 1, endCursor: null } }));
+    });
+    await new MutationObserver(queries, mutation).mutate({ id: '1' });
+    expect(queries.getQueryData(people.queryKey)?.people.total).toBe(1);
+    expect(sentHashes().filter((hash) => hash === PeopleDocument.hash)).toHaveLength(1);
+    for (const unsubscribe of stop) unsubscribe();
+    stuck.resolve('');
+  });
+
   it('asks for nothing once signed out', () => {
     const { api, adapter } = setUp();
     api.gate.signedOut();

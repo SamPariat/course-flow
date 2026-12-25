@@ -12,13 +12,17 @@ import (
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/cedar"
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/passwords"
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/received"
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/secrets"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/courses"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/features"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/health"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/invites"
+	"github.com/SamPariat/course-flow/apps/api/internal/app/materials"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/people"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/signin"
+	"github.com/SamPariat/course-flow/apps/api/internal/app/syllabuses"
+	"github.com/SamPariat/course-flow/apps/api/internal/domain/syllabus"
 )
 
 // parts are the adapters that the use cases are made of.
@@ -31,6 +35,7 @@ type parts struct {
 	passwords  *passwords.Passwords
 	clock      func() time.Time
 	site       string
+	received   *received.Library
 }
 
 // newHandler wires everything that answers a request. hashing is what a password costs: the program passes
@@ -83,7 +88,13 @@ func newParts(config *Config, database *postgres.Database, hashing passwords.Set
 		return nil, fmt.Errorf("prepare secrets: %w", err)
 	}
 
+	documents, err := received.New()
+	if err != nil {
+		return nil, fmt.Errorf("prepare the received syllabi: %w", err)
+	}
+
 	return &parts{
+		received:   documents,
 		app:        postgres.NewAppDatabase(database, time.Now),
 		auth:       postgres.NewAuthDatabase(database),
 		attempts:   postgres.NewAttempts(database),
@@ -119,8 +130,10 @@ func (p *parts) signInCases() httpapi.SignInCases {
 
 func (p *parts) resolvers() *resolvers.Resolver {
 	return &resolvers.Resolver{
-		Now:     p.clock,
-		Courses: courses.NewListCourses(p.app, p.authorizer),
+		Now:        p.clock,
+		Courses:    p.courseCases(),
+		Syllabuses: p.syllabusCases(),
+		Materials:  p.materialCases(),
 		People: resolvers.PeopleCases{
 			ReadOwn:       people.NewReadOwnAccount(p.app, p.authorizer),
 			UpdateProfile: people.NewUpdateOwnProfile(p.app, p.authorizer),
@@ -143,5 +156,51 @@ func (p *parts) resolvers() *resolvers.Resolver {
 			SetException:    features.NewSetFlagException(p.app, p.authorizer, p.clock),
 			RemoveException: features.NewRemoveFlagException(p.app, p.authorizer, p.clock),
 		},
+	}
+}
+
+func (p *parts) courseCases() resolvers.CourseCases {
+	return resolvers.CourseCases{
+		List:        courses.NewListCourses(p.app, p.authorizer),
+		ListManaged: courses.NewListManagedCourses(p.app, p.authorizer),
+		Read:        courses.NewReadCourse(p.app, p.authorizer),
+		Subjects:    courses.NewListSubjects(p.app, p.authorizer),
+		Students:    courses.NewListCourseStudents(p.app, p.authorizer),
+		Editors:     courses.NewListCourseEditors(p.app, p.authorizer),
+		Create:      courses.NewCreateCourse(p.app, p.authorizer),
+		Update:      courses.NewUpdateCourse(p.app, p.authorizer),
+		UpdateName:  courses.NewUpdateSubject(p.app, p.authorizer),
+		Give:        courses.NewGiveCourse(p.app, p.authorizer),
+		Take:        courses.NewTakeCourse(p.app, p.authorizer),
+		SetSwitches: courses.NewSetCourseEditor(p.app, p.authorizer),
+	}
+}
+
+func (p *parts) syllabusCases() resolvers.SyllabusCases {
+	return resolvers.SyllabusCases{
+		Read:     syllabuses.NewReadSyllabus(p.app, p.authorizer),
+		Received: syllabuses.NewListReceivedSyllabi(p.app, p.authorizer, p.received),
+		Preview:  syllabuses.NewPreviewSyllabus(p.app, p.authorizer),
+		Import:   syllabuses.NewImportSyllabus(p.app, p.authorizer, p.received, syllabus.RandomID, p.clock),
+		Remove:   syllabuses.NewRemoveSyllabus(p.app, p.authorizer, p.clock),
+		Change:   syllabuses.NewChangeSyllabus(p.app, p.authorizer, syllabus.RandomID, p.clock),
+		Merge:    syllabuses.NewMergeRepeatedTopics(p.app, p.authorizer, p.clock),
+		Undo:     syllabuses.NewUndoMerge(p.app, p.authorizer, p.clock),
+	}
+}
+
+func (p *parts) materialCases() resolvers.MaterialCases {
+	return resolvers.MaterialCases{
+		ListCourse: materials.NewListCourseMaterial(p.app, p.authorizer, p.clock),
+		Item:       materials.NewReadMaterial(p.app, p.authorizer, p.clock),
+		Library:    materials.NewListLibrary(p.app, p.authorizer),
+		ReadOne:    materials.NewReadLibraryMaterial(p.app, p.authorizer),
+		Add:        materials.NewAddMaterial(p.app, p.authorizer, p.clock),
+		Update:     materials.NewUpdateMaterial(p.app, p.authorizer, p.clock),
+		Publish:    materials.NewSetMaterialPublished(p.app, p.authorizer, p.clock),
+		Move:       materials.NewMoveMaterial(p.app, p.authorizer, p.clock),
+		Delete:     materials.NewDeleteMaterial(p.app, p.authorizer, p.clock),
+		Restore:    materials.NewRestoreMaterial(p.app, p.authorizer, p.clock),
+		Status:     materials.NewSetMaterialStatus(p.app, p.authorizer, p.clock),
 	}
 }

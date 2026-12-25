@@ -64,12 +64,15 @@ func (u *ListPeople) Execute(ctx context.Context, in *ListPeopleInput) (Page, er
 		return Page{}, fmt.Errorf("list people: %w", err)
 	}
 
-	var page Page
+	var (
+		found []identity.Person
+		total int
+	)
 
 	err = u.app.As(ctx, in.Viewer, func(ctx context.Context, store ports.AppStore) error {
 		var failed error
 
-		if page.People, page.Total, failed = store.ListPeople(ctx, query); failed != nil {
+		if found, total, failed = store.ListPeople(ctx, query); failed != nil {
 			return fmt.Errorf("read people: %w", failed)
 		}
 
@@ -79,13 +82,7 @@ func (u *ListPeople) Execute(ctx context.Context, in *ListPeopleInput) (Page, er
 		return Page{}, fmt.Errorf("list people: %w", err)
 	}
 
-	// One more than asked for was read, to know whether there is another page.
-	if len(page.People) > in.First {
-		page.People = page.People[:in.First]
-		page.EndCursor = cursorAfter(&page.People[in.First-1])
-	}
-
-	return page, nil
+	return PageOf(found, total, in.First), nil
 }
 
 func queryFor(in *ListPeopleInput) (ports.PeopleQuery, error) {

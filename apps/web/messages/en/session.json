@@ -97,6 +97,7 @@
     "everywhere": "Sign out everywhere",
     "everywhereTitle": "Sign out everywhere?",
     "everywhereMessage": "This browser signs out now, and so does every other device. Codes and links that have not been used stop working too.",
+    "everywhereUnsaved": "This browser signs out now, and so does every other device, and what you have not saved is lost. Codes and links that have not been used stop working too.",
     "everywhereLost": "CourseFlow cannot be reached. You may already be signed out on every device: reload the page to see.",
     "everywhereFailed": "Something went wrong on our side. You may already be signed out on every device: reload the page to see.",
     "deviceLabel": "Add a device",

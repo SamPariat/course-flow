@@ -1,3 +1,4 @@
+// cspell:words Algobackn Cargobackn
 import { z } from 'zod';
 
 import type { LegacyExports } from './legacy-app.ts';
@@ -91,6 +92,29 @@ const draftSchema = z.object({
   notes: z.array(z.string()),
 });
 
+/** A syllabus with ids, as replacing one and looking for repeated topics need it. */
+const structureSchema = z.array(
+  z.object({
+    id: z.string(),
+    label: z.string(),
+    title: z.string(),
+    topics: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        group: z.string().optional(),
+        subtopics: z.array(z.object({ id: z.string(), title: z.string() })),
+      }),
+    ),
+  }),
+);
+type Structure = z.infer<typeof structureSchema>;
+
+const receivedStructures = z.array(z.object({ id: z.string(), units: structureSchema }));
+const repeatedSchema = z.array(
+  z.object({ keep: z.object({ id: z.string() }), extra: z.array(z.object({ id: z.string() })) }),
+);
+
 const SHARE_MODES = [
   'equal_reallocate',
   'custom_weights',
@@ -127,6 +151,9 @@ export class FixtureGenerator {
       { name: 'rescue', rows: this.#rescue(60) },
       { name: 'review', rows: this.#review(40) },
       { name: 'syllabus-parser', rows: this.#parser() },
+      { name: 'syllabus-json', rows: this.#json() },
+      { name: 'syllabus-replace', rows: this.#replace(400) },
+      { name: 'syllabus-repeats', rows: this.#repeats(200) },
     ];
   }
 
@@ -394,6 +421,155 @@ export class FixtureGenerator {
         },
       })),
     );
+  }
+
+  /** `draft` is null for a text the old app refused. */
+  #json(): unknown[] {
+    const cases = {
+      object:
+        '{"units":[{"label":" Unit 1 ","title":" Graphs ","hours":"8 hrs","topics":["Paths",{"title":" Trees "}]}]}',
+      list: '[{"title":"No label"},{"label":"  ","topics":[{"title":"One","number":"1.1","group":"G"}]}]',
+      subtopics: '{"units":[{"topics":[{"title":"A","subtopics":[" x ","",3,null,"y"]}]}]}',
+      'wrong-kinds':
+        '{"units":[{"label":7,"title":false,"hours":8,"topics":[{"title":4},{"number":"2"},{"title":" "}]}]}',
+      'topics-not-a-list': '{"units":[{"label":"Unit 1","topics":"Paths"}]}',
+      'no-units': '{"units":[]}',
+      'empty-list': '[]',
+      'units-missing': '{"topics":[]}',
+      'units-not-a-list': '{"units":{"label":"Unit 1"}}',
+      number: '7',
+      nothing: 'null',
+      broken: '{"units":[',
+      'not-json': 'Unit 1',
+    };
+    return Object.entries(cases).map(([name, text]) => ({
+      name,
+      input: { text },
+      expected: { draft: this.#jsonDraft(text) },
+    }));
+  }
+
+  #jsonDraft(text: string): unknown {
+    try {
+      return draftSchema.parse(this.#legacy.parseSyllabusJson(text));
+    } catch {
+      return null;
+    }
+  }
+
+  /** What replacing a syllabus keeps. An id that the old app made up on the spot is null in the answer. */
+  #replace(count: number): unknown[] {
+    const received = receivedStructures.parse(this.#legacy.RECEIVED_SYLLABI);
+    return Array.from({ length: count }, (_, index) => {
+      const random = new SeededRandom(5000 + index);
+      const { id, units: current } = random.pick(received);
+      const next = this.#changed(current, random);
+      const known = new Set([...this.#ids(current), ...this.#ids(next)]);
+      const made = structureSchema.parse(this.#legacy.reconcileIds(current, next));
+      const seen = (given: string): string | null => (known.has(given) ? given : null);
+      return {
+        name: `replace-${String(index).padStart(3, '0')}-${id}`,
+        input: { current, next },
+        expected: made.map((unit) => ({
+          id: seen(unit.id),
+          topics: unit.topics.map((topic) => ({
+            id: seen(topic.id),
+            subtopics: topic.subtopics.map((subtopic) => seen(subtopic.id)),
+          })),
+        })),
+      };
+    });
+  }
+
+  /** Words that become the same once their plural is cut, and names that hold "go back n" inside a word. */
+  #closeCalls(): { name: string; units: Structure }[] {
+    const pairs: readonly (readonly [string, string, string?])[] = [
+      ['Process scheduling', 'process scheduling', 'Processes'],
+      ['Page tables', 'page table', 'Pages'],
+      ['Classes and class diagrams', 'Class diagram'],
+      ['Go-back-N', 'Go back n protocol'],
+      ['Algo back n', 'Algobackn'],
+      ['Cargo-back-N ARQ', 'Cargobackn ARQ'],
+    ];
+    return pairs.map(([one, two, group], index) => ({
+      name: `repeats-close-${String(index)}`,
+      units: [
+        {
+          id: 'u1',
+          label: 'Unit 1',
+          title: 'Close calls',
+          topics: [
+            { id: 't1', title: one, subtopics: [] },
+            { id: 't2', title: two, ...(group !== undefined && { group }), subtopics: [] },
+            { id: 't3', title: 'Something else', subtopics: [] },
+          ],
+        },
+      ],
+    }));
+  }
+
+  #repeats(count: number): unknown[] {
+    const received = receivedStructures.parse(this.#legacy.RECEIVED_SYLLABI);
+    const cases = received.map(({ id, units }) => ({ name: id, units }));
+    for (let index = 0; index < count; index++) {
+      const random = new SeededRandom(9000 + index);
+      const { id, units } = random.pick(received);
+      cases.push({ name: `repeats-${String(index).padStart(3, '0')}-${id}`, units: this.#changed(units, random) });
+    }
+    cases.push(...this.#closeCalls());
+    return cases.map(({ name, units }) => ({
+      name,
+      input: { units },
+      expected: {
+        names: units.map((unit) => unit.topics.map((topic) => z.string().parse(this.#legacy.topicName(topic)))),
+        repeated: repeatedSchema
+          .parse(this.#legacy.repeatedTopics({ units }))
+          .map(({ keep, extra }) => ({ keep: keep.id, extra: extra.map((topic) => topic.id) })),
+      },
+    }));
+  }
+
+  #ids(units: Structure): string[] {
+    return units.flatMap((unit) => [
+      unit.id,
+      ...unit.topics.flatMap((topic) => [topic.id, ...topic.subtopics.map((subtopic) => subtopic.id)]),
+    ]);
+  }
+
+  /** The same syllabus as somebody else would type it: other ids, and here and there other words or places. */
+  #changed(units: Structure, random: SeededRandom): Structure {
+    const respelled = (text: string): string => {
+      if (random.chance(0.06)) return `${text} (new)`;
+      if (random.chance(0.1)) return text.toUpperCase();
+      return random.chance(0.05) ? `  “${text}”` : text;
+    };
+    // A few keep their id: it must not end up on two things.
+    const newId = (old: string): string => (random.chance(0.02) ? old : `n-${old}`);
+    const changed = units
+      .filter(() => !random.chance(0.08))
+      .map((unit) => ({
+        id: newId(unit.id),
+        label: respelled(unit.label),
+        title: respelled(unit.title),
+        topics: unit.topics
+          .filter(() => !random.chance(0.08))
+          .flatMap((topic) => {
+            const copy = {
+              id: newId(topic.id),
+              title: respelled(topic.title),
+              ...(topic.group !== undefined && !random.chance(0.1) && { group: topic.group }),
+              subtopics: topic.subtopics
+                .filter(() => !random.chance(0.08))
+                .map((subtopic) => ({ id: newId(subtopic.id), title: respelled(subtopic.title) })),
+            };
+            return random.chance(0.05) ? [copy, { ...copy, id: `again-${topic.id}`, subtopics: [] }] : copy;
+          }),
+      }));
+    if (changed.length > 1 && random.chance(0.3)) changed.reverse();
+    const [first, second] = changed;
+    if (first !== undefined && second !== undefined && random.chance(0.3))
+      second.topics.push(...first.topics.splice(0, 2));
+    return changed;
   }
 
   #numbered(text: string): string {

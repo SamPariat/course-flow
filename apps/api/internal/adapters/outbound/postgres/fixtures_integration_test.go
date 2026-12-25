@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/received"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/access"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/identity"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
@@ -46,6 +47,16 @@ func newWorld(t *testing.T) *world {
 	return openWorld(t, url, url)
 }
 
+// documents are the received syllabi, as the API loads them.
+func documents(t *testing.T) *received.Library {
+	t.Helper()
+
+	library, err := received.New()
+	require.NoError(t, err)
+
+	return library
+}
+
 // openWorld migrates and opens the stores as the API would, and looks behind them as admin.
 func openWorld(t *testing.T, apiURL, adminURL logging.Secret) *world {
 	t.Helper()
@@ -55,7 +66,7 @@ func openWorld(t *testing.T, apiURL, adminURL logging.Secret) *world {
 	database, err := postgres.Open(t.Context(), apiURL, postgres.Limits{MaxConnections: 8}, logger)
 	require.NoError(t, err)
 	t.Cleanup(database.Close)
-	require.NoError(t, postgres.NewMigrator(database, logger).Up(t.Context()))
+	require.NoError(t, postgres.NewMigrator(database, documents(t), logger).Up(t.Context()))
 
 	admin, err := pgx.Connect(t.Context(), adminURL.Reveal())
 	require.NoError(t, err)

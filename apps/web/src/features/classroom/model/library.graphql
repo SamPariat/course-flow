@@ -1,0 +1,37 @@
+fragment LibraryFields on LibraryMaterial {
+  id
+  kind
+  title
+  url
+  updatedAt
+  status
+  course {
+    id
+    name
+    colour
+    subject {
+      id
+      name
+      short
+    }
+  }
+}
+
+query Library {
+  library {
+    ...LibraryFields
+  }
+}
+
+query LibraryNote($id: UUID!) {
+  libraryMaterial(id: $id) {
+    ...LibraryFields
+    markdown
+  }
+}
+
+mutation SetMaterialStatus($id: UUID!, $status: ProgressStatus!) {
+  setMaterialStatus(id: $id, status: $status) {
+    ...LibraryFields
+  }
+}

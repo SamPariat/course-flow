@@ -59,6 +59,8 @@ interface Answers {
   Viewer: contract.ViewerQuery;
   UpdateProfile: contract.UpdateProfileMutation;
   Courses: contract.CoursesQuery;
+  ManagedCourses: contract.ManagedCoursesQuery;
+  Subjects: contract.SubjectsQuery;
   People: contract.PeopleQuery;
   Invites: contract.InvitesQuery;
   PeopleUpload: contract.PeopleUploadQuery;
@@ -144,7 +146,13 @@ export class FakeApi {
       timeZone: 'Europe/Paris',
       dayEndsHour: 4,
       features: ['OPEN_CLASS_LINKS'],
-      can: { openAdmin: isOwner, managePeople: isOwner, manageFlags: isOwner },
+      can: {
+        openAdmin: isOwner,
+        managePeople: isOwner,
+        manageFlags: isOwner,
+        manageCourses: isOwner,
+        createCourses: isOwner,
+      },
     };
     const made: contract.InvitePeopleMutation['invitePeople'][number] = {
       url: 'http://localhost:4300/join#made-up-token',
@@ -154,6 +162,16 @@ export class FakeApi {
       Viewer: { viewer },
       UpdateProfile: { updateProfile: viewer },
       Courses: { courses: [course] },
+      ManagedCourses: {
+        managedCourses: [
+          {
+            ...course,
+            subject: { id: 'os', name: 'Operating Systems', short: 'OS', slot: 0 },
+            can: { manage: true, editMaterial: true },
+          },
+        ],
+      },
+      Subjects: { subjects: [{ id: 'os', name: 'Operating Systems', short: 'OS', slot: 0 }] },
       People: { people: { nodes: [ben], total: 1, endCursor: null } },
       Invites: { invites: [invite] },
       PeopleUpload: {
@@ -176,7 +194,18 @@ export class FakeApi {
       SignOutPerson: { signOutPerson: ben },
     };
     const byName: Readonly<Record<string, unknown>> = { ...answers };
-    if (!['Viewer', 'Courses', 'People', 'Invites', 'FeatureFlags', 'PeopleUpload'].includes(operationName)) {
+    if (
+      ![
+        'Viewer',
+        'Courses',
+        'ManagedCourses',
+        'Subjects',
+        'People',
+        'Invites',
+        'FeatureFlags',
+        'PeopleUpload',
+      ].includes(operationName)
+    ) {
       this.changes.push(operationName);
     }
     return route.fulfill({ json: { data: byName[operationName] ?? {} } });

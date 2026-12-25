@@ -24,6 +24,7 @@ const (
 	stateUniqueViolation     = "23505"
 	stateForeignKeyViolation = "23503"
 	stateRestrictViolation   = "23001"
+	stateRefused             = "42501"
 )
 
 // inTransaction runs work in one transaction, which is kept only when work succeeds. prepare says who is asking.
@@ -82,6 +83,16 @@ func changedOne(doing string, rows int64, err error) error {
 	}
 
 	return nil
+}
+
+// written is done for a change that row level security may refuse, as when a switch was taken away a moment ago.
+// Something the person may not reach is "not found".
+func written(doing string, err error) error {
+	if failure, ok := errors.AsType[*pgconn.PgError](err); ok && failure.Code == stateRefused {
+		return fmt.Errorf("%s: %w", doing, ports.ErrNotFound)
+	}
+
+	return done(doing, err)
 }
 
 // done is storeError for a statement that answers with nothing else.

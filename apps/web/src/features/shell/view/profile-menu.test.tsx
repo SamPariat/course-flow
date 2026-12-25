@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderView } from '@/shared/providers/view-harness';
 import { ConfirmProvider } from '@/shared/ui/confirm';
 import { ToastProvider } from '@/shared/ui/toast';
+import { unsavedWork } from '@/shared/ui/unsaved-work';
 
 import { messages } from '../../../../messages/en';
 
@@ -36,6 +37,26 @@ describe('the profile menu', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(first);
     });
+  });
+
+  it.each([
+    ['says that unsaved work goes', true, /what you have not saved is lost/],
+    ['says nothing of unsaved work when there is none', false, /^This browser signs out\. To get back in/],
+  ])('%s when signing out', async (_, isUnsaved, words) => {
+    renderView(
+      <ToastProvider>
+        <ConfirmProvider>
+          <ProfileMenu side="bottom" look="icon" onActions={vi.fn()} onHelp={vi.fn()} />
+        </ConfirmProvider>
+      </ToastProvider>,
+      messages,
+      () => signedIn,
+    );
+    const letGo = isUnsaved ? unsavedWork.hold() : undefined;
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByText(words)).toBeTruthy();
+    letGo?.();
   });
 
   it('takes no notice of a key that is held down, on its button or in the menu', async () => {

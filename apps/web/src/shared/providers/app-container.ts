@@ -1,6 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 
+import { LibraryRepository } from '@/features/classroom/model/library-repository';
+import { CourseRepository } from '@/features/courses/model/course-repository';
+import type { MaterialDraft } from '@/features/courses/model/material-draft';
+import { MaterialRepository } from '@/features/courses/model/material-repository';
 import { FeatureFlagRepository } from '@/features/feature-flags/model/feature-flag-repository';
 import { NewLinks } from '@/features/people/model/new-links';
 import { PeopleRepository } from '@/features/people/model/people-repository';
@@ -10,8 +14,11 @@ import { InviteRepository } from '@/features/session/model/invite-repository';
 import { OwnerRepository } from '@/features/session/model/owner-repository';
 import { SessionRepository } from '@/features/session/model/session-repository';
 import { ViewerRepository } from '@/features/session/model/viewer-repository';
+import { SyllabusDesk } from '@/features/syllabus/model/syllabus-desk';
+import { SyllabusRepository } from '@/features/syllabus/model/syllabus-repository';
 import { ApiCaller } from '@/shared/api/api-caller';
 import { ApiError } from '@/shared/api/api-error';
+import { Drafts } from '@/shared/api/drafts';
 import { GraphQLClient } from '@/shared/api/graphql-client';
 import { GraphQLQueryAdapter } from '@/shared/api/graphql-query-adapter';
 import { RestClient } from '@/shared/api/rest-client';
@@ -48,7 +55,13 @@ export class AppContainer {
   public readonly viewer: ViewerRepository;
   public readonly people: PeopleRepository;
   public readonly flags: FeatureFlagRepository;
+  public readonly courses: CourseRepository;
+  public readonly material: MaterialRepository;
+  public readonly syllabi: SyllabusRepository;
+  public readonly library: LibraryRepository;
   public readonly newLinks = new NewLinks();
+  public readonly syllabusDesk = new SyllabusDesk();
+  public readonly materialDrafts = new Drafts<MaterialDraft>();
   readonly #tabs: TabNews;
   #wasTold = false;
 
@@ -73,7 +86,10 @@ export class AppContainer {
     new SessionCache(this.queries).follow(this.gate);
     // With the session cache, so that nobody else is ever shown them.
     this.gate.subscribe((change) => {
-      if (change !== 'found') this.newLinks.clear();
+      if (change === 'found') return;
+      this.newLinks.clear();
+      this.syllabusDesk.clear();
+      this.materialDrafts.clear();
     });
     this.#tabs = tabs;
     // Signing in and out is told in full. A page load that finds somebody may follow a sign-in that was never told,
@@ -97,6 +113,10 @@ export class AppContainer {
     this.viewer = new ViewerRepository(graphql);
     this.people = new PeopleRepository(graphql);
     this.flags = new FeatureFlagRepository(graphql);
+    this.courses = new CourseRepository(graphql);
+    this.material = new MaterialRepository(graphql);
+    this.syllabi = new SyllabusRepository(graphql);
+    this.library = new LibraryRepository(graphql);
   }
 
   /**

@@ -3,9 +3,14 @@
   "close": "Close",
   "confirm": "Confirm",
   "hidePassword": "{field}: hide password",
+  "leaveBody": "What you have typed and not saved will be lost.",
+  "leaveConfirm": "Leave",
+  "leaveTitle": "Leave without saving?",
   "loading": "Loading",
   "notification": "Notification",
   "notifications": "Notifications ({hotkey})",
   "showPassword": "{field}: show password",
+  "showPicture": "Show picture from {host}",
+  "showNamedPicture": "Show “{name}” from {host}",
   "tagline": "plan. learn. track. achieve"
 }

@@ -34,7 +34,7 @@ const person = (id: string) => ({
   timeZone: 'UTC',
   dayEndsHour: 4,
   features: [],
-  can: { openAdmin: false, managePeople: false, manageFlags: false },
+  can: { openAdmin: false, managePeople: false, manageFlags: false, manageCourses: false, createCourses: false },
 });
 
 /** One cookie for the whole browser, so every tab gets the same answer. */

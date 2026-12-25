@@ -12,3 +12,4 @@ next-env.d.ts
 *.gen.ts
 tests/**/report
 tests/**/results
+apps/api/internal/adapters/outbound/received/syllabi.json

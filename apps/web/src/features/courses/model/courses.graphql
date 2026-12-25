@@ -1,0 +1,95 @@
+fragment ManagedSubjectFields on Subject {
+  id
+  name
+  short
+  slot
+}
+
+fragment ManagedCourseFields on Course {
+  id
+  name
+  colour
+  visibility
+  subject {
+    ...ManagedSubjectFields
+  }
+  can {
+    manage
+    editMaterial
+  }
+}
+
+fragment CourseStudentFields on Person {
+  id
+  displayName
+  email
+}
+
+query ManagedCourses {
+  managedCourses {
+    ...ManagedCourseFields
+  }
+}
+
+query Subjects {
+  subjects {
+    ...ManagedSubjectFields
+  }
+}
+
+query CourseStudents($courseId: ID!, $search: String, $first: Int!, $after: String) {
+  courseStudents(courseId: $courseId, search: $search, first: $first, after: $after) {
+    nodes {
+      ...CourseStudentFields
+    }
+    total
+    endCursor
+  }
+}
+
+query CourseEditors($courseId: ID!) {
+  courseEditors(courseId: $courseId) {
+    person {
+      ...CourseStudentFields
+    }
+    material
+    tests
+    grades
+  }
+}
+
+mutation CreateCourse($input: CreateCourseInput!) {
+  createCourse(input: $input) {
+    ...ManagedCourseFields
+  }
+}
+
+mutation UpdateCourse($id: ID!, $input: UpdateCourseInput!) {
+  updateCourse(id: $id, input: $input) {
+    ...ManagedCourseFields
+  }
+}
+
+mutation UpdateSubject($id: ID!, $input: NewSubjectInput!) {
+  updateSubject(id: $id, input: $input) {
+    ...ManagedSubjectFields
+  }
+}
+
+mutation GiveCourse($courseId: ID!, $personIds: [UUID!]!) {
+  giveCourse(courseId: $courseId, personIds: $personIds) {
+    id
+  }
+}
+
+mutation TakeCourse($courseId: ID!, $personId: UUID!) {
+  takeCourse(courseId: $courseId, personId: $personId) {
+    id
+  }
+}
+
+mutation SetCourseEditor($input: CourseEditorInput!) {
+  setCourseEditor(input: $input) {
+    id
+  }
+}

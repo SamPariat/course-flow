@@ -69,7 +69,7 @@ func (q *Queries) FindSessionOfPerson(ctx context.Context, arg FindSessionOfPers
 }
 
 const listCourses = `-- name: ListCourses :many
-select id, name, colour, visibility from courseflow.catalog_courses order by position
+select id, name, colour, visibility, subject_id from courseflow.catalog_courses order by position
 `
 
 type ListCoursesRow struct {
@@ -77,6 +77,7 @@ type ListCoursesRow struct {
 	Name       string
 	Colour     string
 	Visibility string
+	SubjectID  string
 }
 
 // cspell:words execrows
@@ -94,6 +95,7 @@ func (q *Queries) ListCourses(ctx context.Context) ([]ListCoursesRow, error) {
 			&i.Name,
 			&i.Colour,
 			&i.Visibility,
+			&i.SubjectID,
 		); err != nil {
 			return nil, err
 		}

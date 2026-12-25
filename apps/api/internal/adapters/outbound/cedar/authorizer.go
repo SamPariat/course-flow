@@ -15,6 +15,7 @@ import (
 const (
 	typeUser    cedar.EntityType = "User"
 	typeCourse  cedar.EntityType = "Course"
+	typeSubject cedar.EntityType = "Subject"
 	typeAccount cedar.EntityType = "Account"
 	typeApp     cedar.EntityType = "App"
 	typeAction  cedar.EntityType = "Action"
@@ -123,9 +124,28 @@ func resourceOf(on access.Resource) (cedar.Entity, error) {
 		return entity(cedar.NewEntityUID(typeCourse, cedar.String(resource.ID)), cedar.RecordMap{
 			"visibility": cedar.String(resource.Visibility),
 		}), nil
+	case access.Subject:
+		return subjectOf(resource), nil
 	default:
 		return cedar.Entity{}, errResource
 	}
+}
+
+//nolint:gocritic // A pointer here reads to nilaway as one that can be nil.
+func subjectOf(subject access.Subject) cedar.Entity {
+	courses := make([]cedar.Value, 0, len(subject.Courses))
+	open := false
+
+	for _, course := range subject.Courses {
+		courses = append(courses, cedar.NewEntityUID(typeCourse, cedar.String(course.ID)))
+		open = open || course.Visibility == access.VisibilityEveryone
+	}
+
+	return entity(cedar.NewEntityUID(typeSubject, cedar.String(subject.ID)), cedar.RecordMap{
+		"courses": cedar.NewSet(courses...),
+		"taught":  cedar.Boolean(len(courses) > 0),
+		"open":    cedar.Boolean(open),
+	})
 }
 
 func entity(uid cedar.EntityUID, attributes cedar.RecordMap) cedar.Entity {
