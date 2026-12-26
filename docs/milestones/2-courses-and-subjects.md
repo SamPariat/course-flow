@@ -65,7 +65,7 @@ the owner's alone.
   one change. A copy is not deleted: it remembers what it became, so part B can show its ticks and notes with the topic that
   stayed. Undo puts the syllabus back as it was, with a new version. Any change in between ends the chance to undo.
 - **A topic is never deleted from the database.** It is marked as removed.
-- **Limits:** 100 units, 2,000 topics and 10,000 subtopics for each syllabus, and 400,000 characters in all titles together. A change over them is refused with `max` on
+- **Limits:** 100 units, 2,000 topics and 10,000 subtopics for each syllabus, and 300,000 characters in all its texts together. A change over them is refused with `max` on
   `change`.
 
 ### Material

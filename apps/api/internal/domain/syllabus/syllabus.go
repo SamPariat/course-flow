@@ -170,7 +170,7 @@ const (
 	MostTopics    = 2_000
 	MostSubtopics = 10_000
 	// MostLetters is for every text of a syllabus together, as people count characters: labels, titles, hours, numbers,
-	// groups, flag notes and readings. An import reads half as much, so it takes much work by hand to get there.
+	// groups, flag notes and readings. An import reads two thirds of it, so there is room to go on by hand.
 	// Without it a class that opens one syllabus could take all of the server's memory.
-	MostLetters = 400_000
+	MostLetters = 300_000
 )

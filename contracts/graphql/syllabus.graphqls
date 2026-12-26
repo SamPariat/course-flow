@@ -100,7 +100,7 @@ enum SyllabusDraftProblem {
   JSON_UNREADABLE
   "The JSON is not a list of units, and holds none under `units`."
   JSON_WITHOUT_UNITS
-  "Over 100 units, 2,000 topics, 10,000 subtopics or 400,000 characters in all titles together."
+  "Over 100 units, 2,000 topics, 10,000 subtopics or 300,000 characters in all its texts together."
   TOO_LARGE
 }
 
