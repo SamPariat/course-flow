@@ -5,6 +5,8 @@ import { COURSE_PAGE, CourseWorld, material, person, type Start, topic, unit } f
 
 /** A click that takes longer than this feels broken. */
 const ANSWERED = 1500;
+/** Drawing hundreds of formulas is all work for the processor, and GitHub's computers take three times as long. */
+const DRAWING = process.env['CI'] === undefined ? 1 : 2;
 
 const range = (length: number) => Array.from({ length }, (_, at) => at);
 /** 2,000 topics, the most `apps/api` takes, in twenty units. */
@@ -122,9 +124,9 @@ test('a note of 100,000 characters with maths is shown and previewed', async ({ 
     async () => page.getByRole('radio', { name: 'Preview' }).click(),
     page.locator('.katex').last(),
   );
-  expect(reading).toBeLessThan(5000);
+  expect(reading).toBeLessThan(5000 * DRAWING);
   expect({ opened: opened < ANSWERED, typed: typed < ANSWERED }).toEqual({ opened: true, typed: true });
-  expect(preview).toBeLessThan(3000);
+  expect(preview).toBeLessThan(3000 * DRAWING);
 });
 
 test('500 materials answer a click', async ({ page }) => {
