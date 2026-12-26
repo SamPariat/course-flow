@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PrivateArea } from '@/features/shell/view/private-area';
 import { type Reply, type Request, type Respond, testApp } from '@/shared/providers/view-model-harness';
+import { unsavedWork } from '@/shared/ui/unsaved-work';
 
 import { messages } from '../../../../messages/en';
 
@@ -20,7 +21,7 @@ const viewer = {
   timeZone: 'Europe/Paris',
   dayEndsHour: 4,
   features: [],
-  can: { openAdmin: false, managePeople: false, manageFlags: false },
+  can: { openAdmin: false, managePeople: false, manageFlags: false, manageCourses: false, createCourses: false },
 };
 const ok = (data: unknown): Reply => ({ status: 200, data });
 const none: Reply = { status: 204 };
@@ -158,6 +159,18 @@ describe('SettingsPage', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  describe('signing out with unsaved work', () => {
+    it.each(['Sign out', 'Sign out everywhere'])('says that it is lost: %s', async (name) => {
+      show();
+      const opener = await button(name);
+      const letGo = unsavedWork.hold();
+      fireEvent.click(opener);
+      const dialog = await screen.findByRole('alertdialog');
+      expect(dialog.textContent).toContain('what you have not saved is lost');
+      letGo();
+    });
   });
 
   it('shows who is signed in', async () => {

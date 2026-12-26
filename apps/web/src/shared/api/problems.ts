@@ -43,6 +43,9 @@ export class Problems {
     'field.passwordLong',
     'field.common',
     'field.ownAddress',
+    'field.colour',
+    'field.httpsUrl',
+    'field.taken',
     'field.invalid',
   ] as const;
 
@@ -58,6 +61,7 @@ export class Problems {
     timezone: 'field.timeZone',
     common: 'field.common',
     own_address: 'field.ownAddress',
+    unique: 'field.taken',
   };
 
   /** A password has its own words for its length. */
@@ -68,10 +72,18 @@ export class Problems {
   };
 
   /** What people write in their own words, where `format` means a character in it that cannot be seen. */
-  static readonly #written: ReadonlySet<string> = new Set(['displayName', 'label']);
+  static readonly #written: ReadonlySet<string> = new Set(['displayName', 'label', 'name', 'short', 'title']);
+
+  /** Fields whose `format` has words of its own. */
+  static readonly #formats: Readonly<Record<string, (typeof Problems.fieldKeys)[number]>> = {
+    colour: 'field.colour',
+    url: 'field.httpsUrl',
+  };
 
   static #keyOf(name: string, rule: string): (typeof Problems.fieldKeys)[number] {
     if (rule === 'format' && this.#written.has(name)) return 'field.hidden';
+    const format = rule === 'format' ? this.#formats[name] : undefined;
+    if (format !== undefined) return format;
     const own = this.#passwords.has(name) ? this.#passwordRules[rule] : undefined;
     return own ?? this.#rules[rule] ?? 'field.invalid';
   }

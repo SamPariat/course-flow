@@ -70,6 +70,7 @@
   "signOut": {
     "title": "Sign out?",
     "message": "This browser signs out. To get back in you need your password, or a code from a device that is signed in.",
+    "messageUnsaved": "This browser signs out, and what you have not saved is lost. To get back in you need your password, or a code from a device that is signed in.",
     "confirm": "Sign out"
   },
   "shortcuts": {

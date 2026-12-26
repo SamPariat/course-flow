@@ -36,6 +36,9 @@
     "passwordLong": "Use no more than 128 characters.",
     "common": "This password is too common. Choose another one.",
     "ownAddress": "Do not use your e-mail address as your password.",
+    "colour": "Choose a colour, written as # and six digits or letters from a to f.",
+    "httpsUrl": "Enter an address that starts with https://, without spaces and without a name or password in it.",
+    "taken": "Choose only one of the two, or a name that nothing else has.",
     "invalid": "Check this and try again."
   }
 }

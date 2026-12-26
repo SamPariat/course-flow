@@ -11,6 +11,7 @@ import { useErrorWords } from '@/features/session/viewmodel/use-error-words';
 import { useConfirm } from '@/shared/ui/confirm';
 import { ignoreHeldKey } from '@/shared/ui/held-key';
 import { useToast } from '@/shared/ui/toast';
+import { unsavedWork } from '@/shared/ui/unsaved-work';
 
 import { useAccountMenu } from '../viewmodel/use-account-menu';
 import { useModKey } from '../viewmodel/use-mod-key';
@@ -68,9 +69,10 @@ export function ProfileMenu(props: Readonly<ProfileMenuProps>) {
     close();
   };
   const signOut = () => {
+    const isLost = unsavedWork.isAny || account.hasDrafts();
     void shouldGoOn({
       title: t('signOut.title'),
-      message: t('signOut.message'),
+      message: t(isLost ? 'signOut.messageUnsaved' : 'signOut.message'),
       confirmLabel: t('signOut.confirm'),
     }).then((isYes) => {
       if (isYes) account.signOut();

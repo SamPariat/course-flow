@@ -1,0 +1,163 @@
+fragment SyllabusSubjectFields on Subject {
+  id
+  name
+  short
+  slot
+  can {
+    editSyllabus
+  }
+}
+
+fragment SyllabusFlagFields on SyllabusFlag {
+  code
+  text
+}
+
+fragment TopicFields on Topic {
+  id
+  number
+  title
+  group
+  name
+  addedByHand
+  flags {
+    ...SyllabusFlagFields
+  }
+  subtopics {
+    id
+    title
+    flags {
+      ...SyllabusFlagFields
+    }
+  }
+}
+
+fragment SyllabusFields on Syllabus {
+  version
+  kind
+  label
+  fileName
+  code
+  rawText
+  importedAt
+  updatedAt
+  editedAfterImport
+  units {
+    id
+    label
+    title
+    hours
+    flags {
+      ...SyllabusFlagFields
+    }
+    topics {
+      ...TopicFields
+    }
+  }
+  repeats {
+    keep {
+      id
+      name
+    }
+  }
+}
+
+fragment DraftUnitFields on DraftUnit {
+  label
+  title
+  hours
+  flags {
+    ...SyllabusFlagFields
+  }
+  topics {
+    number
+    title
+    group
+    flags {
+      ...SyllabusFlagFields
+    }
+    subtopics {
+      title
+      flags {
+        ...SyllabusFlagFields
+      }
+    }
+  }
+}
+
+query SyllabusSubjects {
+  courses {
+    id
+    subject {
+      ...SyllabusSubjectFields
+    }
+  }
+}
+
+query Syllabus($subjectId: ID!) {
+  syllabus(subjectId: $subjectId) {
+    ...SyllabusFields
+  }
+}
+
+query ReceivedSyllabi($subjectId: ID!) {
+  receivedSyllabi(subjectId: $subjectId) {
+    id
+    label
+    fileName
+    receivedOn
+    format
+    code
+    method
+    rawText
+    readings
+    units {
+      ...DraftUnitFields
+    }
+  }
+}
+
+query PreviewSyllabus($subjectId: ID!, $text: String!, $mode: SyllabusMode!) {
+  previewSyllabus(subjectId: $subjectId, text: $text, mode: $mode) {
+    mode
+    problem
+    splitFromParagraphs
+    units {
+      ...DraftUnitFields
+    }
+    skipped {
+      text
+      reason
+    }
+  }
+}
+
+mutation ImportSyllabus($input: ImportSyllabusInput!) {
+  importSyllabus(input: $input) {
+    ...SyllabusFields
+  }
+}
+
+mutation RemoveSyllabus($subjectId: ID!, $baseVersion: Int!) {
+  removeSyllabus(subjectId: $subjectId, baseVersion: $baseVersion) {
+    ...SyllabusSubjectFields
+  }
+}
+
+mutation ChangeSyllabus($subjectId: ID!, $baseVersion: Int!, $change: SyllabusChangeInput!) {
+  changeSyllabus(subjectId: $subjectId, baseVersion: $baseVersion, change: $change) {
+    ...SyllabusFields
+  }
+}
+
+mutation MergeRepeatedTopics($subjectId: ID!, $baseVersion: Int!) {
+  mergeRepeatedTopics(subjectId: $subjectId, baseVersion: $baseVersion) {
+    ...SyllabusFields
+  }
+}
+
+mutation UndoMerge($subjectId: ID!, $baseVersion: Int!) {
+  undoMerge(subjectId: $subjectId, baseVersion: $baseVersion) {
+    ...SyllabusFields
+  }
+}
