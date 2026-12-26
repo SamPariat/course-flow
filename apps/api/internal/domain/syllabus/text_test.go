@@ -122,8 +122,9 @@ func TestHostileTextsAreReadQuickly(t *testing.T) {
 
 			syllabus.Read(text, mode)
 
-			// Far under a second without the race detector, which makes this several times slower.
-			assert.Less(t, time.Since(began), 5*time.Second, "%s %s", name, mode)
+			// Under a tenth of a second by itself. With the race detector, on a busy computer of GitHub's, one took 7
+			// seconds. What this is to find takes minutes: work that grows with the square of the length.
+			assert.Less(t, time.Since(began), 20*time.Second, "%s %s", name, mode)
 			t.Log(name, mode, time.Since(began))
 		}
 	}
