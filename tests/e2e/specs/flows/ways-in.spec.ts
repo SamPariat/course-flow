@@ -1,6 +1,7 @@
 // cspell:ignore Fexample
 import { expect, test } from '@playwright/test';
 
+import { SITE } from '../../src/addresses.ts';
 import { FakeApi } from '../../src/fake-api.ts';
 import { PASSWORD } from '../../src/owner.ts';
 
@@ -66,7 +67,7 @@ for (const next of [
     await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
     await signIn(page, 'ana.rao@example.com');
     await page.waitForURL((url) => url.pathname !== '/sign-in');
-    expect(new URL(page.url()).origin).toBe('http://localhost:4300');
+    expect(new URL(page.url()).origin).toBe(SITE);
     expect(isElsewhere).toBe(false);
   });
 }

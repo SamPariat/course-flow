@@ -1,6 +1,7 @@
 import { type APIResponse, type Browser, expect, type Page, type Route } from '@playwright/test';
 import { z } from 'zod';
 
+import { SITE } from '../../src/addresses.ts';
 import { OWNER_STATE, PASSWORD } from '../../src/owner.ts';
 
 /** New for every run, so addresses never meet the ones of an earlier run or of another tester. */
@@ -17,7 +18,7 @@ const isSoonOver = (response: APIResponse) =>
  */
 export async function openContext(browser: Browser, storageState?: string): Promise<Page> {
   const context = await browser.newContext({
-    baseURL: 'http://localhost:4300',
+    baseURL: SITE,
     ...(storageState !== undefined && { storageState }),
   });
   await context.route('**/api/**', async (route) => {

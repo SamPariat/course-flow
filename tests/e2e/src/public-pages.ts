@@ -3,8 +3,6 @@ import { fileURLToPath } from 'node:url';
 
 import { z } from 'zod';
 
-export const SITE = 'http://localhost:4300';
-
 const catalogue = fileURLToPath(new URL('../../../data/catalog/', import.meta.url));
 
 function ids(file: string): string[] {

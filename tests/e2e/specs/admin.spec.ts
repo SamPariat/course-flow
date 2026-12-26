@@ -8,9 +8,10 @@ for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
     test.use({ viewport });
 
     for (const [address, sign] of [
-      ['/admin', 'Invite people, make links for forgotten passwords, suspend or remove accounts.'],
+      ['/admin', 'Ben Shah'],
       ['/admin/people', 'Ben Shah'],
       ['/admin/flags', 'Mock tests'],
+      ['/admin/courses', 'Operating Systems'],
     ] as const) {
       test(`${address} is sound`, async ({ page }) => {
         await new FakeApi(page).start();

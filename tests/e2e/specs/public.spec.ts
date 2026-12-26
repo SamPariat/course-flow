@@ -5,7 +5,8 @@ import path from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import { z } from 'zod';
 
-import { publicPages, SITE } from '../src/public-pages';
+import { SITE } from '../src/addresses.ts';
+import { publicPages } from '../src/public-pages';
 
 const app = path.resolve(import.meta.dirname, '../../../apps/web/src/app');
 
