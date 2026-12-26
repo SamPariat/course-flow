@@ -193,6 +193,8 @@ test('a session that had ended sends the password form and the delete dialog to 
     }
     await press();
     await page.waitForURL('**/sign-in**');
+    // The sign-in page would find the session of the next round, and go to the dashboard while that round opens Settings.
+    await page.goto('about:blank');
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   }
 });
