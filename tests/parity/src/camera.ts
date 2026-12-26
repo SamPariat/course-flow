@@ -37,6 +37,7 @@ export class Camera {
     await arrange?.(this.#page);
     await this.#page.evaluate(async () => document.fonts.ready);
     await this.#pinPictures();
+    await this.coverArrows();
     let previous = await this.#shoot();
     for (let tries = 0; tries < MOST_TRIES; tries += 1) {
       await this.#page.waitForTimeout(PAUSE_MS);
@@ -46,6 +47,32 @@ export class Camera {
       previous = current;
     }
     throw new Error(`${address} never stopped changing`);
+  }
+
+  /**
+   * The arrow of a list stands further from the border than in the old app, on purpose. So the strip it is in is covered
+   * in both apps. The list's own size, border and text are still compared.
+   */
+  public async coverArrows(): Promise<void> {
+    await this.#page.evaluate(() => {
+      for (const list of document.querySelectorAll<HTMLElement>('select, button[role="combobox"]')) {
+        const { top, right, width, height } = list.getBoundingClientRect();
+        // Radix keeps a hidden list of one pixel beside its button.
+        if (width < 20) continue;
+        const strip = Math.max(16, Number(getComputedStyle(list).paddingRight.replace('px', '')));
+        const cover = document.createElement('div');
+        Object.assign(cover.style, {
+          position: 'absolute',
+          zIndex: '2147483647',
+          background: '#808080',
+          top: `${String(top + scrollY + 2)}px`,
+          left: `${String(right + scrollX - strip - 2)}px`,
+          width: `${String(strip)}px`,
+          height: `${String(height - 4)}px`,
+        });
+        document.documentElement.append(cover);
+      }
+    });
   }
 
   /**

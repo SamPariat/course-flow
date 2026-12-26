@@ -28,18 +28,18 @@ interface SelectProps extends Omit<ComponentProps<'button'>, 'children' | 'onCha
   readonly look?: 'field' | 'small';
 }
 
-/** The chevron of the browser's own list, which this one looks like until it is opened. */
-function Chevron() {
+/** As far from the right border as the text is from the left one. In the old app it touched the border. */
+function Chevron({ isSmall }: Readonly<{ isSmall: boolean }>) {
   return (
     <svg
       aria-hidden
-      width="12"
-      height="8"
+      width={isSmall ? 9 : 12}
+      height={isSmall ? 6 : 8}
       viewBox="0 0 12 8"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-      className="absolute top-1/2 right-0 -translate-y-1/2"
+      className={`absolute top-1/2 -translate-y-1/2 ${isSmall ? 'right-1' : 'right-2.5'}`}
     >
       <path d="M2 2 6 6 10 2" />
     </svg>
@@ -105,7 +105,7 @@ export function Select({
             <Radix.Value placeholder={placeholder}>{shown}</Radix.Value>
           </span>
         </span>
-        <Chevron />
+        <Chevron isSmall={isSmall} />
       </Radix.Trigger>
       <Radix.Portal>
         <Radix.Content

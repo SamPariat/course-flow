@@ -27,6 +27,7 @@ src/shared/ui/                    the UI kit, on Radix
 - **`'use client'`** belongs in leaf views, view models and providers. Never in a `page.tsx` or `layout.tsx`.
 - Check every answer from outside with a Zod schema kept on the class: `static readonly schema`.
 - Forms use TanStack Form with a Zod schema.
+- Every list that drops down is `shared/ui/select.tsx`, never a bare `<select>`: its arrow does not touch the border.
 - `index.css`, `motion.css` and `depth.css` are copies of the old app's. Do not touch them. Copy class names from
   `legacy/src` exactly.
 - Interactive parts use Radix, styled to look like the old ones.

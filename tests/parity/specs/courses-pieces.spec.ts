@@ -422,7 +422,8 @@ async function photograph(browser: Browser, piece: Piece, isOld: boolean): Promi
   const size = page.viewportSize() ?? { width: 1440, height: 900 };
   // Tall, so that nothing has to scroll and the bars that stay put do not lie over a piece.
   await page.setViewportSize({ width: size.width, height: TALL });
-  await new Camera(page).prepare();
+  const camera = new Camera(page);
+  await camera.prepare();
   if (isOld) {
     await page.addInitScript((stored) => {
       for (const [key, value] of Object.entries(stored)) {
@@ -450,6 +451,7 @@ async function photograph(browser: Browser, piece: Piece, isOld: boolean): Promi
     element.style.setProperty('left', `${String(Math.ceil(x) - x)}px`);
     element.style.setProperty('top', `${String(Math.ceil(y) - y)}px`);
   });
+  await camera.coverArrows();
   const picture = await found.screenshot({ animations: 'disabled', caret: 'hide' });
   await context.close();
   return picture;
