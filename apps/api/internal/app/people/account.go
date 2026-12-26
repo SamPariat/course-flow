@@ -19,6 +19,9 @@ type Permissions struct {
 	OpenAdmin    bool
 	ManagePeople bool
 	ManageFlags  bool
+	// ManageCourses opens Admin → Courses, and CreateCourses makes courses and subjects.
+	ManageCourses bool
+	CreateCourses bool
 }
 
 // OwnAccount is a person as they see themselves.
@@ -96,12 +99,27 @@ func (u *ReadOwnAccount) permissions(ctx context.Context, viewer access.Viewer) 
 	}
 	managePeople := may(access.ActionManagePeople)
 	manageFlags := may(access.ActionManageFlags)
+	createCourses := may(access.ActionCreateCourse)
+	manageCourses := createCourses || holdsASwitch(viewer)
 
 	return Permissions{
-		OpenAdmin:    managePeople || manageFlags || may(access.ActionManageInvites),
-		ManagePeople: managePeople,
-		ManageFlags:  manageFlags,
+		OpenAdmin:     managePeople || manageFlags || manageCourses || may(access.ActionManageInvites),
+		ManagePeople:  managePeople,
+		ManageFlags:   manageFlags,
+		ManageCourses: manageCourses,
+		CreateCourses: createCourses,
 	}
+}
+
+// holdsASwitch reports whether the person helps with a course. Admin → Courses is then theirs to open.
+func holdsASwitch(viewer access.Viewer) bool {
+	for _, grant := range viewer.Courses {
+		if grant.Material || grant.Tests || grant.Grades {
+			return true
+		}
+	}
+
+	return false
 }
 
 // UpdateOwnProfileInput is who asks, and what they change.

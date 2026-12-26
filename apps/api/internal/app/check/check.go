@@ -104,3 +104,41 @@ func Range(field string, value, least, most int) []refusal.Field {
 		return nil
 	}
 }
+
+// Title checks a name or short code that others will read, and returns it trimmed. The rules are those of people's
+// names, with its own length.
+func Title(field, text string, longest int) (string, []refusal.Field) {
+	title := strings.TrimSpace(text)
+
+	var rule string
+
+	switch {
+	case title == "":
+		rule = refusal.RuleRequired
+	case utf8.RuneCountInString(title) > longest:
+		rule = refusal.RuleTooLong
+	case !identity.IsWritten(title):
+		rule = refusal.RuleFormat
+	default:
+		return title, nil
+	}
+
+	return "", []refusal.Field{{Field: field, Rule: rule}}
+}
+
+// Colour checks a colour such as #e76624.
+func Colour(field, text string) []refusal.Field {
+	const digits = 6
+
+	rest, hashed := strings.CutPrefix(text, "#")
+	if hashed && len(rest) == digits && strings.Trim(rest, "0123456789abcdefABCDEF") == "" {
+		return nil
+	}
+
+	rule := refusal.RuleFormat
+	if text == "" {
+		rule = refusal.RuleRequired
+	}
+
+	return []refusal.Field{{Field: field, Rule: rule}}
+}

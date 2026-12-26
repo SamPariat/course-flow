@@ -349,10 +349,6 @@ func (s *store) RemoveFlagException(
 	return nil
 }
 
-func (s *store) ListCourses(context.Context) ([]access.Course, error) {
-	return slices.Clone(s.state().Courses), nil
-}
-
 func (s *store) AddAudit(_ context.Context, entry ports.AuditEntry) error {
 	s.state().Audit = append(s.state().Audit, Audit{Actor: s.actor, Entry: entry})
 

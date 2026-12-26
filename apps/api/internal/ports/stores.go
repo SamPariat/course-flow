@@ -36,6 +36,10 @@ type AppStore interface {
 	InviteStore
 	FlagStore
 	CourseStore
+	EnrolmentStore
+	SyllabusStore
+	MaterialStore
+	LibraryStore
 	AuditStore
 }
 
@@ -107,12 +111,6 @@ type FlagStore interface {
 	RemoveFlagException(ctx context.Context, name feature.Name, person uuid.UUID, now time.Time) error
 }
 
-// CourseStore reads the shared courses.
-type CourseStore interface {
-	// ListCourses returns those the person may see, in the catalogue's order.
-	ListCourses(ctx context.Context) ([]access.Course, error)
-}
-
 // AuditEntry is one thing an owner or editor did. It holds ids, never names or addresses.
 type AuditEntry struct {
 	Action string
@@ -124,6 +122,7 @@ type AuditEntry struct {
 
 // AuditStore keeps the audit log. It is written in the same transaction as the change, and can only be added to.
 type AuditStore interface {
+	// AddAudit answers ErrNotFound when the person may not record this, because the right to the change just went.
 	AddAudit(ctx context.Context, entry AuditEntry) error
 }
 

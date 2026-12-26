@@ -46,11 +46,17 @@ func TestReadOwnAccountSaysWhatIsOnAndAllowed(t *testing.T) {
 		feature.GroupTests, feature.ExamRescue, feature.BookQuestions, feature.SpeedExtension, feature.OfflineTicks,
 		feature.OpenClassLinks, feature.CourseMaterial,
 	}, account.Features)
-	assert.Equal(t, people.Permissions{OpenAdmin: false, ManagePeople: false, ManageFlags: false}, account.Can)
+	assert.Equal(t, people.Permissions{
+		OpenAdmin: false, ManagePeople: false, ManageFlags: false,
+		ManageCourses: false, CreateCourses: false,
+	}, account.Can)
 
 	account, err = readAccount(world, &world.Owner)
 	require.NoError(t, err)
-	assert.Equal(t, people.Permissions{OpenAdmin: true, ManagePeople: true, ManageFlags: true}, account.Can)
+	assert.Equal(t, people.Permissions{
+		OpenAdmin: true, ManagePeople: true, ManageFlags: true,
+		ManageCourses: true, CreateCourses: true,
+	}, account.Can)
 }
 
 func TestReadOwnAccountAsksFirst(t *testing.T) {
