@@ -36,6 +36,10 @@ class ExportCommand {
     const { files, counts } = await new CatalogExporter(app, legacy).export();
     this.#checkCounts(counts);
     for (const file of files) await this.#files.json(resolve(ROOT, 'data/catalog', file.name), file.content);
+    // Go can only put files of its own module into the program.
+    const syllabi = files.find((file) => file.name === 'syllabi.json');
+    if (syllabi === undefined) throw new Error('No syllabi were exported');
+    await this.#files.json(resolve(ROOT, 'apps/api/internal/adapters/outbound/received/syllabi.json'), syllabi.content);
 
     // The planner asks for today's date: every run gets the same one.
     mock.timers.enable({ apis: ['Date'], now: new Date(FIXTURE_NOW) });

@@ -45,6 +45,10 @@ const legacyExportsSchema = z.object({
   topicReview: legacyFunction,
   detectMode: legacyFunction,
   parseSyllabusText: legacyFunction,
+  parseSyllabusJson: legacyFunction,
+  reconcileIds: legacyFunction,
+  repeatedTopics: legacyFunction,
+  topicName: legacyFunction,
 });
 
 export type LegacyExports = z.infer<typeof legacyExportsSchema>;
@@ -75,7 +79,10 @@ export { LIBRARY } from './src/data/library';
 export { sectionId } from './src/lib/bookQuestions';
 export { rescuePlan } from './src/lib/rescue';
 export { questionReview, topicReview } from './src/lib/review';
-export { detectMode, parseSyllabusText } from './src/lib/syllabusParser';
+export { detectMode, parseSyllabusJson, parseSyllabusText } from './src/lib/syllabusParser';
+export { reconcileIds } from './src/lib/reconcile';
+export { repeatedTopics } from './src/lib/topicWork';
+export { topicName } from './src/lib/derive';
 `;
 
 /** Bundles the old app's source and hands back its own functions. */
