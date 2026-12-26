@@ -18,10 +18,14 @@ type Viewer {
 }
 
 type ViewerPermissions {
-  "Show the Admin menu item."
+  "Show the Admin menu item. Also true for somebody who holds a switch in a course."
   openAdmin: Boolean!
   managePeople: Boolean!
   manageFlags: Boolean!
+  "Open Admin → Courses."
+  manageCourses: Boolean!
+  "Make courses and subjects."
+  createCourses: Boolean!
 }
 
 input UpdateProfileInput {

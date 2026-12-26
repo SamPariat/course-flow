@@ -26,16 +26,21 @@ Pictures are compared by `mise run test:parity`. The rest is checked by the test
 
 ## Milestone 2: subjects, syllabuses, topics, notes and the library
 
-| Old test                                             | What it checks                                                              |
-| ---------------------------------------------------- | --------------------------------------------------------------------------- |
-| `e2e/e2e_subjects.py`, `unit/subjectnumbers.test.ts` | Subjects show real numbers                                                  |
-| `e2e/e2e_pages_ux.py`                                | Subject and topic pages. The Dashboard's part is milestone 6                |
-| `e2e/e2e_topicnames.py`, `unit/topicnames.test.ts`   | A piece of a heading is shown with its heading                              |
-| `unit/topicwork.test.ts`                             | A topic finds its lectures and questions, and repeated topics can be merged |
-| `e2e/e2e_marks.py`, `unit/assessments.test.ts`       | Marks and deadlines of a subject                                            |
-| `e2e/e2e_notes.py`, `e2e/e2e_noteimages.py`          | Notes in one place, which fetch nothing from elsewhere until asked          |
-| `e2e/e2e_ownfiles.py`                                | A file of your own for something in the library                             |
-| `e2e/e2e_se.py`, `unit/se.test.ts`                   | Software Engineering is a whole subject                                     |
+It comes in two pull requests. What part A brought is checked; a row that says "Part B" is still open.
+
+| Old test                                             | What it checks                                                              | Now checked by                                                                                                                                                                                            |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `e2e/e2e_subjects.py`, `unit/subjectnumbers.test.ts` | Subjects show real numbers                                                  | Part B                                                                                                                                                                                                    |
+| `e2e/e2e_pages_ux.py`                                | Subject and topic pages. The Dashboard's part is milestone 6                | Part B                                                                                                                                                                                                    |
+| `e2e/e2e_topicnames.py`, `unit/topicnames.test.ts`   | A piece of a heading is shown with its heading                              | Part B                                                                                                                                                                                                    |
+| `unit/topicwork.test.ts`                             | A topic finds its lectures and questions, and repeated topics can be merged | Repeated topics: `domain/syllabus/fixtures_test.go` against `syllabus-repeats`, `syllabus_series_resilience_test.go`, parity "Box about repeated topics". Lectures are milestone 4, questions milestone 5 |
+| `e2e/e2e_marks.py`, `unit/assessments.test.ts`       | Marks and deadlines of a subject                                            | Part B                                                                                                                                                                                                    |
+| `e2e/e2e_notes.py`, `e2e/e2e_noteimages.py`          | Notes in one place, which fetch nothing from elsewhere until asked          | Pictures from elsewhere, in the notes of a course: the Markdown tests in `shared/ui/markdown`. A person's own notes are part B                                                                            |
+| `e2e/e2e_ownfiles.py`                                | A file of your own for something in the library                             | Part B                                                                                                                                                                                                    |
+| `e2e/e2e_se.py`, `unit/se.test.ts`                   | Software Engineering is a whole subject                                     | Its syllabus: `received_test.go`. Its pages are part B, its questions milestone 5                                                                                                                         |
+
+The old app had no test for reading, replacing and editing a syllabus. The new ones are `domain/syllabus` against the 678
+recorded answers in `tests/fixtures/syllabus-*`, `courses.spec.ts`, `quality/courses-*.spec.ts` and `courses-pieces.spec.ts`.
 
 ## Milestone 3: the planner
 
