@@ -7,9 +7,130 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
+	"uuid"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/inbound/graphqlapi/model"
+	"github.com/SamPariat/course-flow/apps/api/internal/app/courses"
+	"github.com/SamPariat/course-flow/apps/api/internal/domain/access"
 )
+
+// CreateCourse is the resolver for the createCourse field.
+func (r *mutationResolver) CreateCourse(ctx context.Context, input model.CreateCourseInput) (*model.Course, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var subject *courses.NewSubject
+	if input.NewSubject != nil {
+		subject = &courses.NewSubject{Name: input.NewSubject.Name, Short: input.NewSubject.Short}
+	}
+
+	made, err := r.Courses.Create.Execute(ctx, &courses.CreateCourseInput{
+		Viewer: viewer, Name: input.Name, Colour: input.Colour,
+		Visibility: lower[access.Visibility](input.Visibility),
+		SubjectID:  input.SubjectID, NewSubject: subject,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("create the course: %w", err)
+	}
+
+	return toCourse(&made), nil
+}
+
+// UpdateCourse is the resolver for the updateCourse field.
+func (r *mutationResolver) UpdateCourse(ctx context.Context, id string, input model.UpdateCourseInput) (*model.Course, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var visibility *access.Visibility
+
+	if input.Visibility != nil {
+		chosen := lower[access.Visibility](*input.Visibility)
+		visibility = &chosen
+	}
+
+	made, err := r.Courses.Update.Execute(ctx, &courses.UpdateCourseInput{
+		Viewer: viewer, ID: id, Name: input.Name, Colour: input.Colour, Visibility: visibility,
+		SubjectID: input.SubjectID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("update the course: %w", err)
+	}
+
+	return toCourse(&made), nil
+}
+
+// UpdateSubject is the resolver for the updateSubject field.
+func (r *mutationResolver) UpdateSubject(ctx context.Context, id string, input model.NewSubjectInput) (*model.Subject, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	made, err := r.Courses.UpdateName.Execute(ctx,
+		&courses.UpdateSubjectInput{Viewer: viewer, ID: id, Name: input.Name, Short: input.Short})
+	if err != nil {
+		return nil, fmt.Errorf("update the subject: %w", err)
+	}
+
+	return toSubject(&made), nil
+}
+
+// GiveCourse is the resolver for the giveCourse field.
+//
+//nolint:revive // gqlgen names the argument as the schema does.
+func (r *mutationResolver) GiveCourse(ctx context.Context, courseID string, personIds []uuid.UUID) (*model.Course, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	made, err := r.Courses.Give.Execute(ctx,
+		&courses.GiveCourseInput{Viewer: viewer, CourseID: courseID, PersonIDs: personIds})
+	if err != nil {
+		return nil, fmt.Errorf("give the course: %w", err)
+	}
+
+	return toCourse(&made), nil
+}
+
+// TakeCourse is the resolver for the takeCourse field.
+func (r *mutationResolver) TakeCourse(ctx context.Context, courseID string, personID uuid.UUID) (*model.Course, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	made, err := r.Courses.Take.Execute(ctx,
+		&courses.TakeCourseInput{Viewer: viewer, CourseID: courseID, PersonID: personID})
+	if err != nil {
+		return nil, fmt.Errorf("take the course: %w", err)
+	}
+
+	return toCourse(&made), nil
+}
+
+// SetCourseEditor is the resolver for the setCourseEditor field.
+func (r *mutationResolver) SetCourseEditor(ctx context.Context, input model.CourseEditorInput) (*model.Course, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	made, err := r.Courses.SetSwitches.Execute(ctx, &courses.SetCourseEditorInput{
+		Viewer: viewer, CourseID: input.CourseID, PersonID: input.PersonID,
+		Material: input.Material, Tests: input.Tests, Grades: input.Grades,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("set the editor: %w", err)
+	}
+
+	return toCourse(&made), nil
+}
 
 // Courses is the resolver for the courses field.
 func (r *queryResolver) Courses(ctx context.Context) ([]*model.Course, error) {
@@ -24,4 +145,101 @@ func (r *queryResolver) Courses(ctx context.Context) ([]*model.Course, error) {
 	}
 
 	return toCourses(all), nil
+}
+
+// ManagedCourses is the resolver for the managedCourses field.
+func (r *queryResolver) ManagedCourses(ctx context.Context) ([]*model.Course, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	listed, err := r.Resolver.Courses.ListManaged.Execute(ctx, courses.ListManagedCoursesInput{Viewer: viewer})
+	if err != nil {
+		return nil, fmt.Errorf("list the managed courses: %w", err)
+	}
+
+	return toCourses(listed), nil
+}
+
+// Course is the resolver for the course field.
+func (r *queryResolver) Course(ctx context.Context, id string) (*model.Course, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	found, err := r.Resolver.Courses.Read.Execute(ctx, courses.ReadCourseInput{Viewer: viewer, ID: id})
+	if err != nil {
+		return nil, fmt.Errorf("read the course: %w", err)
+	}
+
+	return toCourse(&found), nil
+}
+
+// Subjects is the resolver for the subjects field.
+func (r *queryResolver) Subjects(ctx context.Context) ([]*model.Subject, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	listed, err := r.Resolver.Courses.Subjects.Execute(ctx, courses.ListSubjectsInput{Viewer: viewer})
+	if err != nil {
+		return nil, fmt.Errorf("list the subjects: %w", err)
+	}
+
+	return toSubjects(listed), nil
+}
+
+// CourseStudents is the resolver for the courseStudents field.
+func (r *queryResolver) CourseStudents(ctx context.Context, courseID string, search *string, first int, after *string) (*model.PersonConnection, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	page, err := r.Resolver.Courses.Students.Execute(ctx, &courses.ListCourseStudentsInput{
+		Viewer: viewer, CourseID: courseID, Search: valueOf(search), First: first, After: valueOf(after),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list the students: %w", err)
+	}
+
+	all, err := r.allCourses(ctx, viewer)
+	if err != nil {
+		return nil, err
+	}
+
+	return toConnection(&page, all), nil
+}
+
+// CourseEditors is the resolver for the courseEditors field.
+func (r *queryResolver) CourseEditors(ctx context.Context, courseID string) ([]*model.CourseEditor, error) {
+	viewer, err := asking(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	editors, err := r.Resolver.Courses.Editors.Execute(ctx,
+		courses.ListCourseEditorsInput{Viewer: viewer, CourseID: courseID})
+	if err != nil {
+		return nil, fmt.Errorf("list the editors: %w", err)
+	}
+
+	all, err := r.allCourses(ctx, viewer)
+	if err != nil {
+		return nil, err
+	}
+
+	shown := make([]*model.CourseEditor, 0, len(editors))
+	for index := range editors {
+		grant := editors[index].Grant
+		shown = append(shown, &model.CourseEditor{
+			Person:   toPerson(&editors[index].Person, all),
+			Material: grant.Material, Tests: grant.Tests, Grades: grant.Grades,
+		})
+	}
+
+	return shown, nil
 }

@@ -28,7 +28,7 @@ const viewer = {
   timeZone: 'Europe/Paris',
   dayEndsHour: 4,
   features: [],
-  can: { openAdmin: false, managePeople: false, manageFlags: false },
+  can: { openAdmin: false, managePeople: false, manageFlags: false, manageCourses: false, createCourses: false },
 };
 const ok = (data: unknown): Reply => ({ status: 200, data });
 const gone: Reply = { status: 204 };

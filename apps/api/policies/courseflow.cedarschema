@@ -13,6 +13,14 @@ entity Course {
   visibility: String,
 };
 
+entity Subject {
+  // Its courses, all of them. Cedar cannot look through a set, so what it needs to know of them is said here.
+  courses: Set<Course>,
+  // Whether there is one at all, and whether one is open to everyone.
+  taught: Bool,
+  open: Bool,
+};
+
 entity Account {
   person: User,
 };
@@ -27,3 +35,6 @@ action readOwnAccount, changeOwnAccount
 
 action readCourse, assignCourse, editCourseMaterial, manageCourseTests, gradeCourseTests
   appliesTo { principal: User, resource: Course };
+
+action readSubject, editSyllabus
+  appliesTo { principal: User, resource: Subject };

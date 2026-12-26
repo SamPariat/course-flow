@@ -24,6 +24,8 @@ type store struct {
 	session  uuid.UUID
 	// held are the people whose rows this transaction has taken.
 	held map[uuid.UUID]bool
+	// locks are what else this transaction holds, such as "catalogue".
+	locks map[string]bool
 }
 
 func (s *store) FindPerson(_ context.Context, id uuid.UUID) (identity.Person, error) {
@@ -57,28 +59,9 @@ func (s *store) FindAccount(ctx context.Context, id uuid.UUID) (identity.Person,
 }
 
 func (s *store) ListPeople(_ context.Context, query ports.PeopleQuery) ([]identity.Person, int, error) {
-	var all []identity.Person
+	people, total := s.page(query, func(*identity.Person) bool { return true })
 
-	for id := range s.state().People {
-		person := s.state().People[id]
-		text := strings.ToLower(person.DisplayName + " " + person.Email.Reveal())
-
-		if strings.Contains(text, strings.ToLower(query.Search)) {
-			all = append(all, person)
-		}
-	}
-
-	slices.SortFunc(all, func(a, b identity.Person) int { return newestFirst(&a, b.JoinedAt, b.ID) })
-
-	total := len(all)
-
-	if query.After != nil {
-		all = slices.DeleteFunc(all, func(p identity.Person) bool {
-			return newestFirst(&p, query.After.JoinedAt, query.After.ID) <= 0
-		})
-	}
-
-	return all[:min(len(all), query.Limit)], total, nil
+	return people, total, nil
 }
 
 func newestFirst(a *identity.Person, joinedAt time.Time, id uuid.UUID) int {
@@ -413,3 +396,29 @@ func (s *store) fault(method string) error {
 func (s *store) note(call string) { s.database.Calls = append(s.database.Calls, call) }
 
 func (s *store) state() *State { return &s.database.State }
+
+// page is one page of those who are wanted, newest first, and how many there are in all.
+func (s *store) page(query ports.PeopleQuery, wanted func(*identity.Person) bool) ([]identity.Person, int) {
+	var all []identity.Person
+
+	for id := range s.state().People {
+		person := s.state().People[id]
+		text := strings.ToLower(person.DisplayName + " " + person.Email.Reveal())
+
+		if wanted(&person) && strings.Contains(text, strings.ToLower(query.Search)) {
+			all = append(all, person)
+		}
+	}
+
+	slices.SortFunc(all, func(a, b identity.Person) int { return newestFirst(&a, b.JoinedAt, b.ID) })
+
+	total := len(all)
+
+	if query.After != nil {
+		all = slices.DeleteFunc(all, func(p identity.Person) bool {
+			return newestFirst(&p, query.After.JoinedAt, query.After.ID) <= 0
+		})
+	}
+
+	return all[:min(len(all), query.Limit)], total
+}

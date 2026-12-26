@@ -1,0 +1,64 @@
+# A list carries no note's text.
+fragment CourseMaterialRow on CourseMaterial {
+  id
+  kind
+  title
+  url
+  published
+  version
+  updatedAt
+  deletedAt
+}
+
+fragment CourseMaterialFields on CourseMaterial {
+  ...CourseMaterialRow
+  markdown
+}
+
+query MaterialItem($id: UUID!) {
+  materialItem(id: $id) {
+    ...CourseMaterialFields
+  }
+}
+
+query CourseMaterial($courseId: ID!, $deleted: Boolean!) {
+  courseMaterial(courseId: $courseId, deleted: $deleted) {
+    ...CourseMaterialRow
+  }
+}
+
+mutation AddMaterial($input: AddMaterialInput!) {
+  addMaterial(input: $input) {
+    ...CourseMaterialFields
+  }
+}
+
+mutation UpdateMaterial($input: UpdateMaterialInput!) {
+  updateMaterial(input: $input) {
+    ...CourseMaterialFields
+  }
+}
+
+mutation SetMaterialPublished($id: UUID!, $published: Boolean!) {
+  setMaterialPublished(id: $id, published: $published) {
+    ...CourseMaterialFields
+  }
+}
+
+mutation MoveMaterial($id: UUID!, $direction: MoveDirection!) {
+  moveMaterial(id: $id, direction: $direction) {
+    ...CourseMaterialFields
+  }
+}
+
+mutation DeleteMaterial($id: UUID!) {
+  deleteMaterial(id: $id) {
+    ...CourseMaterialFields
+  }
+}
+
+mutation RestoreMaterial($id: UUID!) {
+  restoreMaterial(id: $id) {
+    ...CourseMaterialFields
+  }
+}

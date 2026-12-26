@@ -14,6 +14,7 @@ import (
 	"github.com/SamPariat/course-flow/apps/api/internal/app/features"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/invites"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/people"
+	"github.com/SamPariat/course-flow/apps/api/internal/app/view"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/access"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/feature"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/identity"
@@ -48,44 +49,13 @@ func valueOf(text *string) string {
 }
 
 // allCourses reads the courses once, for everything in an answer that names some.
-func (r *Resolver) allCourses(ctx context.Context, viewer access.Viewer) ([]access.Course, error) {
-	all, err := r.Courses.Execute(ctx, courses.ListCoursesInput{Viewer: viewer})
+func (r *Resolver) allCourses(ctx context.Context, viewer access.Viewer) ([]view.Course, error) {
+	all, err := r.Courses.List.Execute(ctx, courses.ListCoursesInput{Viewer: viewer})
 	if err != nil {
 		return nil, fmt.Errorf("read the courses: %w", err)
 	}
 
 	return all, nil
-}
-
-func toCourse(course access.Course) *model.Course {
-	return &model.Course{
-		ID:         course.ID,
-		Name:       course.Name,
-		Colour:     course.Colour,
-		Visibility: upper[model.CourseVisibility](course.Visibility),
-	}
-}
-
-func toCourses(all []access.Course) []*model.Course {
-	found := make([]*model.Course, 0, len(all))
-	for _, course := range all {
-		found = append(found, toCourse(course))
-	}
-
-	return found
-}
-
-// chosenCourses are those of the ids, in the catalogue's order.
-func chosenCourses(all []access.Course, ids []string) []*model.Course {
-	found := make([]*model.Course, 0, len(ids))
-
-	for _, course := range all {
-		if slices.Contains(ids, course.ID) {
-			found = append(found, toCourse(course))
-		}
-	}
-
-	return found
 }
 
 func toViewer(account *people.OwnAccount) *model.Viewer {
@@ -105,14 +75,16 @@ func toViewer(account *people.OwnAccount) *model.Viewer {
 		DayEndsHour: person.DayEndsHour,
 		Features:    on,
 		Can: &model.ViewerPermissions{
-			OpenAdmin:    account.Can.OpenAdmin,
-			ManagePeople: account.Can.ManagePeople,
-			ManageFlags:  account.Can.ManageFlags,
+			OpenAdmin:     account.Can.OpenAdmin,
+			ManagePeople:  account.Can.ManagePeople,
+			ManageFlags:   account.Can.ManageFlags,
+			ManageCourses: account.Can.ManageCourses,
+			CreateCourses: account.Can.CreateCourses,
 		},
 	}
 }
 
-func toPerson(person *identity.Person, all []access.Course) *model.Person {
+func toPerson(person *identity.Person, all []view.Course) *model.Person {
 	return &model.Person{
 		ID:             person.ID,
 		DisplayName:    person.DisplayName,
@@ -126,7 +98,7 @@ func toPerson(person *identity.Person, all []access.Course) *model.Person {
 	}
 }
 
-func toInvite(listed *invites.ListedInvite, all []access.Course) *model.Invite {
+func toInvite(listed *invites.ListedInvite, all []view.Course) *model.Invite {
 	invite := &listed.Invite
 
 	return &model.Invite{
@@ -145,13 +117,13 @@ func toInvite(listed *invites.ListedInvite, all []access.Course) *model.Invite {
 }
 
 // newInvite shows an invite with its link, the one time it can be read.
-func (r *Resolver) newInvite(made *invites.NewInvite, all []access.Course) *model.NewInvite {
+func (r *Resolver) newInvite(made *invites.NewInvite, all []view.Course) *model.NewInvite {
 	listed := invites.ListedInvite{Invite: made.Invite, State: made.Invite.State(r.Now())}
 
 	return &model.NewInvite{Invite: toInvite(&listed, all), URL: made.URL.Reveal()}
 }
 
-func toRow(row *invites.UploadRow) *model.PeopleUploadRow {
+func toRow(row *invites.UploadRow, all []view.Course) *model.PeopleUploadRow {
 	problems := make([]model.PeopleUploadProblem, 0, len(row.Problems))
 	for _, problem := range row.Problems {
 		problems = append(problems, model.PeopleUploadProblem(problem))
@@ -161,13 +133,13 @@ func toRow(row *invites.UploadRow) *model.PeopleUploadRow {
 		Line:        row.Line,
 		Email:       row.Email,
 		DisplayName: optional(row.DisplayName),
-		Courses:     toCourses(row.Courses),
+		Courses:     chosenCourses(all, courseIDs(row.Courses)),
 		Problems:    problems,
 	}
 }
 
 // toFlag shows a flag with its exceptions, in the order of the people's names.
-func toFlag(flag *feature.Flag, known map[uuid.UUID]identity.Person, all []access.Course) *model.FeatureFlag {
+func toFlag(flag *feature.Flag, known map[uuid.UUID]identity.Person, all []view.Course) *model.FeatureFlag {
 	exceptions := make([]*model.FeatureFlagException, 0, len(flag.Exceptions))
 
 	listed := slices.SortedFunc(maps.Values(known), byName)
@@ -196,12 +168,12 @@ func byName(first, second identity.Person) int {
 func (r *Resolver) flagView(
 	ctx context.Context,
 	viewer access.Viewer,
-	view *features.View,
+	shown *features.View,
 ) (*model.FeatureFlag, error) {
 	all, err := r.allCourses(ctx, viewer)
 	if err != nil {
 		return nil, err
 	}
 
-	return toFlag(&view.Flag, view.People, all), nil
+	return toFlag(&shown.Flag, shown.People, all), nil
 }

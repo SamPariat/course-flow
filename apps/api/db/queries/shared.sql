@@ -1,6 +1,6 @@
 -- cspell:words execrows
 -- name: ListCourses :many
-select id, name, colour, visibility from courseflow.catalog_courses order by position;
+select id, name, colour, visibility, subject_id from courseflow.catalog_courses order by position;
 
 -- name: ListFlags :many
 select name, enabled, updated_at from courseflow.feature_flags order by name;

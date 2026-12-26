@@ -17,7 +17,7 @@ const person = (displayName: string) => ({
   timeZone: 'Europe/Paris',
   dayEndsHour: 4,
   features: [],
-  can: { openAdmin: true, managePeople: true, manageFlags: true },
+  can: { openAdmin: true, managePeople: true, manageFlags: true, manageCourses: true, createCourses: true },
 });
 
 const extraWidth = async (page: Page) =>

@@ -1,0 +1,100 @@
+# What an owner or editor adds to a course. Files stay where their owner keeps them: CourseFlow holds only links.
+
+enum MaterialKind {
+  "Markdown, written here or read from a file."
+  NOTE
+  "The rest are links, named by what is behind them."
+  PDF
+  SLIDES
+  IMAGE
+  PAGE
+}
+
+"For whoever may edit the course's material."
+type CourseMaterial {
+  id: UUID!
+  course: Course!
+  kind: MaterialKind!
+  title: String!
+  "Links only. Always https."
+  url: String
+  "Notes only. Null in a list: `materialItem` has it, and so has the answer to a change."
+  markdown: String
+  "Students see it."
+  published: Boolean!
+  "Goes up when the title, the link, its kind or the text changes. Send it back as `baseVersion`."
+  version: Int!
+  updatedAt: DateTime!
+  "Set while it can still be brought back. It is gone for good 30 days after."
+  deletedAt: DateTime
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+"Published material as a student sees it."
+type LibraryMaterial {
+  id: UUID!
+  course: Course!
+  kind: MaterialKind!
+  title: String!
+  url: String
+  "Notes only. Null in a list: `libraryMaterial` has it."
+  markdown: String
+  updatedAt: DateTime!
+  "The person's own."
+  status: ProgressStatus!
+}
+
+"A note needs `markdown` and takes no `url`. The other kinds need `url` and take no `markdown`."
+input AddMaterialInput {
+  courseId: ID!
+  kind: MaterialKind!
+  title: String! @constraint(minLength: 1, maxLength: 200)
+  url: String @constraint(maxLength: 2000, format: HTTPS_URL)
+  markdown: String @constraint(minLength: 1, maxLength: 100000)
+}
+
+"What is left out stays as it is. A note stays a note, and a link stays a link."
+input UpdateMaterialInput {
+  id: UUID!
+  baseVersion: Int! @constraint(min: 1)
+  kind: MaterialKind
+  title: String @constraint(minLength: 1, maxLength: 200)
+  url: String @constraint(maxLength: 2000, format: HTTPS_URL)
+  markdown: String @constraint(minLength: 1, maxLength: 100000)
+}
+
+extend type Query {
+  "In the order students see it. With `deleted`, those that can still be brought back instead, newest first."
+  courseMaterial(courseId: ID!, deleted: Boolean! = false): [CourseMaterial!]!
+  "One of them with its text, also a draft or something deleted."
+  materialItem(id: UUID!): CourseMaterial!
+  "The published material of every course the person asking may see, by course and then in its order."
+  library: [LibraryMaterial!]! @feature(flag: COURSE_MATERIAL)
+  "NOT_FOUND when it is not published, or its course is not theirs any more."
+  libraryMaterial(id: UUID!): LibraryMaterial! @feature(flag: COURSE_MATERIAL)
+}
+
+extend type Mutation {
+  "A draft, at the end of the course's list. At most 500 in one course, deleted ones aside (`max` on `courseId`)."
+  addMaterial(input: AddMaterialInput!): CourseMaterial! @affects(types: ["CourseMaterial"])
+  "CONFLICT when somebody changed it since `baseVersion`. Nothing is saved then."
+  updateMaterial(input: UpdateMaterialInput!): CourseMaterial! @affects(types: ["CourseMaterial", "LibraryMaterial"])
+  setMaterialPublished(id: UUID!, published: Boolean!): CourseMaterial!
+    @affects(types: ["CourseMaterial", "LibraryMaterial"])
+  "One place up or down."
+  moveMaterial(id: UUID!, direction: MoveDirection!): CourseMaterial!
+    @affects(types: ["CourseMaterial", "LibraryMaterial"])
+  "Students lose sight of it at once. It can be brought back for 30 days."
+  deleteMaterial(id: UUID!): CourseMaterial! @affects(types: ["CourseMaterial", "LibraryMaterial"])
+  "As a draft, at the end of the list."
+  restoreMaterial(id: UUID!): CourseMaterial! @affects(types: ["CourseMaterial"])
+  "The person's own progress with something in their library."
+  setMaterialStatus(id: UUID!, status: ProgressStatus!): LibraryMaterial!
+    @feature(flag: COURSE_MATERIAL)
+    @affects(types: ["LibraryMaterial"])
+}

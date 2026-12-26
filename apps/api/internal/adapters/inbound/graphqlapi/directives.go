@@ -1,10 +1,13 @@
-// cspell:words gqlgen gqlerror gqlparser vektah
+// cspell:words gqlgen gqlerror gqlparser vektah HTTPSURL
 
 package graphqlapi
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
+	"net/netip"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -107,6 +110,9 @@ func (l limits) text(value string) string {
 	}
 }
 
+// notInFormat is the rule of a text that is not what its format says.
+const notInFormat = "format"
+
 // brokenFormat names the format a text is not in.
 func brokenFormat(format model.ConstraintFormat, value string) string {
 	switch format {
@@ -119,11 +125,60 @@ func brokenFormat(format model.ConstraintFormat, value string) string {
 		if _, err := time.LoadLocation(value); err != nil || value == "" || value == "Local" {
 			return "timezone"
 		}
+	case model.ConstraintFormatColour:
+		if !isColour(value) {
+			return notInFormat
+		}
+	case model.ConstraintFormatHTTPSURL:
+		if !isHTTPSURL(value) {
+			return notInFormat
+		}
 	default:
-		return "format"
+		return notInFormat
 	}
 
 	return ""
+}
+
+// isColour is true for six digits after a #.
+func isColour(value string) bool {
+	digits, hash := strings.CutPrefix(value, "#")
+	decoded, err := hex.DecodeString(digits)
+
+	return hash && err == nil && len(decoded) == 3
+}
+
+// isHTTPSURL is true for an https address with a host and without a name or password, in printable ASCII. A backslash
+// is refused too: browsers read it as a slash, and so find another host in it than Go does.
+func isHTTPSURL(value string) bool {
+	unprintable := func(letter rune) bool { return letter <= ' ' || letter > '~' || letter == '\\' }
+	if !strings.HasPrefix(value, "https://") || strings.ContainsFunc(value, unprintable) {
+		return false
+	}
+
+	address, err := url.Parse(value)
+	if err != nil {
+		return false
+	}
+
+	return address.User == nil && isHost(address)
+}
+
+// isHost is true for a name in letters, digits, dots, hyphens and underscores, or an IPv6 address in brackets.
+func isHost(address *url.URL) bool {
+	name := address.Hostname()
+
+	if strings.HasPrefix(address.Host, "[") {
+		parsed, err := netip.ParseAddr(name)
+
+		return err == nil && parsed.Is6() && parsed.Zone() == ""
+	}
+
+	const inNames = "abcdefghijklmnopqrstuvwxyz0123456789.-_"
+
+	return name != "" && !strings.ContainsFunc(strings.ToLower(name), func(letter rune) bool {
+		return !strings.ContainsRune(inNames, letter)
+	})
 }
 
 func (l limits) number(value int) string {

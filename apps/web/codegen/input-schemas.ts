@@ -29,6 +29,10 @@ const isTimeZone = (name: string) => {
     return false;
   }
 };
+const isColour = (text: string) => /^#[\\da-f]{6}$/i.test(text);
+/** Printable ASCII, https, a host, and no name or password in it. */
+const isHttpsUrl = (text: string) =>
+  /^[!-~]+$/.test(text) && /^https:\\/\\/[^/?#@\\\\]+(?:[/?#]|$)/i.test(text) && URL.canParse(text);
 `;
 
 /** Writes a Zod schema for every input, and for the arguments of every root field, from `@constraint`. */
@@ -112,6 +116,8 @@ export class InputSchemas {
       min === undefined ? '' : `.refine(isAtLeast(${min}), { error: '${tooShort}' })`,
       max === undefined ? '' : `.refine(isAtMost(${max}), { error: 'field.tooLong' })`,
       format === 'TIME_ZONE' ? ".refine(isTimeZone, { error: 'field.timeZone' })" : '',
+      format === 'COLOUR' ? ".refine(isColour, { error: 'field.colour' })" : '',
+      format === 'HTTPS_URL' ? ".refine(isHttpsUrl, { error: 'field.httpsUrl' })" : '',
     ].join('');
   }
 

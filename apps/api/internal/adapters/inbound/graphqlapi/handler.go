@@ -28,7 +28,8 @@ import (
 var savedOperations []byte
 
 const (
-	maxBodyBytes     = 1 << 20 // The largest input is an upload of 200,000 characters.
+	// The largest input is a syllabus text of 200,000 characters, which is 800,000 bytes when each takes four.
+	maxBodyBytes     = 1 << 20
 	maxDepth         = 8
 	maxComplexity    = 300
 	cachedOperations = 200
@@ -81,7 +82,8 @@ func build(deps Dependencies, settings options) (http.Handler, error) {
 
 	directives := &directives{features: deps.Features}
 	server := handler.New(generated.NewExecutableSchema(generated.Config{ //nolint:exhaustruct_v5 // Set below.
-		Resolvers: deps.Resolvers,
+		Resolvers:  deps.Resolvers,
+		Complexity: costs(),
 		Directives: generated.DirectiveRoot{
 			Constraint: directives.constraint,
 			Feature:    directives.feature,
@@ -97,6 +99,7 @@ func build(deps Dependencies, settings options) (http.Handler, error) {
 	server.Use(&operations{saved: saved, freeQueries: settings.freeQueries})
 	server.Use(&depthLimit{most: settings.maxDepth})
 	server.Use(extension.FixedComplexityLimit(settings.maxComplexity))
+	server.AroundRootFields(make(turns, readingsAtOnce).take)
 
 	if settings.introspection {
 		server.Use(extension.Introspection{})

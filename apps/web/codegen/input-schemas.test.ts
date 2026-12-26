@@ -6,7 +6,7 @@ import { InputSchemas } from './input-schemas.ts';
 const schema = buildSchema(`
   directive @constraint(minLength: Int, maxLength: Int, min: Int, max: Int, format: ConstraintFormat)
     on INPUT_FIELD_DEFINITION | ARGUMENT_DEFINITION
-  enum ConstraintFormat { EMAIL TIME_ZONE }
+  enum ConstraintFormat { EMAIL TIME_ZONE COLOUR HTTPS_URL }
   enum Colour { RED BLUE }
   scalar UUID
   input ThingInput {
@@ -18,6 +18,8 @@ const schema = buildSchema(`
     ids: [ID!]! = []
     person: UUID!
     colour: Colour!
+    shade: String @constraint(format: COLOUR)
+    link: String @constraint(format: HTTPS_URL)
     on: Boolean!
   }
   input ListInput { things: [ThingInput!]! }
@@ -40,6 +42,8 @@ describe('InputSchemas', () => {
         'field.invalid',
         'field.email',
         'field.timeZone',
+        'field.colour',
+        'field.httpsUrl',
         'field.tooShort',
         'field.tooLong',
         'field.tooSmall',

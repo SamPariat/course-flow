@@ -6,6 +6,7 @@ package scalar
 import (
 	"io"
 	"strconv"
+	"strings"
 	"time"
 	"uuid"
 
@@ -13,6 +14,26 @@ import (
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/inbound/graphqlapi/fault"
 )
+
+// MarshalID writes an id.
+func MarshalID(id string) graphql.Marshaler {
+	return graphql.MarshalID(id)
+}
+
+// UnmarshalID reads an id. PostgreSQL takes no zero character in a text, so no id has one: one that does is an id of
+// nothing.
+func UnmarshalID(value any) (string, error) {
+	id, err := graphql.UnmarshalID(value)
+	if err != nil {
+		return "", invalid()
+	}
+
+	if strings.ContainsRune(id, 0) {
+		return "", &fault.Error{Code: fault.CodeNotFound, Fields: nil}
+	}
+
+	return id, nil
+}
 
 // MarshalUUID writes a UUID.
 func MarshalUUID(id uuid.UUID) graphql.Marshaler {

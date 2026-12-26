@@ -5,8 +5,9 @@
 </div>
 
 > [!NOTE]
-> CourseFlow is being rebuilt from the app in [`legacy/`](legacy). Accounts, invites, the admin area and the public pages
-> work; the study screens come over one milestone at a time. A full tour with screenshots replaces this page at the end.
+> CourseFlow is being rebuilt from the app in [`legacy/`](legacy). Accounts, invites, the admin area with its courses, the
+> Classroom's Library and the public pages work; the other study screens come over one milestone at a time. A full tour with
+> screenshots replaces this page at the end.
 
 ## Try it
 
@@ -26,6 +27,8 @@ This runs the whole app with a database of its own. It needs no accounts and no 
 1. Open <http://localhost:4300/sign-in>, choose another way in, and then the owner code.
 2. Enter `local-owner-setup-code`, an e-mail address, a name and a password. Nothing is ever sent to the address.
 3. In **Admin → People**, make an invite link. Open it in a private window to join as somebody else.
+4. In **Admin → Courses**, open a course, add a note or a link under Material and publish it. Whoever has the course finds it
+   in **Classroom → Library**.
 
 `mise run down` stops it and keeps the data. `mise tasks` lists the rest.
 
@@ -81,7 +84,7 @@ flowchart LR
   site -- /api --> api[Go API on Render<br/>Gin, hexagonal]
   api --> db[(PostgreSQL<br/>at Supabase)]
   api --> gemini[Gemini]
-  browser <-- signed links --> files[(File storage)]
+  browser -- links --> files([Files stay where you keep them,<br/>such as Google Drive])
 ```
 
 ## Settings of the API

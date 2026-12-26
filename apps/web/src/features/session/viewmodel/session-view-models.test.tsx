@@ -22,7 +22,7 @@ const viewer = {
   timeZone: 'UTC',
   dayEndsHour: 4,
   features: [],
-  can: { openAdmin: false, managePeople: false, manageFlags: false },
+  can: { openAdmin: false, managePeople: false, manageFlags: false, manageCourses: false, createCourses: false },
 };
 /** As a mounted input does it, which also lets go of the refusal the field had. */
 function type(field: { mount(): unknown; handleChange(value: string): void }, value: string) {

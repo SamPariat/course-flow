@@ -1,7 +1,9 @@
 package fakes
 
 import (
+	"slices"
 	"time"
+	"uuid"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/access"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/identity"
@@ -20,6 +22,9 @@ const (
 	sessionIDs    = 100
 	studentNumber = 2
 )
+
+// maths is the id of a subject and of its course.
+const maths = "maths"
 
 // World is one set of fakes with a clock, an owner and a student.
 type World struct {
@@ -64,9 +69,13 @@ func NewWorld() *World {
 		Student: nobody(),
 	}
 
+	database.State.Subjects = []access.Subject{
+		{ID: maths, Name: "Maths", Short: "MA", Slot: 0, Courses: nil},
+		{ID: "se", Name: "Software", Short: "SE", Slot: 1, Courses: nil},
+	}
 	database.State.Courses = []access.Course{
-		{ID: "maths", Name: "Maths", Colour: "#111111", Visibility: access.VisibilityAssigned},
-		{ID: "se", Name: "Software", Colour: "#222222", Visibility: access.VisibilityEveryone},
+		{ID: maths, Name: "Maths", Colour: "#111111", Visibility: access.VisibilityAssigned, SubjectID: maths},
+		{ID: "se", Name: "Software", Colour: "#222222", Visibility: access.VisibilityEveryone, SubjectID: "se"},
 	}
 	world.Owner = world.AddPerson(1, "owner@example.com", identity.RoleOwner)
 	world.Student = world.AddPerson(studentNumber, "tara@example.com", identity.RoleStudent)
@@ -146,4 +155,35 @@ func Email(address string) identity.Email {
 	}
 
 	return email
+}
+
+// Viewer is the person as the session store would hand them out, with the switches that they hold.
+func (w *World) Viewer(person *identity.Person) access.Viewer {
+	stored := w.Database.State.People[person.ID]
+	viewer := Viewer(&stored)
+
+	for course, editors := range w.Database.State.Editors {
+		if grant, found := editors[person.ID]; found {
+			grant.Student = viewer.Courses[course].Student
+			viewer.Courses[course] = grant
+		}
+	}
+
+	return viewer
+}
+
+// MakeEditor gives the person switches in a course.
+func (w *World) MakeEditor(person *identity.Person, courseID string, grant access.CourseGrant) {
+	if w.Database.State.Editors[courseID] == nil {
+		w.Database.State.Editors[courseID] = map[uuid.UUID]access.CourseGrant{}
+	}
+
+	w.Database.State.Editors[courseID][person.ID] = grant
+}
+
+// Assign gives the person the course as a student.
+func (w *World) Assign(person *identity.Person, courseID string) {
+	stored := w.Database.State.People[person.ID]
+	stored.CourseIDs = append(slices.Clone(stored.CourseIDs), courseID)
+	w.Database.State.People[person.ID] = stored
 }

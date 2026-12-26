@@ -30,6 +30,24 @@ describe('the form controls', () => {
     expect(screen.getByText('Active').getAttribute('class')).toContain('border-sprout-600/70');
   });
 
+  it('has a small look that takes all of its box from the caller', () => {
+    render(
+      <Select
+        look="small"
+        aria-label="Status"
+        className="h-6 px-1"
+        value="a"
+        options={[{ value: 'a', label: 'Not started' }]}
+        onChange={vi.fn()}
+      />,
+    );
+    const classes = screen.getByRole('combobox', { name: 'Status' }).className.split(' ');
+    expect(classes).toContain('h-6');
+    expect(classes).toContain('px-1');
+    expect(classes).not.toContain('field');
+    expect(classes).not.toContain('h-9');
+  });
+
   it('names a tick box by its words', () => {
     const onChange = vi.fn();
     render(<Checkbox label="Operating systems" checked={false} onChange={onChange} />);

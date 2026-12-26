@@ -1,7 +1,8 @@
 import { type Browser, chromium, expect, test } from '@playwright/test';
 import lighthouse, { type Result } from 'lighthouse';
 
-import { publicPages, SITE } from '../src/public-pages';
+import { SITE } from '../src/addresses.ts';
+import { publicPages } from '../src/public-pages';
 
 /** Lighthouse drives the browser through this port. */
 const PORT = 4390;

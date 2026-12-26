@@ -6,13 +6,16 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"net"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"time"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/passwords"
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/received"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
 )
 
@@ -29,6 +32,10 @@ const (
 	idleTimeout        = 2 * time.Minute
 	healthcheckTimeout = 3 * time.Second
 	maxHeaderBytes     = 16 << 10
+
+	// The server has 512 MB. Go may otherwise let garbage grow to as much as what is in use, and a class that opens a
+	// very long syllabus goes over it. Near this it clears away more often instead.
+	softMemoryLimit = 384 << 20
 )
 
 var errUnhealthy = errors.New("the API did not answer with 200")
@@ -101,11 +108,7 @@ func migrate(ctx context.Context, config *Config, logger *slog.Logger) error {
 		return err
 	}
 
-	if err := postgres.NewMigrator(database, logger).Up(ctx); err != nil {
-		return fmt.Errorf("migrate: %w", err)
-	}
-
-	return nil
+	return bringUpToDate(ctx, database, logger)
 }
 
 // checkSettings says whether the program could start with these settings. It connects to the database once, without the
@@ -145,8 +148,8 @@ func serve(ctx context.Context, config *Config, logger *slog.Logger) error {
 		return err
 	}
 
-	if err = postgres.NewMigrator(database, logger).Up(ctx); err != nil {
-		return fmt.Errorf("migrate: %w", err)
+	if failed := bringUpToDate(ctx, database, logger); failed != nil {
+		return failed
 	}
 
 	handler, err := newHandler(config, database, logger, passwords.DefaultSettings())
@@ -155,6 +158,20 @@ func serve(ctx context.Context, config *Config, logger *slog.Logger) error {
 	}
 
 	return listen(ctx, config, handler, logger)
+}
+
+// bringUpToDate brings the database up to date, with the syllabi that came with CourseFlow.
+func bringUpToDate(ctx context.Context, database *postgres.Database, logger *slog.Logger) error {
+	documents, err := received.New()
+	if err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+
+	if err := postgres.NewMigrator(database, documents, logger).Up(ctx); err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+
+	return nil
 }
 
 func openDatabase(ctx context.Context, config *Config, logger *slog.Logger) (*postgres.Database, error) {
@@ -168,8 +185,17 @@ func openDatabase(ctx context.Context, config *Config, logger *slog.Logger) (*po
 	return database, nil
 }
 
+// limitMemory leaves a limit that was set with GOMEMLIMIT as it is.
+func limitMemory() {
+	if debug.SetMemoryLimit(-1) == math.MaxInt64 {
+		debug.SetMemoryLimit(softMemoryLimit)
+	}
+}
+
 // listen serves until ctx ends, then lets running requests finish.
 func listen(ctx context.Context, config *Config, handler http.Handler, logger *slog.Logger) error {
+	limitMemory()
+
 	server := &http.Server{ //nolint:exhaustruct_v5 // The remaining defaults are right.
 		Addr:              net.JoinHostPort("", strconv.Itoa(config.Port)),
 		Handler:           handler,

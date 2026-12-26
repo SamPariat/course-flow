@@ -154,7 +154,8 @@ test('who took a classmate’s address with the class link loses it to the real 
   await owner.getByRole('textbox', { name: 'Search by name or e-mail' }).fill(email);
   const row = owner.getByRole('table', { name: 'People' }).getByRole('row', { name: new RegExp(email, 'u') });
   await expect(row).toContainText('Not confirmed');
-  await owner.getByRole('button', { name: `Actions for Class ${RUN}` }).click();
+  // Others of the same class are in the list until the search is done.
+  await row.getByRole('button', { name: `Actions for Class ${RUN}` }).click();
   await owner.getByRole('menuitem', { name: 'Send a personal link' }).click();
   const personal = await owner.getByRole('textbox', { name: /^Link for/u }).inputValue();
 

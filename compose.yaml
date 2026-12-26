@@ -1,6 +1,7 @@
 # Beta built the way it is deployed: the site and the API, with the settings and the database of .env.beta.
 # compose.test.yaml turns it into the stack that the browser tests use.
-name: courseflow
+# `STACK=44 mise run up:test` starts a second one next to it, on ports 4400 to 4410, with a database of its own.
+name: courseflow${STACK:+-$STACK}
 
 x-hardened: &hardened
   read_only: true
@@ -21,16 +22,18 @@ services:
       # The Docker networks the web container can be on.
       TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       # For this computer only, over plain HTTP.
-      SITE_URL: http://localhost:4300
+      SITE_URL: http://localhost:${STACK:-43}00
       COOKIE_SECURE: 'false'
-    ports: ['127.0.0.1:4301:8080']
+    ports: ['127.0.0.1:${STACK:-43}01:8080']
 
   web:
     <<: *hardened
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_ORIGIN: http://localhost:${STACK:-43}00
     depends_on:
       api: { condition: service_healthy }
-    ports: ['127.0.0.1:4300:8080']
+    ports: ['127.0.0.1:${STACK:-43}00:8080']
     tmpfs: [/config, /data]

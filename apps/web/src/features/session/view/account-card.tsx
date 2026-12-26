@@ -6,7 +6,9 @@ import { useState } from 'react';
 
 import { Button } from '@/shared/ui/button';
 import { useConfirm } from '@/shared/ui/confirm';
+import { unsavedWork } from '@/shared/ui/unsaved-work';
 
+import { useDraftCheck } from '../viewmodel/use-draft-check';
 import { useErrorWords } from '../viewmodel/use-error-words';
 import type { Session } from '../viewmodel/use-session';
 import { useSignOut } from '../viewmodel/use-sign-out';
@@ -29,6 +31,8 @@ export function AccountCard({ viewer }: AccountCardProps) {
   const question = useTranslations('shell.signOut');
   const words = useErrorWords();
   const shouldGoOn = useConfirm();
+  const hasDrafts = useDraftCheck();
+  const isLost = () => unsavedWork.isAny || hasDrafts();
   const sign = useSignOut();
   // What ends every device code drops the one that is on screen, also when it only may have been done.
   const [endings, setEndings] = useState(0);
@@ -65,7 +69,8 @@ export function AccountCard({ viewer }: AccountCardProps) {
             icon={<LogOut size={14} />}
             disabled={sign.isPending}
             onClick={() => {
-              void ask(question('title'), question('message'), question('confirm'), sign.signOut);
+              const message = question(isLost() ? 'messageUnsaved' : 'message');
+              void ask(question('title'), message, question('confirm'), sign.signOut);
             }}
           >
             {t('signOut')}
@@ -78,7 +83,8 @@ export function AccountCard({ viewer }: AccountCardProps) {
             size="sm"
             disabled={sign.isPending}
             onClick={() => {
-              void ask(t('everywhereTitle'), t('everywhereMessage'), t('everywhere'), () => {
+              const message = t(isLost() ? 'everywhereUnsaved' : 'everywhereMessage');
+              void ask(t('everywhereTitle'), message, t('everywhere'), () => {
                 sign.signOutEverywhere(dropCode);
               });
             }}

@@ -23,6 +23,7 @@ import (
 	container "github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/postgres"
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/received"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
 )
 
@@ -161,7 +162,12 @@ func (s *started) migrate(ctx context.Context) error {
 	}
 	defer database.Close()
 
-	if err := postgres.NewMigrator(database, logger).Up(ctx); err != nil {
+	documents, err := received.New()
+	if err != nil {
+		return fmt.Errorf("read the received syllabi: %w", err)
+	}
+
+	if err := postgres.NewMigrator(database, documents, logger).Up(ctx); err != nil {
 		return fmt.Errorf("migrate the template: %w", err)
 	}
 

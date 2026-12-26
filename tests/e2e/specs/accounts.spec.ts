@@ -1,5 +1,6 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { SITE } from '../src/addresses.ts';
 import { PHONE } from '../src/checks.ts';
 import { OWNER_STATE, PASSWORD } from '../src/owner.ts';
 
@@ -10,12 +11,12 @@ const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}
 const STUDENT = { name: `Student ${RUN}`, email: `student-${RUN}@example.com` };
 
 async function openContext(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: 'http://localhost:4300' });
+  const context = await browser.newContext({ baseURL: SITE });
   return context.newPage();
 }
 
 async function openAsOwner(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: 'http://localhost:4300', storageState: OWNER_STATE });
+  const context = await browser.newContext({ baseURL: SITE, storageState: OWNER_STATE });
   const page = await context.newPage();
   await page.goto('/admin/people');
   return page;

@@ -64,6 +64,18 @@ func forEveryone() map[string]map[string]any {
 	}
 }
 
+// courseOperations are those of courses, syllabuses and material. Who may do what with each field is the grid of
+// api_courses_security_test.go; here they are only refused to whoever has no session.
+func courseOperations() []string {
+	return []string{
+		"AddMaterial", "ChangeSyllabus", "CourseEditors", "CourseMaterial", "CourseStudents", "CreateCourse",
+		"DeleteMaterial", "GiveCourse", "ImportSyllabus", "Library", "LibraryNote", "ManagedCourses",
+		"MaterialItem", "MergeRepeatedTopics", "MoveMaterial", "PreviewSyllabus", "ReceivedSyllabi", "RemoveSyllabus",
+		"RestoreMaterial", "SetCourseEditor", "SetMaterialPublished", "SetMaterialStatus", "Subjects", "Syllabus",
+		"SyllabusSubjects", "TakeCourse", "UndoMerge", "UpdateCourse", "UpdateMaterial", "UpdateSubject",
+	}
+}
+
 func TestEveryOperationForEveryKindOfCaller(t *testing.T) {
 	t.Parallel()
 
@@ -89,7 +101,8 @@ func TestEveryOperationForEveryKindOfCaller(t *testing.T) {
 	invite := story.invites(t)[0].ID
 
 	refused := ownerOnly(victim.id, invite)
-	require.Len(t, story.saved, len(refused)+len(forEveryone()), "a new operation needs a row in this test")
+	require.Len(t, story.saved, len(refused)+len(forEveryone())+len(courseOperations()),
+		"a new operation needs a row in this test")
 
 	for who, caller := range map[string]struct {
 		browser *browser
@@ -106,6 +119,10 @@ func TestEveryOperationForEveryKindOfCaller(t *testing.T) {
 		}
 
 		if caller.code == "SIGNED_OUT" {
+			for _, operation := range courseOperations() {
+				assert.Equal(t, caller.code, caller.browser.run(t, operation, nil).code(t), "%s: %s", who, operation)
+			}
+
 			for operation, variables := range forEveryone() {
 				assert.Equal(t, caller.code, caller.browser.run(t, operation, variables).code(t), operation)
 			}

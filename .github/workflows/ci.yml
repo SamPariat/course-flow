@@ -53,12 +53,21 @@ jobs:
           TASKS: ${{ matrix.tasks }}
         run: mise run "$TASKS"
 
+  # Each part has a machine and a database of its own: together they can take longer than one machine is given.
   stack:
-    name: Browser tests
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Browser tests 1, key: browser-tests-1, part: 1/3 }
+          - { name: Browser tests 2, key: browser-tests-2, part: 2/3 }
+          - { name: Browser tests 3, key: browser-tests-3, part: 3/3 }
+          - { name: Languages and public pages, key: public-pages, part: '' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,10 +80,15 @@ jobs:
       - name: Start everything
         run: mise run up:test
       - name: Test
-        run: mise run test:e2e
+        if: matrix.part != ''
+        env:
+          PART: ${{ matrix.part }}
+        run: mise run test:e2e -- --shard="$PART"
       - name: Test in the made-up language
+        if: matrix.part == ''
         run: mise run test:languages
       - name: Score the public pages
+        if: matrix.part == ''
         run: mise run test:seo
       - name: Show the logs of a failed run
         if: failure()
@@ -83,6 +97,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-tests
+          name: ${{ matrix.key }}
           path: tests/e2e/results
           retention-days: 7

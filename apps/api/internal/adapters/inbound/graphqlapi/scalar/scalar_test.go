@@ -35,3 +35,17 @@ func TestWhatIsNotOfTheFormIsRefused(t *testing.T) {
 		require.EqualError(t, err, "INVALID_INPUT")
 	}
 }
+
+func TestAnIDWithAZeroCharacterIsOfNothing(t *testing.T) {
+	t.Parallel()
+
+	id, err := scalar.UnmarshalID("os_full")
+	require.NoError(t, err)
+	assert.Equal(t, "os_full", id)
+
+	_, err = scalar.UnmarshalID("os\x00full")
+	require.EqualError(t, err, "NOT_FOUND")
+
+	_, err = scalar.UnmarshalID([]any{})
+	require.EqualError(t, err, "INVALID_INPUT")
+}

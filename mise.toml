@@ -190,7 +190,8 @@ run = "go tool -modfile=tools/go.mod govulncheck -tags devtools ./..."
 [tasks."api:nil"]
 hide = true
 dir = "apps/api"
-run = "go tool -modfile=tools/go.mod nilaway -include-pkgs=github.com/SamPariat/course-flow ./..."
+# The generated GraphQL code has one function that is too large for nilaway, which it reports as an error of its own.
+run = 'go tool -modfile=tools/go.mod nilaway -include-pkgs=github.com/SamPariat/course-flow -exclude-errors-in-files="$PWD/internal/adapters/inbound/graphqlapi/generated" ./...'
 
 [tasks."api:unused"]
 hide = true
@@ -250,7 +251,11 @@ run = "pnpm --filter @courseflow/legacy-export run verify"
 [tasks."test:db"]
 description = "API tests against a real PostgreSQL, started for the test"
 dir = "apps/api"
-run = "go test -tags integration -shuffle=on ./..."
+# Twice, as for api:test: with devtools the tests may send queries that the website does not have.
+run = [
+  "go test -tags integration -shuffle=on ./...",
+  "go test -tags integration,devtools -shuffle=on ./...",
+]
 
 [tasks."test:e2e"]
 description = "Browser tests against the test stack, which it starts"

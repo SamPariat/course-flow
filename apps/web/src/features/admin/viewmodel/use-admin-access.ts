@@ -5,12 +5,12 @@ import { usePathname } from 'next/navigation';
 import { useSession } from '@/features/session/viewmodel/use-session';
 
 /** What an admin page needs the person to be allowed. */
-export type AdminNeed = 'manageFlags' | 'managePeople' | 'openAdmin';
+export type AdminNeed = 'manageCourses' | 'manageFlags' | 'managePeople' | 'openAdmin';
 
 /** The pages of Admin, and what each needs. */
 export const adminPages = [
-  { id: 'overview', href: '/admin', need: 'openAdmin' },
   { id: 'people', href: '/admin/people', need: 'managePeople' },
+  { id: 'courses', href: '/admin/courses', need: 'manageCourses' },
   { id: 'flags', href: '/admin/flags', need: 'manageFlags' },
 ] as const;
 

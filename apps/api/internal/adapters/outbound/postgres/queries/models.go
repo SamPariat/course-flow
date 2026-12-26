@@ -25,6 +25,7 @@ type CourseflowCatalogCourse struct {
 	Name       string
 	Colour     string
 	Visibility string
+	SubjectID  string
 }
 
 type CourseflowCourseEditor struct {
@@ -91,10 +92,94 @@ type CourseflowLoginSession struct {
 	ExpiresAt  time.Time
 }
 
+type CourseflowMaterial struct {
+	ID        uuid.UUID
+	CourseID  string
+	Kind      string
+	Title     string
+	Url       string
+	Markdown  string
+	Published bool
+	Version   int32
+	Position  *int32
+	UpdatedAt time.Time
+	DeletedAt *time.Time
+}
+
+type CourseflowMaterialProgress struct {
+	UserID     uuid.UUID
+	MaterialID uuid.UUID
+	Status     string
+	UpdatedAt  time.Time
+}
+
 type CourseflowPassword struct {
 	UserID    uuid.UUID
 	Hash      string
 	UpdatedAt time.Time
+}
+
+type CourseflowSubject struct {
+	ID    string
+	Made  *int32
+	Name  string
+	Short string
+	Slot  int16
+}
+
+type CourseflowSubtopic struct {
+	SubjectID string
+	ID        string
+	TopicID   string
+	Position  int32
+	Title     string
+	Flags     []byte
+}
+
+type CourseflowSyllabus struct {
+	SubjectID  string
+	Version    int32
+	RemovedAt  *time.Time
+	Kind       string
+	Label      string
+	FileName   string
+	Code       string
+	RawText    string
+	Readings   []string
+	ImportedAt time.Time
+	UpdatedAt  time.Time
+	Edited     bool
+}
+
+type CourseflowSyllabusMerge struct {
+	SubjectID  string
+	Version    int32
+	Before     []byte
+	IntoTopics []byte
+}
+
+type CourseflowTopic struct {
+	SubjectID   string
+	ID          string
+	UnitID      *string
+	Position    int32
+	Number      string
+	Title       string
+	GroupName   string
+	AddedByHand bool
+	Flags       []byte
+	RemovedAt   *time.Time
+	MergedInto  *string
+}
+
+type CourseflowUnit struct {
+	SubjectID string
+	ID        string
+	Position  int32
+	Label     string
+	Title     string
+	Hours     string
+	Flags     []byte
 }
 
 type CourseflowUser struct {

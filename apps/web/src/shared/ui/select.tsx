@@ -21,20 +21,25 @@ interface SelectProps extends Omit<ComponentProps<'button'>, 'children' | 'onCha
   readonly isContent?: boolean;
   /** As wide as the longest option, as the browser's own list is when nothing gives it a width. */
   readonly isSizedToOptions?: boolean;
+  /**
+   * `small`: for a list inside a row. It is as wide as its longest option and takes its height, border, padding and
+   * colours from `className`, as the browser's own list did.
+   */
+  readonly look?: 'field' | 'small';
 }
 
-/** The chevron of the browser's own list, which this one looks like until it is opened. */
-function Chevron() {
+/** As far from the right border as the text is from the left one. In the old app it touched the border. */
+function Chevron({ isSmall }: Readonly<{ isSmall: boolean }>) {
   return (
     <svg
       aria-hidden
-      width="12"
-      height="8"
+      width={isSmall ? 9 : 12}
+      height={isSmall ? 6 : 8}
       viewBox="0 0 12 8"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-      className="absolute top-1/2 right-0 -translate-y-1/2"
+      className={`absolute top-1/2 -translate-y-1/2 ${isSmall ? 'right-1' : 'right-2.5'}`}
     >
       <path d="M2 2 6 6 10 2" />
     </svg>
@@ -49,6 +54,7 @@ export function Select({
   placeholder = '',
   isContent = false,
   isSizedToOptions = false,
+  look = 'field',
   className = '',
   disabled,
   name,
@@ -56,6 +62,14 @@ export function Select({
 }: Readonly<SelectProps>) {
   const translate = isContent ? 'no' : undefined;
   const shown = options.find((option) => option.value === value)?.label;
+  const isSmall = look === 'small';
+  const box = isSmall ? 'inline-flex' : 'field flex h-9 pr-7 pl-2.5';
+  // The browser's own list rounds its longest option up to whole pixels before adding its room, and letters are
+  // smoothed differently in a box that is a fraction narrower. A browser without `calc-size` ignores the width. The
+  // extra 0.4px keeps the small one within 0.2px of the old one.
+  const asWide = 'mr-3 w-[calc-size(max-content,round(up,size,1px))]';
+  const fieldRoom = isSizedToOptions ? asWide : 'mr-[12.4px]';
+  const room = isSmall ? 'mr-[12.8px]' : fieldRoom;
   const list = (
     <Radix.Root
       value={value}
@@ -69,15 +83,15 @@ export function Select({
       {/* The browser keeps 4px before a list's text and room after it for the chevron, inside the padding. They are
           margins of the text here, not padding of the button, so that a list sharing a row is given the same width. */}
       <Radix.Trigger
-        className={`field relative flex h-9 cursor-default items-center py-0 pr-7 pl-2.5 text-left leading-[normal] ${className}`}
+        className={`${box} relative cursor-default items-center py-0 text-left leading-[normal] ${className}`}
         {...rest}
         translate={isContent ? 'yes' : undefined}
       >
         <span
-          className="mr-[12.4px] ml-1 grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden"
+          className={`${room} ml-1 grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden`}
           translate={shown === undefined ? undefined : translate}
         >
-          {isSizedToOptions &&
+          {(isSizedToOptions || isSmall) &&
             [placeholder, ...options.map((option) => option.label)].map((label) => (
               // Drawn by the stylesheet, so that the button's text is only what was chosen.
               <span
@@ -91,7 +105,7 @@ export function Select({
             <Radix.Value placeholder={placeholder}>{shown}</Radix.Value>
           </span>
         </span>
-        <Chevron />
+        <Chevron isSmall={isSmall} />
       </Radix.Trigger>
       <Radix.Portal>
         <Radix.Content

@@ -19,7 +19,9 @@ type Question struct {
 	On     access.Resource
 }
 
-// Authorizer lets the owner do everything, and a student read and change their own account and read courses.
+// Authorizer lets the owner do everything. Everybody else may read and change their own account, read the courses that
+// they were given or that are open, do in a course what their switches say, read the subjects of those courses, and
+// edit a syllabus when they hold the material switch in every course of the subject.
 type Authorizer struct {
 	Denied map[access.Action]bool
 	Fail   error
@@ -53,12 +55,42 @@ func (a *Authorizer) Allows(
 	case access.Account:
 		return resource.PersonID == viewer.ID, nil
 	case access.Course:
-		assigned := viewer.Courses[resource.ID].Student
-
-		return action == access.ActionReadCourse && (assigned || resource.Visibility == access.VisibilityEveryone), nil
+		return mayInCourse(viewer, action, &resource), nil
+	case access.Subject:
+		return mayOnSubject(viewer, action, &resource), nil
 	default:
 		return false, nil
 	}
+}
+
+func mayRead(viewer access.Viewer, course *access.Course) bool {
+	grant := viewer.Courses[course.ID]
+
+	return course.Visibility == access.VisibilityEveryone || grant.Student || grant.Material || grant.Tests ||
+		grant.Grades
+}
+
+func mayInCourse(viewer access.Viewer, action access.Action, course *access.Course) bool {
+	grant := viewer.Courses[course.ID]
+	allowed := map[access.Action]bool{
+		access.ActionReadCourse:         mayRead(viewer, course),
+		access.ActionEditCourseMaterial: grant.Material,
+		access.ActionManageCourseTests:  grant.Tests,
+		access.ActionGradeCourseTests:   grant.Grades,
+	}
+
+	return allowed[action]
+}
+
+func mayOnSubject(viewer access.Viewer, action access.Action, subject *access.Subject) bool {
+	readable := func(course access.Course) bool { return mayRead(viewer, &course) }
+	lacking := func(course access.Course) bool { return !viewer.Courses[course.ID].Material }
+	allowed := map[access.Action]bool{
+		access.ActionReadSubject:  slices.ContainsFunc(subject.Courses, readable),
+		access.ActionEditSyllabus: len(subject.Courses) > 0 && !slices.ContainsFunc(subject.Courses, lacking),
+	}
+
+	return allowed[action]
 }
 
 // Secrets makes secrets that are easy to tell apart.
