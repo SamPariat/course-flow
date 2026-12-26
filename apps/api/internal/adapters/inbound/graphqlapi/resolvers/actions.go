@@ -7,6 +7,7 @@ import (
 
 	"github.com/SamPariat/course-flow/apps/api/internal/adapters/inbound/graphqlapi/model"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/people"
+	"github.com/SamPariat/course-flow/apps/api/internal/app/view"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/access"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/identity"
 )
@@ -96,10 +97,14 @@ func (r *Resolver) listPeople(
 		return nil, err
 	}
 
+	return toConnection(&page, all), nil
+}
+
+func toConnection(page *people.Page, all []view.Course) *model.PersonConnection {
 	nodes := make([]*model.Person, 0, len(page.People))
 	for index := range page.People {
 		nodes = append(nodes, toPerson(&page.People[index], all))
 	}
 
-	return &model.PersonConnection{Nodes: nodes, Total: page.Total, EndCursor: optional(page.EndCursor)}, nil
+	return &model.PersonConnection{Nodes: nodes, Total: page.Total, EndCursor: optional(page.EndCursor)}
 }

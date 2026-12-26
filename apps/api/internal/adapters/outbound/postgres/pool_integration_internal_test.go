@@ -15,6 +15,7 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	container "github.com/testcontainers/testcontainers-go/modules/postgres"
 
+	"github.com/SamPariat/course-flow/apps/api/internal/adapters/outbound/received"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/access"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
 	"github.com/SamPariat/course-flow/apps/api/internal/ports"
@@ -35,7 +36,10 @@ func TestNothingIsLeftOnAConnectionAfterATransaction(t *testing.T) {
 	database, err := Open(t.Context(), url, Limits{MaxConnections: 1}, logger)
 	require.NoError(t, err)
 	t.Cleanup(database.Close)
-	require.NoError(t, NewMigrator(database, logger).Up(t.Context()))
+
+	documents, err := received.New()
+	require.NoError(t, err)
+	require.NoError(t, NewMigrator(database, documents, logger).Up(t.Context()))
 
 	viewer := access.Viewer{ID: uuid.New()}
 

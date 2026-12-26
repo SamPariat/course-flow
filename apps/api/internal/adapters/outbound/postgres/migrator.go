@@ -14,6 +14,7 @@ import (
 
 	"github.com/SamPariat/course-flow/apps/api/db"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/logging"
+	"github.com/SamPariat/course-flow/apps/api/internal/ports"
 )
 
 const (
@@ -28,12 +29,13 @@ const (
 // Migrator brings the database up to date.
 type Migrator struct {
 	database *Database
+	received ports.ReceivedSyllabi
 	logger   *slog.Logger
 }
 
-// NewMigrator returns a migrator for the database.
-func NewMigrator(database *Database, logger *slog.Logger) *Migrator {
-	return &Migrator{database: database, logger: logger}
+// NewMigrator returns a migrator for the database, which loads the received syllabi into it.
+func NewMigrator(database *Database, received ports.ReceivedSyllabi, logger *slog.Logger) *Migrator {
+	return &Migrator{database: database, received: received, logger: logger}
 }
 
 // Up applies every migration that has not run yet. A database lock makes sure two starting copies of the API never
@@ -55,7 +57,7 @@ func (m *Migrator) Up(ctx context.Context) error {
 		}
 	}()
 
-	provider, err := newProvider(connection)
+	provider, err := newProvider(connection, m.received)
 	if err != nil {
 		return err
 	}
@@ -95,7 +97,7 @@ func (m *Migrator) prepareSchema(ctx context.Context) error {
 	return nil
 }
 
-func newProvider(connection *sql.DB) (*goose.Provider, error) {
+func newProvider(connection *sql.DB, received ports.ReceivedSyllabi) (*goose.Provider, error) {
 	files, err := db.Migrations()
 	if err != nil {
 		return nil, fmt.Errorf("read migrations: %w", err)
@@ -107,7 +109,8 @@ func newProvider(connection *sql.DB) (*goose.Provider, error) {
 	}
 
 	provider, err := goose.NewProvider(goose.DialectPostgres, connection, files,
-		goose.WithSessionLocker(locker), goose.WithTableName(historyTable))
+		goose.WithSessionLocker(locker), goose.WithTableName(historyTable),
+		goose.WithGoMigrations(GoMigrations(received)...))
 	if err != nil {
 		return nil, fmt.Errorf("prepare migrations: %w", err)
 	}

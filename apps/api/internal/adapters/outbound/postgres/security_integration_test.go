@@ -61,8 +61,37 @@ func seed(t *testing.T, db *world, attacker, victim uuid.UUID) []string {
 		victimID,
 	)
 
+	seedCourses(t, db, victimID)
+
 	// What gives the victim away wherever it shows up. The hash stands for the rows that name nobody.
 	return []string{victimID, inviteID, "victim", "striver", fmt.Sprintf("%x", hashOf("victim-caller"))}
+}
+
+// seedCourses puts a subject that only the victim has, with a syllabus, material and progress.
+func seedCourses(t *testing.T, db *world, victim string) {
+	t.Helper()
+
+	db.exec(t, `insert into courseflow.subjects (id, name, short, slot) values ('victim_subject', 'victim', 'VIC', 5)`)
+	db.exec(t, `insert into courseflow.catalog_courses (id, position, name, colour, visibility, subject_id)
+		values ('victim_course', 12, 'victim', '#123456', 'assigned', 'victim_subject')`)
+	db.exec(t, `insert into courseflow.course_members (user_id, course_id) values ($1, 'victim_course')`, victim)
+	db.exec(t, `insert into courseflow.syllabuses (subject_id, version, kind, raw_text, imported_at, updated_at)
+		values ('victim_subject', 1, 'pasted', 'victim', now(), now())`)
+	db.exec(
+		t,
+		`insert into courseflow.units (subject_id, id, position, label) values ('victim_subject', 'u', 1, 'victim')`,
+	)
+	db.exec(t, `insert into courseflow.topics (subject_id, id, unit_id, position, title)
+		values ('victim_subject', 't', 'u', 1, 'victim')`)
+	db.exec(t, `insert into courseflow.subtopics (subject_id, id, topic_id, position, title)
+		values ('victim_subject', 's', 't', 1, 'victim')`)
+	db.exec(t, `insert into courseflow.syllabus_merges (subject_id, version, before, into_topics)
+		values ('victim_subject', 1, '{"victim": 1}', '{}')`)
+	db.exec(t, `insert into courseflow.material
+		(course_id, kind, title, markdown, published, version, position, updated_at)
+		values ('victim_course', 'note', 'victim', 'victim', true, 1, 1, now())`)
+	db.exec(t, `insert into courseflow.material_progress (user_id, material_id, status, updated_at)
+		select $1, id, 'completed', now() from courseflow.material where title = 'victim'`, victim)
 }
 
 // sharedByAll is for tables everybody signed in reads as a whole, where a row of nobody in particular may hold a

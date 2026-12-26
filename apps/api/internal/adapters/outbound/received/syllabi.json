@@ -1,0 +1,2867 @@
+[
+ {
+  "id": "se-plan",
+  "subjectId": "se",
+  "label": "SE syllabus, as your SE plan sets it out",
+  "fileName": "SE_1_Books_1_Syllabus_Plan.pdf",
+  "receivedOn": "2026-12-19",
+  "format": "pdf",
+  "method": "Taken from the unit and topic headings of your Software Engineering plan, which follows your syllabus. Each heading is a topic with its number; the terms listed after its colon are its subtopics. If your syllabus sheet words something differently, edit it here.",
+  "rawText": "Unit 1 Introduction\n1.1 Introduction, need and software characteristics: introduction to software engineering, need of Software Engineering, software characteristics\n1.2 Software development life-cycle models: Build and Fix, Waterfall model, V-model, Prototyping model, Incremental model, Iterative enhancement Model, RAD model, Spiral model\n1.3 Introduction to Agile, the Agile Manifesto and the 12 Principles: introduction to Agile, Agile manifesto, 12 Principles behind Agile manifesto\n1.4 Agile methodologies: Lean, Kanban, Extreme Programming and Scrum: Lean, Kanban, Extreme programming, Scrum (framework, roles and responsibilities, product backlog, sprint backlog, scrum events, user stories)\n1.5 Comparison of traditional models vs Agile methodology, and DevOps: comparison of traditional models vs Agile methodology, introduction to DevOps\nUnit 2 Requirement Engineering\n2.1 Requirements engineering, elicitation, specification and validation: Requirements Elicitation Techniques, requirements specification, Functional and non-Functional requirements, Software Requirement Specification (SRS), requirements validation\n2.2 Requirements analysis and models: Requirements analysis, Models for Requirements analysis\n2.3 ER diagrams, Data Flow Diagrams (DFD) and Data Dictionary: ER diagrams, data flow diagram, Data Dictionary\nUnit 3 System Design and Project Management\n3.1 Design principles, modularity and design approaches: problem partitioning, modularity, design approaches (level-oriented, data flow oriented, object-oriented)\n3.2 Cohesion, coupling and their classification: Cohesion & Coupling, Classification of Cohesiveness & Coupling\n3.3 Structured analysis and extending DFD to structure chart: structured analysis, extending DFD to structure chart, traditional component notation\n3.4 Software project planning and project scheduling (CPM, PERT): Project planning and Project scheduling (CPM, PERT)\n3.5 Software size metrics and cost estimation models: Size Metrics (LOC, Token Count, Function Count), Cost estimation (Function Point Analysis, COCOMO I, Putnam Estimation Model)\nUnit 4 Software Testing\n4.1 Software testing process, V&V and testing levels: Software Testing process and Terminologies, Verification and Validation, Unit, Integration, System, Acceptance, Regression testing\n4.2 White-box, Black-box, Mutation testing and Testing Tools & Standards: White box testing, Black box testing, Mutation testing, Testing Tools and Standards\nUnit 5 Reliability, Quality Assurance and Maintenance\n5.1 Software reliability, quality models, standards and SQA: Reliability issues, metrics and models, Software quality, metrics and models (McCall’s, Boehm’s), ISO 9000, ISO 9001, SEI CMM, Six Sigma\n5.2 Software risk analysis and risk management: Software Risk Analysis and Risk Management\n5.3 Software reuse, configuration management and maintenance: Types of software maintenance, Maintenance Models, Reverse Engineering, Software Re-engineering, Software Re-structuring, Re-use, Configuration Management",
+  "units": [
+   {
+    "id": "se-plan-u1",
+    "label": "Unit 1",
+    "title": "Introduction",
+    "source": {
+     "docId": "se-plan",
+     "text": "Unit 1 Introduction\n1.1 Introduction, need and software characteristics: introduction to software engineering, need of Software Engineering, software characteristics\n1.2 Software development life-cycle models: Build and Fix, Waterfall model, V-model, Prototyping model, Incremental model, Iterative enhancement Model, RAD model, Spiral model\n1.3 Introduction to Agile, the Agile Manifesto and the 12 Principles: introduction to Agile, Agile manifesto, 12 Principles behind Agile manifesto\n1.4 Agile methodologies: Lean, Kanban, Extreme Programming and Scrum: Lean, Kanban, Extreme programming, Scrum (framework, roles and responsibilities, product backlog, sprint backlog, scrum events, user stories)\n1.5 Comparison of traditional models vs Agile methodology, and DevOps: comparison of traditional models vs Agile methodology, introduction to DevOps"
+    },
+    "topics": [
+     {
+      "id": "se-plan-u1-t1",
+      "number": "1.1",
+      "title": "Introduction, need and software characteristics",
+      "source": {
+       "docId": "se-plan",
+       "text": "1.1 Introduction, need and software characteristics: introduction to software engineering, need of Software Engineering, software characteristics"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u1-t1-s1",
+        "title": "introduction to software engineering"
+       },
+       {
+        "id": "se-plan-u1-t1-s2",
+        "title": "need of Software Engineering"
+       },
+       {
+        "id": "se-plan-u1-t1-s3",
+        "title": "software characteristics"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u1-t2",
+      "number": "1.2",
+      "title": "Software development life-cycle models",
+      "source": {
+       "docId": "se-plan",
+       "text": "1.2 Software development life-cycle models: Build and Fix, Waterfall model, V-model, Prototyping model, Incremental model, Iterative enhancement Model, RAD model, Spiral model"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u1-t2-s1",
+        "title": "Build and Fix"
+       },
+       {
+        "id": "se-plan-u1-t2-s2",
+        "title": "Waterfall model"
+       },
+       {
+        "id": "se-plan-u1-t2-s3",
+        "title": "V-model"
+       },
+       {
+        "id": "se-plan-u1-t2-s4",
+        "title": "Prototyping model"
+       },
+       {
+        "id": "se-plan-u1-t2-s5",
+        "title": "Incremental model"
+       },
+       {
+        "id": "se-plan-u1-t2-s6",
+        "title": "Iterative enhancement Model"
+       },
+       {
+        "id": "se-plan-u1-t2-s7",
+        "title": "RAD model"
+       },
+       {
+        "id": "se-plan-u1-t2-s8",
+        "title": "Spiral model"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u1-t3",
+      "number": "1.3",
+      "title": "Introduction to Agile, the Agile Manifesto and the 12 Principles",
+      "source": {
+       "docId": "se-plan",
+       "text": "1.3 Introduction to Agile, the Agile Manifesto and the 12 Principles: introduction to Agile, Agile manifesto, 12 Principles behind Agile manifesto"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u1-t3-s1",
+        "title": "introduction to Agile"
+       },
+       {
+        "id": "se-plan-u1-t3-s2",
+        "title": "Agile manifesto"
+       },
+       {
+        "id": "se-plan-u1-t3-s3",
+        "title": "12 Principles behind Agile manifesto"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u1-t4",
+      "number": "1.4",
+      "title": "Agile methodologies: Lean, Kanban, Extreme Programming and Scrum",
+      "source": {
+       "docId": "se-plan",
+       "text": "1.4 Agile methodologies: Lean, Kanban, Extreme Programming and Scrum: Lean, Kanban, Extreme programming, Scrum (framework, roles and responsibilities, product backlog, sprint backlog, scrum events, user stories)"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u1-t4-s1",
+        "title": "Lean"
+       },
+       {
+        "id": "se-plan-u1-t4-s2",
+        "title": "Kanban"
+       },
+       {
+        "id": "se-plan-u1-t4-s3",
+        "title": "Extreme programming"
+       },
+       {
+        "id": "se-plan-u1-t4-s4",
+        "title": "Scrum (framework, roles and responsibilities, product backlog, sprint backlog, scrum events, user stories)"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u1-t5",
+      "number": "1.5",
+      "title": "Comparison of traditional models vs Agile methodology, and DevOps",
+      "source": {
+       "docId": "se-plan",
+       "text": "1.5 Comparison of traditional models vs Agile methodology, and DevOps: comparison of traditional models vs Agile methodology, introduction to DevOps"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u1-t5-s1",
+        "title": "comparison of traditional models vs Agile methodology"
+       },
+       {
+        "id": "se-plan-u1-t5-s2",
+        "title": "introduction to DevOps"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "se-plan-u2",
+    "label": "Unit 2",
+    "title": "Requirement Engineering",
+    "source": {
+     "docId": "se-plan",
+     "text": "Unit 2 Requirement Engineering\n2.1 Requirements engineering, elicitation, specification and validation: Requirements Elicitation Techniques, requirements specification, Functional and non-Functional requirements, Software Requirement Specification (SRS), requirements validation\n2.2 Requirements analysis and models: Requirements analysis, Models for Requirements analysis\n2.3 ER diagrams, Data Flow Diagrams (DFD) and Data Dictionary: ER diagrams, data flow diagram, Data Dictionary"
+    },
+    "topics": [
+     {
+      "id": "se-plan-u2-t1",
+      "number": "2.1",
+      "title": "Requirements engineering, elicitation, specification and validation",
+      "source": {
+       "docId": "se-plan",
+       "text": "2.1 Requirements engineering, elicitation, specification and validation: Requirements Elicitation Techniques, requirements specification, Functional and non-Functional requirements, Software Requirement Specification (SRS), requirements validation"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u2-t1-s1",
+        "title": "Requirements Elicitation Techniques"
+       },
+       {
+        "id": "se-plan-u2-t1-s2",
+        "title": "requirements specification"
+       },
+       {
+        "id": "se-plan-u2-t1-s3",
+        "title": "Functional and non-Functional requirements"
+       },
+       {
+        "id": "se-plan-u2-t1-s4",
+        "title": "Software Requirement Specification (SRS)"
+       },
+       {
+        "id": "se-plan-u2-t1-s5",
+        "title": "requirements validation"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u2-t2",
+      "number": "2.2",
+      "title": "Requirements analysis and models",
+      "source": {
+       "docId": "se-plan",
+       "text": "2.2 Requirements analysis and models: Requirements analysis, Models for Requirements analysis"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u2-t2-s1",
+        "title": "Requirements analysis"
+       },
+       {
+        "id": "se-plan-u2-t2-s2",
+        "title": "Models for Requirements analysis"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u2-t3",
+      "number": "2.3",
+      "title": "ER diagrams, Data Flow Diagrams (DFD) and Data Dictionary",
+      "source": {
+       "docId": "se-plan",
+       "text": "2.3 ER diagrams, Data Flow Diagrams (DFD) and Data Dictionary: ER diagrams, data flow diagram, Data Dictionary"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u2-t3-s1",
+        "title": "ER diagrams"
+       },
+       {
+        "id": "se-plan-u2-t3-s2",
+        "title": "data flow diagram"
+       },
+       {
+        "id": "se-plan-u2-t3-s3",
+        "title": "Data Dictionary"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "se-plan-u3",
+    "label": "Unit 3",
+    "title": "System Design and Project Management",
+    "source": {
+     "docId": "se-plan",
+     "text": "Unit 3 System Design and Project Management\n3.1 Design principles, modularity and design approaches: problem partitioning, modularity, design approaches (level-oriented, data flow oriented, object-oriented)\n3.2 Cohesion, coupling and their classification: Cohesion & Coupling, Classification of Cohesiveness & Coupling\n3.3 Structured analysis and extending DFD to structure chart: structured analysis, extending DFD to structure chart, traditional component notation\n3.4 Software project planning and project scheduling (CPM, PERT): Project planning and Project scheduling (CPM, PERT)\n3.5 Software size metrics and cost estimation models: Size Metrics (LOC, Token Count, Function Count), Cost estimation (Function Point Analysis, COCOMO I, Putnam Estimation Model)"
+    },
+    "topics": [
+     {
+      "id": "se-plan-u3-t1",
+      "number": "3.1",
+      "title": "Design principles, modularity and design approaches",
+      "source": {
+       "docId": "se-plan",
+       "text": "3.1 Design principles, modularity and design approaches: problem partitioning, modularity, design approaches (level-oriented, data flow oriented, object-oriented)"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u3-t1-s1",
+        "title": "problem partitioning"
+       },
+       {
+        "id": "se-plan-u3-t1-s2",
+        "title": "modularity"
+       },
+       {
+        "id": "se-plan-u3-t1-s3",
+        "title": "design approaches (level-oriented, data flow oriented, object-oriented)"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u3-t2",
+      "number": "3.2",
+      "title": "Cohesion, coupling and their classification",
+      "source": {
+       "docId": "se-plan",
+       "text": "3.2 Cohesion, coupling and their classification: Cohesion & Coupling, Classification of Cohesiveness & Coupling"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u3-t2-s1",
+        "title": "Cohesion & Coupling"
+       },
+       {
+        "id": "se-plan-u3-t2-s2",
+        "title": "Classification of Cohesiveness & Coupling"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u3-t3",
+      "number": "3.3",
+      "title": "Structured analysis and extending DFD to structure chart",
+      "source": {
+       "docId": "se-plan",
+       "text": "3.3 Structured analysis and extending DFD to structure chart: structured analysis, extending DFD to structure chart, traditional component notation"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u3-t3-s1",
+        "title": "structured analysis"
+       },
+       {
+        "id": "se-plan-u3-t3-s2",
+        "title": "extending DFD to structure chart"
+       },
+       {
+        "id": "se-plan-u3-t3-s3",
+        "title": "traditional component notation"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u3-t4",
+      "number": "3.4",
+      "title": "Software project planning and project scheduling (CPM, PERT)",
+      "source": {
+       "docId": "se-plan",
+       "text": "3.4 Software project planning and project scheduling (CPM, PERT): Project planning and Project scheduling (CPM, PERT)"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u3-t4-s1",
+        "title": "Project planning and Project scheduling (CPM, PERT)"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u3-t5",
+      "number": "3.5",
+      "title": "Software size metrics and cost estimation models",
+      "source": {
+       "docId": "se-plan",
+       "text": "3.5 Software size metrics and cost estimation models: Size Metrics (LOC, Token Count, Function Count), Cost estimation (Function Point Analysis, COCOMO I, Putnam Estimation Model)"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u3-t5-s1",
+        "title": "Size Metrics (LOC, Token Count, Function Count)"
+       },
+       {
+        "id": "se-plan-u3-t5-s2",
+        "title": "Cost estimation (Function Point Analysis, COCOMO I, Putnam Estimation Model)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "se-plan-u4",
+    "label": "Unit 4",
+    "title": "Software Testing",
+    "source": {
+     "docId": "se-plan",
+     "text": "Unit 4 Software Testing\n4.1 Software testing process, V&V and testing levels: Software Testing process and Terminologies, Verification and Validation, Unit, Integration, System, Acceptance, Regression testing\n4.2 White-box, Black-box, Mutation testing and Testing Tools & Standards: White box testing, Black box testing, Mutation testing, Testing Tools and Standards"
+    },
+    "topics": [
+     {
+      "id": "se-plan-u4-t1",
+      "number": "4.1",
+      "title": "Software testing process, V&V and testing levels",
+      "source": {
+       "docId": "se-plan",
+       "text": "4.1 Software testing process, V&V and testing levels: Software Testing process and Terminologies, Verification and Validation, Unit, Integration, System, Acceptance, Regression testing"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u4-t1-s1",
+        "title": "Software Testing process and Terminologies"
+       },
+       {
+        "id": "se-plan-u4-t1-s2",
+        "title": "Verification and Validation"
+       },
+       {
+        "id": "se-plan-u4-t1-s3",
+        "title": "Unit"
+       },
+       {
+        "id": "se-plan-u4-t1-s4",
+        "title": "Integration"
+       },
+       {
+        "id": "se-plan-u4-t1-s5",
+        "title": "System"
+       },
+       {
+        "id": "se-plan-u4-t1-s6",
+        "title": "Acceptance"
+       },
+       {
+        "id": "se-plan-u4-t1-s7",
+        "title": "Regression testing"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u4-t2",
+      "number": "4.2",
+      "title": "White-box, Black-box, Mutation testing and Testing Tools & Standards",
+      "source": {
+       "docId": "se-plan",
+       "text": "4.2 White-box, Black-box, Mutation testing and Testing Tools & Standards: White box testing, Black box testing, Mutation testing, Testing Tools and Standards"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u4-t2-s1",
+        "title": "White box testing"
+       },
+       {
+        "id": "se-plan-u4-t2-s2",
+        "title": "Black box testing"
+       },
+       {
+        "id": "se-plan-u4-t2-s3",
+        "title": "Mutation testing"
+       },
+       {
+        "id": "se-plan-u4-t2-s4",
+        "title": "Testing Tools and Standards"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "se-plan-u5",
+    "label": "Unit 5",
+    "title": "Reliability, Quality Assurance and Maintenance",
+    "source": {
+     "docId": "se-plan",
+     "text": "Unit 5 Reliability, Quality Assurance and Maintenance\n5.1 Software reliability, quality models, standards and SQA: Reliability issues, metrics and models, Software quality, metrics and models (McCall’s, Boehm’s), ISO 9000, ISO 9001, SEI CMM, Six Sigma\n5.2 Software risk analysis and risk management: Software Risk Analysis and Risk Management\n5.3 Software reuse, configuration management and maintenance: Types of software maintenance, Maintenance Models, Reverse Engineering, Software Re-engineering, Software Re-structuring, Re-use, Configuration Management"
+    },
+    "topics": [
+     {
+      "id": "se-plan-u5-t1",
+      "number": "5.1",
+      "title": "Software reliability, quality models, standards and SQA",
+      "source": {
+       "docId": "se-plan",
+       "text": "5.1 Software reliability, quality models, standards and SQA: Reliability issues, metrics and models, Software quality, metrics and models (McCall’s, Boehm’s), ISO 9000, ISO 9001, SEI CMM, Six Sigma"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u5-t1-s1",
+        "title": "Reliability issues"
+       },
+       {
+        "id": "se-plan-u5-t1-s2",
+        "title": "metrics and models"
+       },
+       {
+        "id": "se-plan-u5-t1-s3",
+        "title": "Software quality"
+       },
+       {
+        "id": "se-plan-u5-t1-s4",
+        "title": "metrics and models (McCall’s, Boehm’s)"
+       },
+       {
+        "id": "se-plan-u5-t1-s5",
+        "title": "ISO 9000"
+       },
+       {
+        "id": "se-plan-u5-t1-s6",
+        "title": "ISO 9001"
+       },
+       {
+        "id": "se-plan-u5-t1-s7",
+        "title": "SEI CMM"
+       },
+       {
+        "id": "se-plan-u5-t1-s8",
+        "title": "Six Sigma"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u5-t2",
+      "number": "5.2",
+      "title": "Software risk analysis and risk management",
+      "source": {
+       "docId": "se-plan",
+       "text": "5.2 Software risk analysis and risk management: Software Risk Analysis and Risk Management"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u5-t2-s1",
+        "title": "Software Risk Analysis and Risk Management"
+       }
+      ]
+     },
+     {
+      "id": "se-plan-u5-t3",
+      "number": "5.3",
+      "title": "Software reuse, configuration management and maintenance",
+      "source": {
+       "docId": "se-plan",
+       "text": "5.3 Software reuse, configuration management and maintenance: Types of software maintenance, Maintenance Models, Reverse Engineering, Software Re-engineering, Software Re-structuring, Re-use, Configuration Management"
+      },
+      "subtopics": [
+       {
+        "id": "se-plan-u5-t3-s1",
+        "title": "Types of software maintenance"
+       },
+       {
+        "id": "se-plan-u5-t3-s2",
+        "title": "Maintenance Models"
+       },
+       {
+        "id": "se-plan-u5-t3-s3",
+        "title": "Reverse Engineering"
+       },
+       {
+        "id": "se-plan-u5-t3-s4",
+        "title": "Software Re-engineering"
+       },
+       {
+        "id": "se-plan-u5-t3-s5",
+        "title": "Software Re-structuring"
+       },
+       {
+        "id": "se-plan-u5-t3-s6",
+        "title": "Re-use"
+       },
+       {
+        "id": "se-plan-u5-t3-s7",
+        "title": "Configuration Management"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "readings": [
+   "Roger S. Pressman, Software Engineering: A Practitioner’s Approach, 7th ed."
+  ]
+ },
+ {
+  "id": "daa-img",
+  "subjectId": "daa",
+  "label": "DAA syllabus",
+  "receivedOn": "2026-12-09",
+  "format": "image",
+  "method": "The syllabus is written as paragraphs, so it was structured like this: a heading printed before a colon or a dash (for example “Process management:” or “CPU scheduling –”) became the group label shown above its topics; each item in the list after it became a topic, word for word; and where an item has its own dash or list (for example “Processes – concept, …”), that list became the topic’s subtopics. Nothing was reworded, added or left out. Check the flagged items against your copy. The heading at the start of each unit became the unit title.",
+  "rawText": "Unit 1\nIntroduction: Fundamentals of the Analysis of Algorithms. Performance Analysis-Space complexity, Time complexity, Efficiency –Asymptotic Notations and their properties. Mathematical analysis for Recursive and Non-recursive algorithms.\nUnit 2\nBrute Force and Divide & Conquer: Brute Force – Computing, Exhaustive Search. Divide and Conquer Methodology – Binary Search – Merge sort – Quick sort. Multiplication of Large Integers and Matrix Multiplication.\nUnit 3\nGreedy Technique and Dynamic Programming: Greedy Technique –Fractional Knapsack problem, Optimal Merge pattern – Huffman Trees, Prim’s algorithm and Kruskal’s Algorithm, Shortest Path- Dijkstra’s algorithm, Bellman Ford algorithm.\nDynamic programming – Principle of optimality. All pair shortest paths- Floyd’s algorithm, Matrix chain multiplication, 0/1 knapsack problem and Optimal Binary Search Trees.\nUnit 4\nBacktracking and Branch & Bound: Backtracking – n-Queen problem, Hamiltonian Circuit Problem, Subset Sum Problem, Graph colouring problem.\nBranch and Bound – LIFO Search and FIFO search – Knapsack Problem – Travelling Salesman Problem.\nUnit 5\nNP-Hard and NP-Complete problems: Basic concepts, Non deterministic algorithms, NP – Hard and NP Complete classes, Cook’s theorem.",
+  "units": [
+   {
+    "id": "daa-img-u1",
+    "label": "Unit 1",
+    "title": "Introduction",
+    "source": {
+     "docId": "daa-img",
+     "text": "Introduction: Fundamentals of the Analysis of Algorithms. Performance Analysis-Space complexity, Time complexity, Efficiency –Asymptotic Notations and their properties. Mathematical analysis for Recursive and Non-recursive algorithms."
+    },
+    "topics": [
+     {
+      "id": "daa-img-u1-t1",
+      "title": "Fundamentals of the Analysis of Algorithms",
+      "source": {
+       "docId": "daa-img",
+       "text": "Fundamentals of the Analysis of Algorithms."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u1-t2",
+      "title": "Space complexity",
+      "group": "Performance Analysis",
+      "source": {
+       "docId": "daa-img",
+       "text": "Performance Analysis-Space complexity, Time complexity, Efficiency –Asymptotic Notations and their properties."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u1-t3",
+      "title": "Time complexity",
+      "group": "Performance Analysis",
+      "source": {
+       "docId": "daa-img",
+       "text": "Performance Analysis-Space complexity, Time complexity, Efficiency –Asymptotic Notations and their properties."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u1-t4",
+      "title": "Efficiency",
+      "group": "Performance Analysis",
+      "source": {
+       "docId": "daa-img",
+       "text": "Performance Analysis-Space complexity, Time complexity, Efficiency –Asymptotic Notations and their properties."
+      },
+      "subtopics": [
+       {
+        "id": "daa-img-u1-t4-s1",
+        "title": "Asymptotic Notations and their properties"
+       }
+      ]
+     },
+     {
+      "id": "daa-img-u1-t5",
+      "title": "Mathematical analysis for Recursive and Non-recursive algorithms",
+      "source": {
+       "docId": "daa-img",
+       "text": "Mathematical analysis for Recursive and Non-recursive algorithms."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "daa-img-u2",
+    "label": "Unit 2",
+    "title": "Brute Force and Divide & Conquer",
+    "source": {
+     "docId": "daa-img",
+     "text": "Brute Force and Divide & Conquer: Brute Force – Computing, Exhaustive Search. Divide and Conquer Methodology – Binary Search – Merge sort – Quick sort. Multiplication of Large Integers and Matrix Multiplication."
+    },
+    "topics": [
+     {
+      "id": "daa-img-u2-t1",
+      "title": "Computing",
+      "group": "Brute Force",
+      "source": {
+       "docId": "daa-img",
+       "text": "Brute Force – Computing, Exhaustive Search."
+      },
+      "flags": [
+       "Read as an item under “Brute Force” (“Brute Force – Computing, Exhaustive Search”). Check it against your syllabus."
+      ],
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u2-t2",
+      "title": "Exhaustive Search",
+      "group": "Brute Force",
+      "source": {
+       "docId": "daa-img",
+       "text": "Brute Force – Computing, Exhaustive Search."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u2-t3",
+      "title": "Binary Search",
+      "group": "Divide and Conquer Methodology",
+      "source": {
+       "docId": "daa-img",
+       "text": "Divide and Conquer Methodology – Binary Search – Merge sort – Quick sort."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u2-t4",
+      "title": "Merge sort",
+      "group": "Divide and Conquer Methodology",
+      "source": {
+       "docId": "daa-img",
+       "text": "Divide and Conquer Methodology – Binary Search – Merge sort – Quick sort."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u2-t5",
+      "title": "Quick sort",
+      "group": "Divide and Conquer Methodology",
+      "source": {
+       "docId": "daa-img",
+       "text": "Divide and Conquer Methodology – Binary Search – Merge sort – Quick sort."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u2-t6",
+      "title": "Multiplication of Large Integers and Matrix Multiplication",
+      "source": {
+       "docId": "daa-img",
+       "text": "Multiplication of Large Integers and Matrix Multiplication."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "daa-img-u3",
+    "label": "Unit 3",
+    "title": "Greedy Technique and Dynamic Programming",
+    "source": {
+     "docId": "daa-img",
+     "text": "Greedy Technique and Dynamic Programming: Greedy Technique –Fractional Knapsack problem, Optimal Merge pattern – Huffman Trees, Prim’s algorithm and Kruskal’s Algorithm, Shortest Path- Dijkstra’s algorithm, Bellman Ford algorithm. Dynamic programming – Principle of optimality. All pair shortest paths- Floyd’s algorithm, Matrix chain multiplication, 0/1 knapsack problem and Optimal Binary Search Trees."
+    },
+    "topics": [
+     {
+      "id": "daa-img-u3-t1",
+      "title": "Fractional Knapsack problem",
+      "group": "Greedy Technique",
+      "source": {
+       "docId": "daa-img",
+       "text": "Greedy Technique and Dynamic Programming: Greedy Technique –Fractional Knapsack problem, Optimal Merge pattern – Huffman Trees, Prim’s algorithm and Kruskal’s Algorithm, Shortest Path- Dijkstra’s algorithm, Bellman Ford algorithm."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u3-t2",
+      "title": "Optimal Merge pattern",
+      "group": "Greedy Technique",
+      "source": {
+       "docId": "daa-img",
+       "text": "Greedy Technique and Dynamic Programming: Greedy Technique –Fractional Knapsack problem, Optimal Merge pattern – Huffman Trees, Prim’s algorithm and Kruskal’s Algorithm, Shortest Path- Dijkstra’s algorithm, Bellman Ford algorithm."
+      },
+      "subtopics": [
+       {
+        "id": "daa-img-u3-t2-s1",
+        "title": "Huffman Trees"
+       }
+      ]
+     },
+     {
+      "id": "daa-img-u3-t3",
+      "title": "Prim’s algorithm and Kruskal’s Algorithm",
+      "group": "Greedy Technique",
+      "source": {
+       "docId": "daa-img",
+       "text": "Greedy Technique and Dynamic Programming: Greedy Technique –Fractional Knapsack problem, Optimal Merge pattern – Huffman Trees, Prim’s algorithm and Kruskal’s Algorithm, Shortest Path- Dijkstra’s algorithm, Bellman Ford algorithm."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u3-t4",
+      "title": "Shortest Path",
+      "group": "Greedy Technique",
+      "source": {
+       "docId": "daa-img",
+       "text": "Greedy Technique and Dynamic Programming: Greedy Technique –Fractional Knapsack problem, Optimal Merge pattern – Huffman Trees, Prim’s algorithm and Kruskal’s Algorithm, Shortest Path- Dijkstra’s algorithm, Bellman Ford algorithm."
+      },
+      "subtopics": [
+       {
+        "id": "daa-img-u3-t4-s1",
+        "title": "Dijkstra’s algorithm"
+       },
+       {
+        "id": "daa-img-u3-t4-s2",
+        "title": "Bellman Ford algorithm"
+       }
+      ]
+     },
+     {
+      "id": "daa-img-u3-t5",
+      "title": "Principle of optimality",
+      "group": "Dynamic programming",
+      "source": {
+       "docId": "daa-img",
+       "text": "Dynamic programming – Principle of optimality. All pair shortest paths- Floyd’s algorithm, Matrix chain multiplication, 0/1 knapsack problem and Optimal Binary Search Trees."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u3-t6",
+      "title": "All pair shortest paths",
+      "group": "Dynamic programming",
+      "source": {
+       "docId": "daa-img",
+       "text": "Dynamic programming – Principle of optimality. All pair shortest paths- Floyd’s algorithm, Matrix chain multiplication, 0/1 knapsack problem and Optimal Binary Search Trees."
+      },
+      "subtopics": [
+       {
+        "id": "daa-img-u3-t6-s1",
+        "title": "Floyd’s algorithm"
+       }
+      ]
+     },
+     {
+      "id": "daa-img-u3-t7",
+      "title": "Matrix chain multiplication",
+      "group": "Dynamic programming",
+      "source": {
+       "docId": "daa-img",
+       "text": "Dynamic programming – Principle of optimality. All pair shortest paths- Floyd’s algorithm, Matrix chain multiplication, 0/1 knapsack problem and Optimal Binary Search Trees."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u3-t8",
+      "title": "0/1 knapsack problem",
+      "group": "Dynamic programming",
+      "source": {
+       "docId": "daa-img",
+       "text": "Dynamic programming – Principle of optimality. All pair shortest paths- Floyd’s algorithm, Matrix chain multiplication, 0/1 knapsack problem and Optimal Binary Search Trees."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u3-t9",
+      "title": "Optimal Binary Search Trees",
+      "group": "Dynamic programming",
+      "source": {
+       "docId": "daa-img",
+       "text": "Dynamic programming – Principle of optimality. All pair shortest paths- Floyd’s algorithm, Matrix chain multiplication, 0/1 knapsack problem and Optimal Binary Search Trees."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "daa-img-u4",
+    "label": "Unit 4",
+    "title": "Backtracking and Branch & Bound",
+    "source": {
+     "docId": "daa-img",
+     "text": "Backtracking and Branch & Bound: Backtracking – n-Queen problem, Hamiltonian Circuit Problem, Subset Sum Problem, Graph colouring problem. Branch and Bound – LIFO Search and FIFO search – Knapsack Problem – Travelling Salesman Problem."
+    },
+    "topics": [
+     {
+      "id": "daa-img-u4-t1",
+      "title": "n-Queen problem",
+      "group": "Backtracking",
+      "source": {
+       "docId": "daa-img",
+       "text": "Backtracking and Branch & Bound: Backtracking – n-Queen problem, Hamiltonian Circuit Problem, Subset Sum Problem, Graph colouring problem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u4-t2",
+      "title": "Hamiltonian Circuit Problem",
+      "group": "Backtracking",
+      "source": {
+       "docId": "daa-img",
+       "text": "Backtracking and Branch & Bound: Backtracking – n-Queen problem, Hamiltonian Circuit Problem, Subset Sum Problem, Graph colouring problem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u4-t3",
+      "title": "Subset Sum Problem",
+      "group": "Backtracking",
+      "source": {
+       "docId": "daa-img",
+       "text": "Backtracking and Branch & Bound: Backtracking – n-Queen problem, Hamiltonian Circuit Problem, Subset Sum Problem, Graph colouring problem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u4-t4",
+      "title": "Graph colouring problem",
+      "group": "Backtracking",
+      "source": {
+       "docId": "daa-img",
+       "text": "Backtracking and Branch & Bound: Backtracking – n-Queen problem, Hamiltonian Circuit Problem, Subset Sum Problem, Graph colouring problem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u4-t5",
+      "title": "LIFO Search and FIFO search",
+      "group": "Branch and Bound",
+      "source": {
+       "docId": "daa-img",
+       "text": "Branch and Bound – LIFO Search and FIFO search – Knapsack Problem – Travelling Salesman Problem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u4-t6",
+      "title": "Knapsack Problem",
+      "group": "Branch and Bound",
+      "source": {
+       "docId": "daa-img",
+       "text": "Branch and Bound – LIFO Search and FIFO search – Knapsack Problem – Travelling Salesman Problem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u4-t7",
+      "title": "Travelling Salesman Problem",
+      "group": "Branch and Bound",
+      "source": {
+       "docId": "daa-img",
+       "text": "Branch and Bound – LIFO Search and FIFO search – Knapsack Problem – Travelling Salesman Problem."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "daa-img-u5",
+    "label": "Unit 5",
+    "title": "NP-Hard and NP-Complete problems",
+    "source": {
+     "docId": "daa-img",
+     "text": "NP-Hard and NP-Complete problems: Basic concepts, Non deterministic algorithms, NP – Hard and NP Complete classes, Cook’s theorem."
+    },
+    "topics": [
+     {
+      "id": "daa-img-u5-t1",
+      "title": "Basic concepts",
+      "source": {
+       "docId": "daa-img",
+       "text": "NP-Hard and NP-Complete problems: Basic concepts, Non deterministic algorithms, NP – Hard and NP Complete classes, Cook’s theorem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u5-t2",
+      "title": "Non deterministic algorithms",
+      "source": {
+       "docId": "daa-img",
+       "text": "NP-Hard and NP-Complete problems: Basic concepts, Non deterministic algorithms, NP – Hard and NP Complete classes, Cook’s theorem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u5-t3",
+      "title": "NP – Hard and NP Complete classes",
+      "source": {
+       "docId": "daa-img",
+       "text": "NP-Hard and NP-Complete problems: Basic concepts, Non deterministic algorithms, NP – Hard and NP Complete classes, Cook’s theorem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "daa-img-u5-t4",
+      "title": "Cook’s theorem",
+      "source": {
+       "docId": "daa-img",
+       "text": "NP-Hard and NP-Complete problems: Basic concepts, Non deterministic algorithms, NP – Hard and NP Complete classes, Cook’s theorem."
+      },
+      "subtopics": []
+     }
+    ]
+   }
+  ],
+  "readings": [
+   "T.H. Cormen, C. E. Leiserson, R. L. Rivest “Introduction to Algorithms”, The MIT Press, 4th Edition, 2022",
+   "Ellis Horowitz, Sartaj Sahni, Sanguthevar Rajasekaran, “Computer Algorithms”, Silicon Press, 2nd Edition, 2007.",
+   "Michael T. Goodrich and Roberto Tamassia, “Design and Analysis of Algorithms”, Wiley, Edition 2021.",
+   "Jon Kleinberg And Eva Tardos, “Algorithm Design”, Pearson, 1st Edition, 2005."
+  ]
+ },
+ {
+  "id": "os-pdf",
+  "subjectId": "os",
+  "label": "OS syllabus PDF, Course Contents",
+  "fileName": "OS_syllabus-2_dated_6_Aug_2024.pdf",
+  "receivedOn": "2026-12-08",
+  "format": "pdf",
+  "meta": {
+   "code": "COCSC301/ CACSC301/ CDCSC301"
+  },
+  "method": "The syllabus is written as paragraphs, so it was structured like this: a heading printed before a colon or a dash (for example “Process management:” or “CPU scheduling –”) became the group label shown above its topics; each item in the list after it became a topic, word for word; and where an item has its own dash or list (for example “Processes – concept, …”), that list became the topic’s subtopics. Nothing was reworded, added or left out. Check the flagged items against your copy. The theory lecture plan and lab plan in the same PDF were not imported.",
+  "rawText": "Unit I\nOverview of Operating systems – structure, operations, components, types, services, user interfaces. System\ncalls, system programs, system boot.\nProcess management: Processes – concept, process scheduling, operations on processes, interprocess\ncommunications. Threads – single and multi-threaded processes.\nUnit II\nCPU scheduling – criteria, types of algorithms, multiple-processor scheduling.\nProcess synchronization – critical-section problem (CSP), conditions of CSP, semaphores, classic\nsynchronization problems, monitors.\nUnit III\nDeadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention,\navoidance, recovery from deadlock.\nMemory management – Objective and functions, Simple monitor resident program, overlays- swapping, Main\nmemory – memory allocation schemes, paging, segmentation. Virtual memory concept– demand paging, page\ninterrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame\nallocation, thrashing.\nUnit IV\nStorage management – File system, files and directories, structure and implementation of file systems, mounting\nand unmounting, storage allocation methods, free-space management. Disk – structure, scheduling, management.\nUnit V\nI/O management – I/O hardware, I/O interface, kernel I/O subsystem.\nProtection and security – Access matrix, security threats.\nCase studies of latest operating systems.",
+  "units": [
+   {
+    "id": "os-pdf-u1",
+    "label": "Unit I",
+    "title": "",
+    "source": {
+     "docId": "os-pdf",
+     "text": "Overview of Operating systems – structure, operations, components, types, services, user interfaces. System calls, system programs, system boot. Process management: Processes – concept, process scheduling, operations on processes, interprocess communications. Threads – single and multi-threaded processes."
+    },
+    "topics": [
+     {
+      "id": "os-pdf-u1-t1",
+      "title": "structure",
+      "group": "Overview of Operating systems",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Overview of Operating systems – structure, operations, components, types, services, user interfaces."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t2",
+      "title": "operations",
+      "group": "Overview of Operating systems",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Overview of Operating systems – structure, operations, components, types, services, user interfaces."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t3",
+      "title": "components",
+      "group": "Overview of Operating systems",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Overview of Operating systems – structure, operations, components, types, services, user interfaces."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t4",
+      "title": "types",
+      "group": "Overview of Operating systems",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Overview of Operating systems – structure, operations, components, types, services, user interfaces."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t5",
+      "title": "services",
+      "group": "Overview of Operating systems",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Overview of Operating systems – structure, operations, components, types, services, user interfaces."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t6",
+      "title": "user interfaces",
+      "group": "Overview of Operating systems",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Overview of Operating systems – structure, operations, components, types, services, user interfaces."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t7",
+      "title": "System calls",
+      "source": {
+       "docId": "os-pdf",
+       "text": "System calls, system programs, system boot."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t8",
+      "title": "system programs",
+      "source": {
+       "docId": "os-pdf",
+       "text": "System calls, system programs, system boot."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t9",
+      "title": "system boot",
+      "source": {
+       "docId": "os-pdf",
+       "text": "System calls, system programs, system boot."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u1-t10",
+      "title": "Processes",
+      "group": "Process management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Process management: Processes – concept, process scheduling, operations on processes, interprocess communications."
+      },
+      "subtopics": [
+       {
+        "id": "os-pdf-u1-t10-s1",
+        "title": "concept"
+       },
+       {
+        "id": "os-pdf-u1-t10-s2",
+        "title": "process scheduling"
+       },
+       {
+        "id": "os-pdf-u1-t10-s3",
+        "title": "operations on processes"
+       },
+       {
+        "id": "os-pdf-u1-t10-s4",
+        "title": "interprocess communications"
+       }
+      ]
+     },
+     {
+      "id": "os-pdf-u1-t11",
+      "title": "Threads",
+      "group": "Process management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Threads – single and multi-threaded processes."
+      },
+      "subtopics": [
+       {
+        "id": "os-pdf-u1-t11-s1",
+        "title": "single and multi-threaded processes"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "os-pdf-u2",
+    "label": "Unit II",
+    "title": "",
+    "source": {
+     "docId": "os-pdf",
+     "text": "CPU scheduling – criteria, types of algorithms, multiple-processor scheduling. Process synchronization – critical-section problem (CSP), conditions of CSP, semaphores, classic synchronization problems, monitors."
+    },
+    "topics": [
+     {
+      "id": "os-pdf-u2-t1",
+      "title": "criteria",
+      "group": "CPU scheduling",
+      "source": {
+       "docId": "os-pdf",
+       "text": "CPU scheduling – criteria, types of algorithms, multiple-processor scheduling."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u2-t2",
+      "title": "types of algorithms",
+      "group": "CPU scheduling",
+      "source": {
+       "docId": "os-pdf",
+       "text": "CPU scheduling – criteria, types of algorithms, multiple-processor scheduling."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u2-t3",
+      "title": "multiple-processor scheduling",
+      "group": "CPU scheduling",
+      "source": {
+       "docId": "os-pdf",
+       "text": "CPU scheduling – criteria, types of algorithms, multiple-processor scheduling."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u2-t4",
+      "title": "critical-section problem (CSP)",
+      "group": "Process synchronization",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Process synchronization – critical-section problem (CSP), conditions of CSP, semaphores, classic synchronization problems, monitors."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u2-t5",
+      "title": "conditions of CSP",
+      "group": "Process synchronization",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Process synchronization – critical-section problem (CSP), conditions of CSP, semaphores, classic synchronization problems, monitors."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u2-t6",
+      "title": "semaphores",
+      "group": "Process synchronization",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Process synchronization – critical-section problem (CSP), conditions of CSP, semaphores, classic synchronization problems, monitors."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u2-t7",
+      "title": "classic synchronization problems",
+      "group": "Process synchronization",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Process synchronization – critical-section problem (CSP), conditions of CSP, semaphores, classic synchronization problems, monitors."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u2-t8",
+      "title": "monitors",
+      "group": "Process synchronization",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Process synchronization – critical-section problem (CSP), conditions of CSP, semaphores, classic synchronization problems, monitors."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "os-pdf-u3",
+    "label": "Unit III",
+    "title": "",
+    "source": {
+     "docId": "os-pdf",
+     "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock. Memory management – Objective and functions, Simple monitor resident program, overlays- swapping, Main memory – memory allocation schemes, paging, segmentation. Virtual memory concept– demand paging, page interrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame allocation, thrashing."
+    },
+    "topics": [
+     {
+      "id": "os-pdf-u3-t1",
+      "title": "characterization",
+      "group": "Deadlocks",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t2",
+      "title": "deadlock prevention",
+      "group": "Deadlocks",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t3",
+      "title": "deadlock avoidance",
+      "group": "Deadlocks",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t4",
+      "title": "deadlock detection",
+      "group": "Deadlocks",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t5",
+      "title": "prevention",
+      "group": "Deadlocks",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock."
+      },
+      "flags": [
+       "The syllabus lists this twice in the same sentence (also as “deadlock prevention” / “deadlock avoidance”). Both are kept."
+      ],
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t6",
+      "title": "avoidance",
+      "group": "Deadlocks",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock."
+      },
+      "flags": [
+       "The syllabus lists this twice in the same sentence (also as “deadlock prevention” / “deadlock avoidance”). Both are kept."
+      ],
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t7",
+      "title": "recovery from deadlock",
+      "group": "Deadlocks",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Deadlocks – characterization, deadlock prevention, deadlock avoidance, deadlock detection, prevention, avoidance, recovery from deadlock."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t8",
+      "title": "Objective and functions",
+      "group": "Memory management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Memory management – Objective and functions, Simple monitor resident program, overlays- swapping, Main memory – memory allocation schemes, paging, segmentation."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t9",
+      "title": "Simple monitor resident program",
+      "group": "Memory management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Memory management – Objective and functions, Simple monitor resident program, overlays- swapping, Main memory – memory allocation schemes, paging, segmentation."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t10",
+      "title": "overlays- swapping",
+      "group": "Memory management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Memory management – Objective and functions, Simple monitor resident program, overlays- swapping, Main memory – memory allocation schemes, paging, segmentation."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t11",
+      "title": "Main memory",
+      "group": "Memory management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Main memory – memory allocation schemes, paging, segmentation."
+      },
+      "subtopics": [
+       {
+        "id": "os-pdf-u3-t11-s1",
+        "title": "memory allocation schemes"
+       },
+       {
+        "id": "os-pdf-u3-t11-s2",
+        "title": "paging"
+       },
+       {
+        "id": "os-pdf-u3-t11-s3",
+        "title": "segmentation"
+       }
+      ]
+     },
+     {
+      "id": "os-pdf-u3-t12",
+      "title": "demand paging",
+      "group": "Virtual memory concept",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Virtual memory concept– demand paging, page interrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame allocation, thrashing."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t13",
+      "title": "page interrupt fault",
+      "group": "Virtual memory concept",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Virtual memory concept– demand paging, page interrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame allocation, thrashing."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t14",
+      "title": "page replacement algorithms",
+      "group": "Virtual memory concept",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Virtual memory concept– demand paging, page interrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame allocation, thrashing."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t15",
+      "title": "segmentation",
+      "group": "Virtual memory concept",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Virtual memory concept– demand paging, page interrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame allocation, thrashing."
+      },
+      "flags": [
+       "The syllabus does not mark where the list after “segmentation –” ends. “frame allocation” and “thrashing” were read as virtual-memory topics, not as kinds of segmentation."
+      ],
+      "subtopics": [
+       {
+        "id": "os-pdf-u3-t15-s1",
+        "title": "simple"
+       },
+       {
+        "id": "os-pdf-u3-t15-s2",
+        "title": "multilevel"
+       },
+       {
+        "id": "os-pdf-u3-t15-s3",
+        "title": "segmentation with paging"
+       }
+      ]
+     },
+     {
+      "id": "os-pdf-u3-t16",
+      "title": "frame allocation",
+      "group": "Virtual memory concept",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Virtual memory concept– demand paging, page interrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame allocation, thrashing."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u3-t17",
+      "title": "thrashing",
+      "group": "Virtual memory concept",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Virtual memory concept– demand paging, page interrupt fault, page replacement algorithms, segmentation – simple, multilevel, segmentation with paging, frame allocation, thrashing."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "os-pdf-u4",
+    "label": "Unit IV",
+    "title": "",
+    "source": {
+     "docId": "os-pdf",
+     "text": "Storage management – File system, files and directories, structure and implementation of file systems, mounting and unmounting, storage allocation methods, free-space management. Disk – structure, scheduling, management."
+    },
+    "topics": [
+     {
+      "id": "os-pdf-u4-t1",
+      "title": "File system",
+      "group": "Storage management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Storage management – File system, files and directories, structure and implementation of file systems, mounting and unmounting, storage allocation methods, free-space management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t2",
+      "title": "files and directories",
+      "group": "Storage management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Storage management – File system, files and directories, structure and implementation of file systems, mounting and unmounting, storage allocation methods, free-space management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t3",
+      "title": "structure and implementation of file systems",
+      "group": "Storage management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Storage management – File system, files and directories, structure and implementation of file systems, mounting and unmounting, storage allocation methods, free-space management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t4",
+      "title": "mounting and unmounting",
+      "group": "Storage management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Storage management – File system, files and directories, structure and implementation of file systems, mounting and unmounting, storage allocation methods, free-space management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t5",
+      "title": "storage allocation methods",
+      "group": "Storage management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Storage management – File system, files and directories, structure and implementation of file systems, mounting and unmounting, storage allocation methods, free-space management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t6",
+      "title": "free-space management",
+      "group": "Storage management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Storage management – File system, files and directories, structure and implementation of file systems, mounting and unmounting, storage allocation methods, free-space management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t7",
+      "title": "structure",
+      "group": "Disk",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Disk – structure, scheduling, management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t8",
+      "title": "scheduling",
+      "group": "Disk",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Disk – structure, scheduling, management."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u4-t9",
+      "title": "management",
+      "group": "Disk",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Disk – structure, scheduling, management."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "os-pdf-u5",
+    "label": "Unit V",
+    "title": "",
+    "source": {
+     "docId": "os-pdf",
+     "text": "I/O management – I/O hardware, I/O interface, kernel I/O subsystem. Protection and security – Access matrix, security threats. Case studies of latest operating systems."
+    },
+    "topics": [
+     {
+      "id": "os-pdf-u5-t1",
+      "title": "I/O hardware",
+      "group": "I/O management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "I/O management – I/O hardware, I/O interface, kernel I/O subsystem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u5-t2",
+      "title": "I/O interface",
+      "group": "I/O management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "I/O management – I/O hardware, I/O interface, kernel I/O subsystem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u5-t3",
+      "title": "kernel I/O subsystem",
+      "group": "I/O management",
+      "source": {
+       "docId": "os-pdf",
+       "text": "I/O management – I/O hardware, I/O interface, kernel I/O subsystem."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u5-t4",
+      "title": "Access matrix",
+      "group": "Protection and security",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Protection and security – Access matrix, security threats."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u5-t5",
+      "title": "security threats",
+      "group": "Protection and security",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Protection and security – Access matrix, security threats."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "os-pdf-u5-t6",
+      "title": "Case studies of latest operating systems",
+      "source": {
+       "docId": "os-pdf",
+       "text": "Case studies of latest operating systems."
+      },
+      "subtopics": []
+     }
+    ]
+   }
+  ],
+  "readings": [
+   "Silberschatz, A., Galvin, P. B., and Gagne, G. 2009. “Operating System” Principles (8th ed.)”, Wiley.",
+   "Stallings, W. 2014. “Operating Systems: Internals and Design Principles” (8th ed.)”, Pearson.",
+   "Tanenbaum, A. S. 2007. “Modern Operating Systems” (3rd ed.)”, Pearson."
+  ]
+ },
+ {
+  "id": "adc-chat",
+  "subjectId": "adc",
+  "label": "ADC syllabus",
+  "receivedOn": "2026-12-10",
+  "format": "text",
+  "method": "The syllabus is already numbered, so each “Unit n: Title” line became a unit and each numbered line (1.1, 1.2, …) became a topic with its number, word for word. Nothing was added or left out.",
+  "rawText": "Unit 1: Introduction\n\n1.1 Introduction to communication system\n1.2 Communication channels\n1.3 Review of signals\n1.4 Time scaling and shifting of signals\n1.5 Fourier transform and its properties\n1.6 Bandpass representation of signals\n1.7 Need for modulation\n\nUnit 2: Analog Modulation\n\n2.1 Definition – time domain and frequency domain description (AM, DSBSC)\n2.2 Single-tone modulation, power relations in AM waves\n2.3 Generation and demodulation of AM waves\n2.4 Generation and demodulation of DSBSC waves\n2.5 Noise analysis of AM and DSB receivers\n2.6 SSB modulation and demodulation\n2.7 Introduction to FM and PM\n2.8 Frequency Modulation – single-tone FM, spectrum analysis of sinusoidal FM wave\n2.9 Narrowband FM and wideband FM\n2.10 Generation and demodulation of FM waves\n2.11 Noise in FM receiver\n\nUnit 3: Pulse Modulation Techniques\n\n3.1 Sampling\n3.2 TDM\n3.3 Pulse Code Modulation (PCM)\n3.4 Differential PCM systems (DPCM)\n3.5 Delta modulation\n3.6 Adaptive Delta modulation\n3.7 Comparison of PCM and DM systems\n3.8 Noise in PCM and DM systems\n\nUnit 4: Baseband Modulation\n\n4.1 Model of digital communication systems\n4.2 Gram-Schmidt orthogonalization\n4.3 Geometric interpretation of signals\n4.4 Detection of known signals in noise\n4.5 Probability of error\n4.6 Matched filter receiver and correlation receiver\n4.7 Requirements of a line encoding format\n4.8 Line encoding formats – Unipolar, Polar, Bipolar, Manchester encoding\n4.9 Digital Subscriber Line\n\nUnit 5: Digital Modulation Techniques\n\n5.1 Digital modulation formats\n5.2 Coherent binary modulation techniques (BPSK, BFSK)\n5.3 Coherent quadrature modulation techniques (QPSK)\n5.4 Non-coherent binary modulation techniques (DPSK)\n5.5 BER for BPSK\n5.6 Huffman and Shannon-Fano encoding",
+  "units": [
+   {
+    "id": "adc-chat-u1",
+    "label": "Unit 1",
+    "title": "Introduction",
+    "source": {
+     "docId": "adc-chat",
+     "text": "Unit 1: Introduction"
+    },
+    "topics": [
+     {
+      "id": "adc-chat-u1-t1",
+      "number": "1.1",
+      "title": "Introduction to communication system",
+      "source": {
+       "docId": "adc-chat",
+       "text": "1.1 Introduction to communication system"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u1-t2",
+      "number": "1.2",
+      "title": "Communication channels",
+      "source": {
+       "docId": "adc-chat",
+       "text": "1.2 Communication channels"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u1-t3",
+      "number": "1.3",
+      "title": "Review of signals",
+      "source": {
+       "docId": "adc-chat",
+       "text": "1.3 Review of signals"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u1-t4",
+      "number": "1.4",
+      "title": "Time scaling and shifting of signals",
+      "source": {
+       "docId": "adc-chat",
+       "text": "1.4 Time scaling and shifting of signals"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u1-t5",
+      "number": "1.5",
+      "title": "Fourier transform and its properties",
+      "source": {
+       "docId": "adc-chat",
+       "text": "1.5 Fourier transform and its properties"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u1-t6",
+      "number": "1.6",
+      "title": "Bandpass representation of signals",
+      "source": {
+       "docId": "adc-chat",
+       "text": "1.6 Bandpass representation of signals"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u1-t7",
+      "number": "1.7",
+      "title": "Need for modulation",
+      "source": {
+       "docId": "adc-chat",
+       "text": "1.7 Need for modulation"
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "adc-chat-u2",
+    "label": "Unit 2",
+    "title": "Analog Modulation",
+    "source": {
+     "docId": "adc-chat",
+     "text": "Unit 2: Analog Modulation"
+    },
+    "topics": [
+     {
+      "id": "adc-chat-u2-t1",
+      "number": "2.1",
+      "title": "Definition – time domain and frequency domain description (AM, DSBSC)",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.1 Definition – time domain and frequency domain description (AM, DSBSC)"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t2",
+      "number": "2.2",
+      "title": "Single-tone modulation, power relations in AM waves",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.2 Single-tone modulation, power relations in AM waves"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t3",
+      "number": "2.3",
+      "title": "Generation and demodulation of AM waves",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.3 Generation and demodulation of AM waves"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t4",
+      "number": "2.4",
+      "title": "Generation and demodulation of DSBSC waves",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.4 Generation and demodulation of DSBSC waves"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t5",
+      "number": "2.5",
+      "title": "Noise analysis of AM and DSB receivers",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.5 Noise analysis of AM and DSB receivers"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t6",
+      "number": "2.6",
+      "title": "SSB modulation and demodulation",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.6 SSB modulation and demodulation"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t7",
+      "number": "2.7",
+      "title": "Introduction to FM and PM",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.7 Introduction to FM and PM"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t8",
+      "number": "2.8",
+      "title": "Frequency Modulation – single-tone FM, spectrum analysis of sinusoidal FM wave",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.8 Frequency Modulation – single-tone FM, spectrum analysis of sinusoidal FM wave"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t9",
+      "number": "2.9",
+      "title": "Narrowband FM and wideband FM",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.9 Narrowband FM and wideband FM"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t10",
+      "number": "2.10",
+      "title": "Generation and demodulation of FM waves",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.10 Generation and demodulation of FM waves"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u2-t11",
+      "number": "2.11",
+      "title": "Noise in FM receiver",
+      "source": {
+       "docId": "adc-chat",
+       "text": "2.11 Noise in FM receiver"
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "adc-chat-u3",
+    "label": "Unit 3",
+    "title": "Pulse Modulation Techniques",
+    "source": {
+     "docId": "adc-chat",
+     "text": "Unit 3: Pulse Modulation Techniques"
+    },
+    "topics": [
+     {
+      "id": "adc-chat-u3-t1",
+      "number": "3.1",
+      "title": "Sampling",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.1 Sampling"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u3-t2",
+      "number": "3.2",
+      "title": "TDM",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.2 TDM"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u3-t3",
+      "number": "3.3",
+      "title": "Pulse Code Modulation (PCM)",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.3 Pulse Code Modulation (PCM)"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u3-t4",
+      "number": "3.4",
+      "title": "Differential PCM systems (DPCM)",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.4 Differential PCM systems (DPCM)"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u3-t5",
+      "number": "3.5",
+      "title": "Delta modulation",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.5 Delta modulation"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u3-t6",
+      "number": "3.6",
+      "title": "Adaptive Delta modulation",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.6 Adaptive Delta modulation"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u3-t7",
+      "number": "3.7",
+      "title": "Comparison of PCM and DM systems",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.7 Comparison of PCM and DM systems"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u3-t8",
+      "number": "3.8",
+      "title": "Noise in PCM and DM systems",
+      "source": {
+       "docId": "adc-chat",
+       "text": "3.8 Noise in PCM and DM systems"
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "adc-chat-u4",
+    "label": "Unit 4",
+    "title": "Baseband Modulation",
+    "source": {
+     "docId": "adc-chat",
+     "text": "Unit 4: Baseband Modulation"
+    },
+    "topics": [
+     {
+      "id": "adc-chat-u4-t1",
+      "number": "4.1",
+      "title": "Model of digital communication systems",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.1 Model of digital communication systems"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t2",
+      "number": "4.2",
+      "title": "Gram-Schmidt orthogonalization",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.2 Gram-Schmidt orthogonalization"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t3",
+      "number": "4.3",
+      "title": "Geometric interpretation of signals",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.3 Geometric interpretation of signals"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t4",
+      "number": "4.4",
+      "title": "Detection of known signals in noise",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.4 Detection of known signals in noise"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t5",
+      "number": "4.5",
+      "title": "Probability of error",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.5 Probability of error"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t6",
+      "number": "4.6",
+      "title": "Matched filter receiver and correlation receiver",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.6 Matched filter receiver and correlation receiver"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t7",
+      "number": "4.7",
+      "title": "Requirements of a line encoding format",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.7 Requirements of a line encoding format"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t8",
+      "number": "4.8",
+      "title": "Line encoding formats – Unipolar, Polar, Bipolar, Manchester encoding",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.8 Line encoding formats – Unipolar, Polar, Bipolar, Manchester encoding"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u4-t9",
+      "number": "4.9",
+      "title": "Digital Subscriber Line",
+      "source": {
+       "docId": "adc-chat",
+       "text": "4.9 Digital Subscriber Line"
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "adc-chat-u5",
+    "label": "Unit 5",
+    "title": "Digital Modulation Techniques",
+    "source": {
+     "docId": "adc-chat",
+     "text": "Unit 5: Digital Modulation Techniques"
+    },
+    "topics": [
+     {
+      "id": "adc-chat-u5-t1",
+      "number": "5.1",
+      "title": "Digital modulation formats",
+      "source": {
+       "docId": "adc-chat",
+       "text": "5.1 Digital modulation formats"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u5-t2",
+      "number": "5.2",
+      "title": "Coherent binary modulation techniques (BPSK, BFSK)",
+      "source": {
+       "docId": "adc-chat",
+       "text": "5.2 Coherent binary modulation techniques (BPSK, BFSK)"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u5-t3",
+      "number": "5.3",
+      "title": "Coherent quadrature modulation techniques (QPSK)",
+      "source": {
+       "docId": "adc-chat",
+       "text": "5.3 Coherent quadrature modulation techniques (QPSK)"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u5-t4",
+      "number": "5.4",
+      "title": "Non-coherent binary modulation techniques (DPSK)",
+      "source": {
+       "docId": "adc-chat",
+       "text": "5.4 Non-coherent binary modulation techniques (DPSK)"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u5-t5",
+      "number": "5.5",
+      "title": "BER for BPSK",
+      "source": {
+       "docId": "adc-chat",
+       "text": "5.5 BER for BPSK"
+      },
+      "subtopics": []
+     },
+     {
+      "id": "adc-chat-u5-t6",
+      "number": "5.6",
+      "title": "Huffman and Shannon-Fano encoding",
+      "source": {
+       "docId": "adc-chat",
+       "text": "5.6 Huffman and Shannon-Fano encoding"
+      },
+      "subtopics": []
+     }
+    ]
+   }
+  ],
+  "readings": []
+ },
+ {
+  "id": "cn-img",
+  "subjectId": "cn",
+  "label": "CN syllabus, course INITC12",
+  "receivedOn": "2026-12-09",
+  "format": "image",
+  "meta": {
+   "code": "INITC12"
+  },
+  "method": "The syllabus is written as paragraphs, so it was structured like this: a heading printed before a colon or a dash (for example “Process management:” or “CPU scheduling –”) became the group label shown above its topics; each item in the list after it became a topic, word for word; and where an item has its own dash or list (for example “Processes – concept, …”), that list became the topic’s subtopics. Nothing was reworded, added or left out. Check the flagged items against your copy. The hours printed at the end of each unit are kept with the unit.",
+  "rawText": "Unit 1\nIntroductory Concepts: Introduction to Computer Networks, Goals and Applications of networks, OSI Reference Model: A Layered Approach, Introduction to TCP/IP Protocol Suite.\nConnecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway.\nPhysical Layer: The Physical Layer, Network structure and architecture, services, networks topology. Transmission Media - Guided and Unguided, Switching- Circuit Switching, Packet Switching- Virtual Circuits and Datagram Approach, Message Switching. [8 hrs]\nUnit 2\nThe Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC.\nMedium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring. [10 hrs]\nUnit 3\nNetwork Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control. [8 hrs]\nUnit 4\nTransport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions. [6 hrs]\nUnit 5\nApplication Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet.\nNetwork Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication. [6 hrs]",
+  "units": [
+   {
+    "id": "cn-img-u1",
+    "label": "Unit 1",
+    "title": "",
+    "hours": "8 hrs",
+    "source": {
+     "docId": "cn-img",
+     "text": "Introductory Concepts: Introduction to Computer Networks, Goals and Applications of networks, OSI Reference Model: A Layered Approach, Introduction to TCP/IP Protocol Suite. Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway. Physical Layer: The Physical Layer, Network structure and architecture, services, networks topology. Transmission Media - Guided and Unguided, Switching- Circuit Switching, Packet Switching- Virtual Circuits and Datagram Approach, Message Switching."
+    },
+    "topics": [
+     {
+      "id": "cn-img-u1-t1",
+      "title": "Introduction to Computer Networks",
+      "group": "Introductory Concepts",
+      "source": {
+       "docId": "cn-img",
+       "text": "Introductory Concepts: Introduction to Computer Networks, Goals and Applications of networks, OSI Reference Model: A Layered Approach, Introduction to TCP/IP Protocol Suite."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t2",
+      "title": "Goals and Applications of networks",
+      "group": "Introductory Concepts",
+      "source": {
+       "docId": "cn-img",
+       "text": "Introductory Concepts: Introduction to Computer Networks, Goals and Applications of networks, OSI Reference Model: A Layered Approach, Introduction to TCP/IP Protocol Suite."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t3",
+      "title": "OSI Reference Model: A Layered Approach",
+      "group": "Introductory Concepts",
+      "source": {
+       "docId": "cn-img",
+       "text": "Introductory Concepts: Introduction to Computer Networks, Goals and Applications of networks, OSI Reference Model: A Layered Approach, Introduction to TCP/IP Protocol Suite."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t4",
+      "title": "Introduction to TCP/IP Protocol Suite",
+      "group": "Introductory Concepts",
+      "source": {
+       "docId": "cn-img",
+       "text": "Introductory Concepts: Introduction to Computer Networks, Goals and Applications of networks, OSI Reference Model: A Layered Approach, Introduction to TCP/IP Protocol Suite."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t5",
+      "title": "Hubs",
+      "group": "Connecting Devices",
+      "source": {
+       "docId": "cn-img",
+       "text": "Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t6",
+      "title": "Repeaters",
+      "group": "Connecting Devices",
+      "source": {
+       "docId": "cn-img",
+       "text": "Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t7",
+      "title": "Bridges",
+      "group": "Connecting Devices",
+      "source": {
+       "docId": "cn-img",
+       "text": "Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t8",
+      "title": "Two-Layer Switches",
+      "group": "Connecting Devices",
+      "source": {
+       "docId": "cn-img",
+       "text": "Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t9",
+      "title": "Routers",
+      "group": "Connecting Devices",
+      "source": {
+       "docId": "cn-img",
+       "text": "Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t10",
+      "title": "Three-Layer Switches",
+      "group": "Connecting Devices",
+      "source": {
+       "docId": "cn-img",
+       "text": "Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t11",
+      "title": "Gateway",
+      "group": "Connecting Devices",
+      "source": {
+       "docId": "cn-img",
+       "text": "Connecting Devices: Hubs, Repeaters, Bridges, Two-Layer Switches, Routers, Three-Layer Switches, Gateway."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t12",
+      "title": "The Physical Layer",
+      "group": "Physical Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Physical Layer: The Physical Layer, Network structure and architecture, services, networks topology."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t13",
+      "title": "Network structure and architecture",
+      "group": "Physical Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Physical Layer: The Physical Layer, Network structure and architecture, services, networks topology."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t14",
+      "title": "services",
+      "group": "Physical Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Physical Layer: The Physical Layer, Network structure and architecture, services, networks topology."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t15",
+      "title": "networks topology",
+      "group": "Physical Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Physical Layer: The Physical Layer, Network structure and architecture, services, networks topology."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t16",
+      "title": "Transmission Media - Guided and Unguided",
+      "group": "Physical Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transmission Media - Guided and Unguided, Switching- Circuit Switching, Packet Switching- Virtual Circuits and Datagram Approach, Message Switching."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u1-t17",
+      "title": "Switching",
+      "group": "Physical Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transmission Media - Guided and Unguided, Switching- Circuit Switching, Packet Switching- Virtual Circuits and Datagram Approach, Message Switching."
+      },
+      "subtopics": [
+       {
+        "id": "cn-img-u1-t17-s1",
+        "title": "Circuit Switching"
+       },
+       {
+        "id": "cn-img-u1-t17-s2",
+        "title": "Packet Switching- Virtual Circuits and Datagram Approach"
+       },
+       {
+        "id": "cn-img-u1-t17-s3",
+        "title": "Message Switching"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cn-img-u2",
+    "label": "Unit 2",
+    "title": "",
+    "hours": "10 hrs",
+    "source": {
+     "docId": "cn-img",
+     "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC. Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+    },
+    "topics": [
+     {
+      "id": "cn-img-u2-t1",
+      "title": "Data Link Layer Design Issues",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t2",
+      "title": "Framing",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t3",
+      "title": "Error Detection and Correction Techniques",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "flags": [
+       "The syllabus gives the subtopics as examples: “e.g Parity, CRC, Checksum, Hamming Code etc.”"
+      ],
+      "subtopics": [
+       {
+        "id": "cn-img-u2-t3-s1",
+        "title": "Parity"
+       },
+       {
+        "id": "cn-img-u2-t3-s2",
+        "title": "CRC"
+       },
+       {
+        "id": "cn-img-u2-t3-s3",
+        "title": "Checksum"
+       },
+       {
+        "id": "cn-img-u2-t3-s4",
+        "title": "Hamming Code"
+       }
+      ]
+     },
+     {
+      "id": "cn-img-u2-t4",
+      "title": "Flow Control Protocols",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t5",
+      "title": "Stop-and- wait Flow Control",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t6",
+      "title": "Sliding – Window Flow Control",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t7",
+      "title": "Error Control",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t8",
+      "title": "Stop-and-wait ARQ",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t9",
+      "title": "Go-back-N",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t10",
+      "title": "Selective-repeat",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t11",
+      "title": "Data Link Protocols-HDLC",
+      "group": "The Data Link Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "The Data Link Layer: Data Link Layer Design Issues, Framing, Error Detection and Correction Techniques e.g Parity, CRC, Checksum, Hamming Code etc., Flow Control Protocols, Stop-and- wait Flow Control, Sliding – Window Flow Control, Error Control, Stop-and-wait ARQ, Go-back-N, Selective-repeat, Data Link Protocols-HDLC."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t12",
+      "title": "Channel allocations",
+      "group": "Medium Access Sub Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t13",
+      "title": "ALOHA Protocols (Pure and Slotted)",
+      "group": "Medium Access Sub Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t14",
+      "title": "Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.)",
+      "group": "Medium Access Sub Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t15",
+      "title": "CSMA with Collision Detection",
+      "group": "Medium Access Sub Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t16",
+      "title": "CSMA/CA",
+      "group": "Medium Access Sub Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t17",
+      "title": "Collision free protocols",
+      "group": "Medium Access Sub Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u2-t18",
+      "title": "IEEE Standards",
+      "group": "Medium Access Sub Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Medium Access Sub Layer: Channel allocations, ALOHA Protocols (Pure and Slotted), Carrier Sense Multiple Access Protocols (persistent and non-persistent etc.), CSMA with Collision Detection, CSMA/CA, Collision free protocols, IEEE Standards- Ethernet, Token Bus and Token Ring."
+      },
+      "subtopics": [
+       {
+        "id": "cn-img-u2-t18-s1",
+        "title": "Ethernet"
+       },
+       {
+        "id": "cn-img-u2-t18-s2",
+        "title": "Token Bus and Token Ring"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cn-img-u3",
+    "label": "Unit 3",
+    "title": "",
+    "hours": "8 hrs",
+    "source": {
+     "docId": "cn-img",
+     "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+    },
+    "topics": [
+     {
+      "id": "cn-img-u3-t1",
+      "title": "Routing algorithms (Link state, Distant Vector etc.)",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t2",
+      "title": "IP addressing (Classful and Classless)",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t3",
+      "title": "subnetting",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t4",
+      "title": "IPv4 frame format and functions",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t5",
+      "title": "IPv6",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t6",
+      "title": "Congestion Control Algorithms",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t7",
+      "title": "Packet discarding",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t8",
+      "title": "Choke packets",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t9",
+      "title": "Congestion prevention policies",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t10",
+      "title": "Traffic shaping",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t11",
+      "title": "Leaky bucket algorithm",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t12",
+      "title": "Token bucket algorithm",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u3-t13",
+      "title": "Quality Control",
+      "group": "Network Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Layer: Routing algorithms (Link state, Distant Vector etc.), IP addressing (Classful and Classless), subnetting, IPv4 frame format and functions, IPv6, Congestion Control Algorithms, Packet discarding, Choke packets, Congestion prevention policies, Traffic shaping, Leaky bucket algorithm, Token bucket algorithm, Quality Control."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "cn-img-u4",
+    "label": "Unit 4",
+    "title": "",
+    "hours": "6 hrs",
+    "source": {
+     "docId": "cn-img",
+     "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+    },
+    "topics": [
+     {
+      "id": "cn-img-u4-t1",
+      "title": "Design Issue",
+      "group": "Transport Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u4-t2",
+      "title": "Connection management",
+      "group": "Transport Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u4-t3",
+      "title": "User Datagram Protocol",
+      "group": "Transport Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u4-t4",
+      "title": "TCP Services",
+      "group": "Transport Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u4-t5",
+      "title": "TCP Features",
+      "group": "Transport Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u4-t6",
+      "title": "TCP window management",
+      "group": "Transport Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u4-t7",
+      "title": "TCP frame format and functions",
+      "group": "Transport Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Transport Layer: Design Issue, Connection management, User Datagram Protocol, TCP Services, TCP Features, TCP window management, TCP frame format and functions."
+      },
+      "subtopics": []
+     }
+    ]
+   },
+   {
+    "id": "cn-img-u5",
+    "label": "Unit 5",
+    "title": "",
+    "hours": "6 hrs",
+    "source": {
+     "docId": "cn-img",
+     "text": "Application Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet. Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+    },
+    "topics": [
+     {
+      "id": "cn-img-u5-t1",
+      "title": "Application Layer Protocols",
+      "group": "Application Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Application Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t2",
+      "title": "DNS",
+      "group": "Application Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Application Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t3",
+      "title": "Electronic Mail",
+      "group": "Application Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Application Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t4",
+      "title": "WWW",
+      "group": "Application Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Application Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t5",
+      "title": "FTP",
+      "group": "Application Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Application Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t6",
+      "title": "Telnet",
+      "group": "Application Layer",
+      "source": {
+       "docId": "cn-img",
+       "text": "Application Layer: Application Layer Protocols, DNS, Electronic Mail, WWW, FTP, Telnet."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t7",
+      "title": "Introduction to network security",
+      "group": "Network Security",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t8",
+      "title": "Message Confidentiality",
+      "group": "Network Security",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t9",
+      "title": "Message Integrity",
+      "group": "Network Security",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t10",
+      "title": "Message Authentication",
+      "group": "Network Security",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t11",
+      "title": "Message Nonrepudiation",
+      "group": "Network Security",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t12",
+      "title": "Digital signature",
+      "group": "Network Security",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+      },
+      "subtopics": []
+     },
+     {
+      "id": "cn-img-u5-t13",
+      "title": "Entity Authentication",
+      "group": "Network Security",
+      "source": {
+       "docId": "cn-img",
+       "text": "Network Security: Introduction to network security, Message Confidentiality, Message Integrity, Message Authentication, Message Nonrepudiation, Digital signature, and Entity Authentication."
+      },
+      "subtopics": []
+     }
+    ]
+   }
+  ],
+  "readings": [
+   "Forouzan, “Data Communication and Networking”, TMH, 4th Edition.",
+   "A.S. Tanenbaum, “Computer Networks”, PHI, 4th Edition.",
+   "W. Stallings, “Data and Computer Communication”, Macmillan Press.",
+   "Comer, “Computer Networks and Internet”, PHI.",
+   "Comer, “Internetworking with TCP/IP”, PHI.",
+   "W. Stallings, “Data and Computer Communication”, McMillan.",
+   "J. Martin, “Computer Network and Distributed Data Processing”, PHI.",
+   "W. Stallings, “Local Networks”, McMillan.",
+   "M. Schwartz, “Computer Communication Network Design and Analysis”, PHI.",
+   "S. Keshav, “An Engineering Approach to Computer Networking, Pearson”"
+  ]
+ }
+]

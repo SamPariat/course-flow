@@ -11,12 +11,81 @@ import (
 	"uuid"
 )
 
+// A note needs `markdown` and takes no `url`. The other kinds need `url` and take no `markdown`.
+type AddMaterialInput struct {
+	CourseID string       `json:"courseId"`
+	Kind     MaterialKind `json:"kind"`
+	Title    string       `json:"title"`
+	URL      *string      `json:"url,omitempty"`
+	Markdown *string      `json:"markdown,omitempty"`
+}
+
+type AddSubtopicInput struct {
+	TopicID string `json:"topicId"`
+	Title   string `json:"title"`
+}
+
+type AddTopicInput struct {
+	UnitID string  `json:"unitId"`
+	Title  string  `json:"title"`
+	Group  *string `json:"group,omitempty"`
+}
+
+type AddUnitInput struct {
+	Label string `json:"label"`
+	Title string `json:"title"`
+}
+
 type Course struct {
 	ID string `json:"id"`
 	// Content, not interface: never translated.
-	Name       string           `json:"name"`
-	Colour     string           `json:"colour"`
-	Visibility CourseVisibility `json:"visibility"`
+	Name string `json:"name"`
+	// Such as #e76624.
+	Colour     string             `json:"colour"`
+	Visibility CourseVisibility   `json:"visibility"`
+	Subject    *Subject           `json:"subject"`
+	Can        *CoursePermissions `json:"can"`
+}
+
+// Somebody who helps with a course. At least one switch is on.
+type CourseEditor struct {
+	Person   *Person `json:"person"`
+	Material bool    `json:"material"`
+	Tests    bool    `json:"tests"`
+	Grades   bool    `json:"grades"`
+}
+
+type CourseEditorInput struct {
+	CourseID string    `json:"courseId"`
+	PersonID uuid.UUID `json:"personId"`
+	Material bool      `json:"material"`
+	Tests    bool      `json:"tests"`
+	Grades   bool      `json:"grades"`
+}
+
+// For whoever may edit the course's material.
+type CourseMaterial struct {
+	ID     uuid.UUID    `json:"id"`
+	Course *Course      `json:"course"`
+	Kind   MaterialKind `json:"kind"`
+	Title  string       `json:"title"`
+	// Links only. Always https.
+	URL *string `json:"url,omitempty"`
+	// Notes only. Null in a list: `materialItem` has it, and so has the answer to a change.
+	Markdown *string `json:"markdown,omitempty"`
+	// Students see it.
+	Published bool `json:"published"`
+	// Goes up when the title, the link, its kind or the text changes. Send it back as `baseVersion`.
+	Version   int       `json:"version"`
+	UpdatedAt time.Time `json:"updatedAt"`
+	// Set while it can still be brought back. It is gone for good 30 days after.
+	DeletedAt *time.Time `json:"deletedAt,omitempty"`
+}
+
+type CoursePermissions struct {
+	// Its details, students and editors. The owner only.
+	Manage       bool `json:"manage"`
+	EditMaterial bool `json:"editMaterial"`
 }
 
 type CreateClassLinkInput struct {
@@ -24,6 +93,36 @@ type CreateClassLinkInput struct {
 	MaxUses   int      `json:"maxUses"`
 	ValidDays int      `json:"validDays"`
 	CourseIds []string `json:"courseIds"`
+}
+
+// Exactly one of `subjectId` and `newSubject`: neither is refused with `required` on `subjectId`, both with `unique`.
+type CreateCourseInput struct {
+	Name       string           `json:"name"`
+	Colour     string           `json:"colour"`
+	Visibility CourseVisibility `json:"visibility"`
+	SubjectID  *string          `json:"subjectId,omitempty"`
+	NewSubject *NewSubjectInput `json:"newSubject,omitempty"`
+}
+
+type DraftSubtopic struct {
+	Title string          `json:"title"`
+	Flags []*SyllabusFlag `json:"flags"`
+}
+
+type DraftTopic struct {
+	Number    *string          `json:"number,omitempty"`
+	Title     string           `json:"title"`
+	Group     *string          `json:"group,omitempty"`
+	Flags     []*SyllabusFlag  `json:"flags"`
+	Subtopics []*DraftSubtopic `json:"subtopics"`
+}
+
+type DraftUnit struct {
+	Label  string          `json:"label"`
+	Title  string          `json:"title"`
+	Hours  *string         `json:"hours,omitempty"`
+	Flags  []*SyllabusFlag `json:"flags"`
+	Topics []*DraftTopic   `json:"topics"`
 }
 
 type FeatureFlag struct {
@@ -38,6 +137,21 @@ type FeatureFlag struct {
 type FeatureFlagException struct {
 	Person  *Person `json:"person"`
 	Enabled bool    `json:"enabled"`
+}
+
+// Text, or one of the received documents. `receivedId` without `text`, or `text` without `receivedId`.
+type ImportSyllabusInput struct {
+	SubjectID string `json:"subjectId"`
+	// The version it replaces, and 0 when there is none.
+	BaseVersion int     `json:"baseVersion"`
+	ReceivedID  *string `json:"receivedId,omitempty"`
+	// At most 200,000 characters.
+	Text *string      `json:"text,omitempty"`
+	Mode SyllabusMode `json:"mode"`
+	// What to call it. Leave it out for none.
+	Label *string `json:"label,omitempty"`
+	// Set when the text was read from a file.
+	FileName *string `json:"fileName,omitempty"`
 }
 
 type Invite struct {
@@ -62,6 +176,32 @@ type InvitePersonInput struct {
 	CourseIds   []string `json:"courseIds"`
 }
 
+// Published material as a student sees it.
+type LibraryMaterial struct {
+	ID     uuid.UUID    `json:"id"`
+	Course *Course      `json:"course"`
+	Kind   MaterialKind `json:"kind"`
+	Title  string       `json:"title"`
+	URL    *string      `json:"url,omitempty"`
+	// Notes only. Null in a list: `libraryMaterial` has it.
+	Markdown  *string   `json:"markdown,omitempty"`
+	UpdatedAt time.Time `json:"updatedAt"`
+	// The person's own.
+	Status ProgressStatus `json:"status"`
+}
+
+// One place up or down. At the end of the list it stays where it is.
+type MoveInput struct {
+	ID        string        `json:"id"`
+	Direction MoveDirection `json:"direction"`
+}
+
+// To the end of another unit. It keeps its id, so everything attached to it stays.
+type MoveTopicToUnitInput struct {
+	ID     string `json:"id"`
+	UnitID string `json:"unitId"`
+}
+
 type Mutation struct {
 }
 
@@ -69,6 +209,11 @@ type Mutation struct {
 type NewInvite struct {
 	Invite *Invite `json:"invite"`
 	URL    string  `json:"url"`
+}
+
+type NewSubjectInput struct {
+	Name  string `json:"name"`
+	Short string `json:"short"`
 }
 
 // One line of the uploaded file. It can be invited when `problems` is empty.
@@ -109,15 +254,190 @@ type PersonConnection struct {
 type Query struct {
 }
 
+// A document that came with CourseFlow, already read.
+type ReceivedSyllabus struct {
+	ID       string  `json:"id"`
+	Label    string  `json:"label"`
+	FileName *string `json:"fileName,omitempty"`
+	// A day, such as 2026-12-19.
+	ReceivedOn string         `json:"receivedOn"`
+	Format     ReceivedFormat `json:"format"`
+	Code       *string        `json:"code,omitempty"`
+	// How it was structured. Content: never translated.
+	Method   string       `json:"method"`
+	RawText  string       `json:"rawText"`
+	Readings []string     `json:"readings"`
+	Units    []*DraftUnit `json:"units"`
+}
+
+type RepeatedTopic struct {
+	Keep  *Topic   `json:"keep"`
+	Extra []*Topic `json:"extra"`
+}
+
 type SignInLink struct {
 	URL       string    `json:"url"`
 	ExpiresAt time.Time `json:"expiresAt"`
+}
+
+type SkippedLine struct {
+	Text   string            `json:"text"`
+	Reason SkippedLineReason `json:"reason"`
+}
+
+// What several courses can share, such as Operating Systems. It has one syllabus, for everybody.
+type Subject struct {
+	ID string `json:"id"`
+	// Content, not interface: never translated.
+	Name string `json:"name"`
+	// Such as OS. No two subjects have the same, whatever the case of its letters.
+	Short string `json:"short"`
+	// 0 to 7: which of the old app's eight subject colours.
+	Slot int `json:"slot"`
+	// Those the person asking may see.
+	Courses []*Course           `json:"courses"`
+	Can     *SubjectPermissions `json:"can"`
+}
+
+// What the page may offer. The API checks again when it is used.
+type SubjectPermissions struct {
+	// The owner, and whoever holds the material switch in every course of the subject.
+	EditSyllabus bool `json:"editSyllabus"`
+}
+
+type Subtopic struct {
+	ID    string          `json:"id"`
+	Title string          `json:"title"`
+	Flags []*SyllabusFlag `json:"flags"`
+}
+
+type Syllabus struct {
+	Subject *Subject `json:"subject"`
+	// Goes up with every change. Send it back as `baseVersion`.
+	Version int          `json:"version"`
+	Kind    SyllabusKind `json:"kind"`
+	// What the person called it, or a received document's name. Null when it has none: the page then says "Pasted syllabus text",
+	// names the file, or says "Entered by hand".
+	Label    *string `json:"label,omitempty"`
+	FileName *string `json:"fileName,omitempty"`
+	// The course code printed on it.
+	Code *string `json:"code,omitempty"`
+	// The text it was read from, exactly.
+	RawText    *string   `json:"rawText,omitempty"`
+	Readings   []string  `json:"readings"`
+	ImportedAt time.Time `json:"importedAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
+	// Changed by hand since it was imported.
+	EditedAfterImport bool    `json:"editedAfterImport"`
+	Units             []*Unit `json:"units"`
+	// Topics that a unit lists more than once. Empty when there are none.
+	Repeats []*RepeatedTopic `json:"repeats"`
+}
+
+// One change by hand. Exactly one field is set, or it is refused with `required` or `unique` on `change`.
+type SyllabusChangeInput struct {
+	AddUnit         *AddUnitInput         `json:"addUnit,omitempty"`
+	UpdateUnit      *UpdateUnitInput      `json:"updateUnit,omitempty"`
+	DeleteUnit      *string               `json:"deleteUnit,omitempty"`
+	MoveUnit        *MoveInput            `json:"moveUnit,omitempty"`
+	AddTopic        *AddTopicInput        `json:"addTopic,omitempty"`
+	UpdateTopic     *UpdateTopicInput     `json:"updateTopic,omitempty"`
+	DeleteTopic     *string               `json:"deleteTopic,omitempty"`
+	MoveTopic       *MoveInput            `json:"moveTopic,omitempty"`
+	MoveTopicToUnit *MoveTopicToUnitInput `json:"moveTopicToUnit,omitempty"`
+	AddSubtopic     *AddSubtopicInput     `json:"addSubtopic,omitempty"`
+	UpdateSubtopic  *UpdateSubtopicInput  `json:"updateSubtopic,omitempty"`
+	DeleteSubtopic  *string               `json:"deleteSubtopic,omitempty"`
+	MoveSubtopic    *MoveInput            `json:"moveSubtopic,omitempty"`
+}
+
+// What would be imported. Nothing is reworded. When `problem` is set there are no units.
+type SyllabusDraft struct {
+	// How it was read. Never AUTO.
+	Mode    SyllabusMode          `json:"mode"`
+	Problem *SyllabusDraftProblem `json:"problem,omitempty"`
+	// Topics were split at full stops and commas, and headings became groups: worth a check.
+	SplitFromParagraphs bool           `json:"splitFromParagraphs"`
+	Units               []*DraftUnit   `json:"units"`
+	Skipped             []*SkippedLine `json:"skipped"`
+}
+
+// Something to check against the syllabus.
+type SyllabusFlag struct {
+	Code SyllabusFlagCode `json:"code"`
+	Text *string          `json:"text,omitempty"`
+}
+
+type Topic struct {
+	ID string `json:"id"`
+	// Such as 1.1.
+	Number *string `json:"number,omitempty"`
+	Title  string  `json:"title"`
+	// The heading it stands under inside its unit.
+	Group *string `json:"group,omitempty"`
+	// Its title, with its heading in front where the title alone says too little. For lists that do not show the heading.
+	Name        string          `json:"name"`
+	AddedByHand bool            `json:"addedByHand"`
+	Flags       []*SyllabusFlag `json:"flags"`
+	Subtopics   []*Subtopic     `json:"subtopics"`
+}
+
+type Unit struct {
+	ID string `json:"id"`
+	// Such as Unit 1.
+	Label string `json:"label"`
+	// Empty when it has none.
+	Title string `json:"title"`
+	// As printed, such as 8 hrs.
+	Hours  *string         `json:"hours,omitempty"`
+	Flags  []*SyllabusFlag `json:"flags"`
+	Topics []*Topic        `json:"topics"`
+}
+
+// What is left out stays as it is.
+type UpdateCourseInput struct {
+	Name       *string           `json:"name,omitempty"`
+	Colour     *string           `json:"colour,omitempty"`
+	Visibility *CourseVisibility `json:"visibility,omitempty"`
+	// Moves the course to another subject. Its students then have that subject.
+	SubjectID *string `json:"subjectId,omitempty"`
+}
+
+// What is left out stays as it is. A note stays a note, and a link stays a link.
+type UpdateMaterialInput struct {
+	ID          uuid.UUID     `json:"id"`
+	BaseVersion int           `json:"baseVersion"`
+	Kind        *MaterialKind `json:"kind,omitempty"`
+	Title       *string       `json:"title,omitempty"`
+	URL         *string       `json:"url,omitempty"`
+	Markdown    *string       `json:"markdown,omitempty"`
 }
 
 type UpdateProfileInput struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	TimeZone    *string `json:"timeZone,omitempty"`
 	DayEndsHour *int    `json:"dayEndsHour,omitempty"`
+}
+
+type UpdateSubtopicInput struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+}
+
+// What is left out stays as it is. An empty text takes away `number` or `group`.
+type UpdateTopicInput struct {
+	ID     string  `json:"id"`
+	Title  *string `json:"title,omitempty"`
+	Number *string `json:"number,omitempty"`
+	Group  *string `json:"group,omitempty"`
+}
+
+// What is left out stays as it is. An empty text takes away `title` or `hours`.
+type UpdateUnitInput struct {
+	ID    string  `json:"id"`
+	Label *string `json:"label,omitempty"`
+	Title *string `json:"title,omitempty"`
+	Hours *string `json:"hours,omitempty"`
 }
 
 type Viewer struct {
@@ -135,10 +455,14 @@ type Viewer struct {
 }
 
 type ViewerPermissions struct {
-	// Show the Admin menu item.
+	// Show the Admin menu item. Also true for somebody who holds a switch in a course.
 	OpenAdmin    bool `json:"openAdmin"`
 	ManagePeople bool `json:"managePeople"`
 	ManageFlags  bool `json:"manageFlags"`
+	// Open Admin → Courses.
+	ManageCourses bool `json:"manageCourses"`
+	// Make courses and subjects.
+	CreateCourses bool `json:"createCourses"`
 }
 
 type ConstraintFormat string
@@ -147,16 +471,23 @@ const (
 	ConstraintFormatEmail ConstraintFormat = "EMAIL"
 	// An IANA name, such as Asia/Kolkata.
 	ConstraintFormatTimeZone ConstraintFormat = "TIME_ZONE"
+	// Six digits after a #, such as #e76624.
+	ConstraintFormatColour ConstraintFormat = "COLOUR"
+	// An https address with a host and without a name or password in it, in printable ASCII. Everything else is refused, above all
+	// javascript: and data:.
+	ConstraintFormatHTTPSURL ConstraintFormat = "HTTPS_URL"
 )
 
 var AllConstraintFormat = []ConstraintFormat{
 	ConstraintFormatEmail,
 	ConstraintFormatTimeZone,
+	ConstraintFormatColour,
+	ConstraintFormatHTTPSURL,
 }
 
 func (e ConstraintFormat) IsValid() bool {
 	switch e {
-	case ConstraintFormatEmail, ConstraintFormatTimeZone:
+	case ConstraintFormatEmail, ConstraintFormatTimeZone, ConstraintFormatColour, ConstraintFormatHTTPSURL:
 		return true
 	}
 	return false
@@ -202,7 +533,7 @@ type CourseVisibility string
 const (
 	// Everyone who is signed in.
 	CourseVisibilityEveryone CourseVisibility = "EVERYONE"
-	// Only the people the course was given to.
+	// Only the people the course was given to, and its editors.
 	CourseVisibilityAssigned CourseVisibility = "ASSIGNED"
 )
 
@@ -439,6 +770,124 @@ func (e InviteState) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+type MaterialKind string
+
+const (
+	// Markdown, written here or read from a file.
+	MaterialKindNote MaterialKind = "NOTE"
+	// The rest are links, named by what is behind them.
+	MaterialKindPDF    MaterialKind = "PDF"
+	MaterialKindSlides MaterialKind = "SLIDES"
+	MaterialKindImage  MaterialKind = "IMAGE"
+	MaterialKindPage   MaterialKind = "PAGE"
+)
+
+var AllMaterialKind = []MaterialKind{
+	MaterialKindNote,
+	MaterialKindPDF,
+	MaterialKindSlides,
+	MaterialKindImage,
+	MaterialKindPage,
+}
+
+func (e MaterialKind) IsValid() bool {
+	switch e {
+	case MaterialKindNote, MaterialKindPDF, MaterialKindSlides, MaterialKindImage, MaterialKindPage:
+		return true
+	}
+	return false
+}
+
+func (e MaterialKind) String() string {
+	return string(e)
+}
+
+func (e *MaterialKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = MaterialKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid MaterialKind", str)
+	}
+	return nil
+}
+
+func (e MaterialKind) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *MaterialKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e MaterialKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type MoveDirection string
+
+const (
+	MoveDirectionUp   MoveDirection = "UP"
+	MoveDirectionDown MoveDirection = "DOWN"
+)
+
+var AllMoveDirection = []MoveDirection{
+	MoveDirectionUp,
+	MoveDirectionDown,
+}
+
+func (e MoveDirection) IsValid() bool {
+	switch e {
+	case MoveDirectionUp, MoveDirectionDown:
+		return true
+	}
+	return false
+}
+
+func (e MoveDirection) String() string {
+	return string(e)
+}
+
+func (e *MoveDirection) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = MoveDirection(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid MoveDirection", str)
+	}
+	return nil
+}
+
+func (e MoveDirection) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *MoveDirection) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e MoveDirection) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 type PeopleUploadProblem string
 
 const (
@@ -560,6 +1009,120 @@ func (e PersonStatus) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+type ProgressStatus string
+
+const (
+	ProgressStatusNotStarted ProgressStatus = "NOT_STARTED"
+	ProgressStatusInProgress ProgressStatus = "IN_PROGRESS"
+	ProgressStatusCompleted  ProgressStatus = "COMPLETED"
+)
+
+var AllProgressStatus = []ProgressStatus{
+	ProgressStatusNotStarted,
+	ProgressStatusInProgress,
+	ProgressStatusCompleted,
+}
+
+func (e ProgressStatus) IsValid() bool {
+	switch e {
+	case ProgressStatusNotStarted, ProgressStatusInProgress, ProgressStatusCompleted:
+		return true
+	}
+	return false
+}
+
+func (e ProgressStatus) String() string {
+	return string(e)
+}
+
+func (e *ProgressStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ProgressStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ProgressStatus", str)
+	}
+	return nil
+}
+
+func (e ProgressStatus) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ProgressStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ProgressStatus) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ReceivedFormat string
+
+const (
+	ReceivedFormatPDF   ReceivedFormat = "PDF"
+	ReceivedFormatImage ReceivedFormat = "IMAGE"
+	ReceivedFormatText  ReceivedFormat = "TEXT"
+)
+
+var AllReceivedFormat = []ReceivedFormat{
+	ReceivedFormatPDF,
+	ReceivedFormatImage,
+	ReceivedFormatText,
+}
+
+func (e ReceivedFormat) IsValid() bool {
+	switch e {
+	case ReceivedFormatPDF, ReceivedFormatImage, ReceivedFormatText:
+		return true
+	}
+	return false
+}
+
+func (e ReceivedFormat) String() string {
+	return string(e)
+}
+
+func (e *ReceivedFormat) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ReceivedFormat(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ReceivedFormat", str)
+	}
+	return nil
+}
+
+func (e ReceivedFormat) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ReceivedFormat) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ReceivedFormat) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 type Role string
 
 const (
@@ -610,6 +1173,308 @@ func (e *Role) UnmarshalJSON(b []byte) error {
 }
 
 func (e Role) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type SkippedLineReason string
+
+const (
+	// Readings, outcomes or similar: not course content.
+	SkippedLineReasonNotContent SkippedLineReason = "NOT_CONTENT"
+	// Part of readings, outcomes or similar.
+	SkippedLineReasonPartOfNotContent SkippedLineReason = "PART_OF_NOT_CONTENT"
+	SkippedLineReasonBeforeFirstUnit  SkippedLineReason = "BEFORE_FIRST_UNIT"
+)
+
+var AllSkippedLineReason = []SkippedLineReason{
+	SkippedLineReasonNotContent,
+	SkippedLineReasonPartOfNotContent,
+	SkippedLineReasonBeforeFirstUnit,
+}
+
+func (e SkippedLineReason) IsValid() bool {
+	switch e {
+	case SkippedLineReasonNotContent, SkippedLineReasonPartOfNotContent, SkippedLineReasonBeforeFirstUnit:
+		return true
+	}
+	return false
+}
+
+func (e SkippedLineReason) String() string {
+	return string(e)
+}
+
+func (e *SkippedLineReason) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SkippedLineReason(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SkippedLineReason", str)
+	}
+	return nil
+}
+
+func (e SkippedLineReason) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SkippedLineReason) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SkippedLineReason) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type SyllabusDraftProblem string
+
+const (
+	SyllabusDraftProblemJSONUnreadable SyllabusDraftProblem = "JSON_UNREADABLE"
+	// The JSON is not a list of units, and holds none under `units`.
+	SyllabusDraftProblemJSONWithoutUnits SyllabusDraftProblem = "JSON_WITHOUT_UNITS"
+	// Over 100 units, 2,000 topics, 10,000 subtopics or 400,000 characters in all titles together.
+	SyllabusDraftProblemTooLarge SyllabusDraftProblem = "TOO_LARGE"
+)
+
+var AllSyllabusDraftProblem = []SyllabusDraftProblem{
+	SyllabusDraftProblemJSONUnreadable,
+	SyllabusDraftProblemJSONWithoutUnits,
+	SyllabusDraftProblemTooLarge,
+}
+
+func (e SyllabusDraftProblem) IsValid() bool {
+	switch e {
+	case SyllabusDraftProblemJSONUnreadable, SyllabusDraftProblemJSONWithoutUnits, SyllabusDraftProblemTooLarge:
+		return true
+	}
+	return false
+}
+
+func (e SyllabusDraftProblem) String() string {
+	return string(e)
+}
+
+func (e *SyllabusDraftProblem) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SyllabusDraftProblem(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SyllabusDraftProblem", str)
+	}
+	return nil
+}
+
+func (e SyllabusDraftProblem) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SyllabusDraftProblem) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SyllabusDraftProblem) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type SyllabusFlagCode string
+
+const (
+	// The text has no unit headings, so everything was put in one unit.
+	SyllabusFlagCodeNoUnitHeadings SyllabusFlagCode = "NO_UNIT_HEADINGS"
+	// No topics were found under this unit.
+	SyllabusFlagCodeNoTopics SyllabusFlagCode = "NO_TOPICS"
+	// Somebody's own words about this place, in `text`. Content: never translated.
+	SyllabusFlagCodeNote SyllabusFlagCode = "NOTE"
+)
+
+var AllSyllabusFlagCode = []SyllabusFlagCode{
+	SyllabusFlagCodeNoUnitHeadings,
+	SyllabusFlagCodeNoTopics,
+	SyllabusFlagCodeNote,
+}
+
+func (e SyllabusFlagCode) IsValid() bool {
+	switch e {
+	case SyllabusFlagCodeNoUnitHeadings, SyllabusFlagCodeNoTopics, SyllabusFlagCodeNote:
+		return true
+	}
+	return false
+}
+
+func (e SyllabusFlagCode) String() string {
+	return string(e)
+}
+
+func (e *SyllabusFlagCode) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SyllabusFlagCode(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SyllabusFlagCode", str)
+	}
+	return nil
+}
+
+func (e SyllabusFlagCode) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SyllabusFlagCode) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SyllabusFlagCode) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Where a syllabus came from.
+type SyllabusKind string
+
+const (
+	// One of the documents that came with CourseFlow.
+	SyllabusKindReceived SyllabusKind = "RECEIVED"
+	SyllabusKindPasted   SyllabusKind = "PASTED"
+	SyllabusKindFile     SyllabusKind = "FILE"
+	SyllabusKindJSON     SyllabusKind = "JSON"
+	// Entered by hand.
+	SyllabusKindManual SyllabusKind = "MANUAL"
+)
+
+var AllSyllabusKind = []SyllabusKind{
+	SyllabusKindReceived,
+	SyllabusKindPasted,
+	SyllabusKindFile,
+	SyllabusKindJSON,
+	SyllabusKindManual,
+}
+
+func (e SyllabusKind) IsValid() bool {
+	switch e {
+	case SyllabusKindReceived, SyllabusKindPasted, SyllabusKindFile, SyllabusKindJSON, SyllabusKindManual:
+		return true
+	}
+	return false
+}
+
+func (e SyllabusKind) String() string {
+	return string(e)
+}
+
+func (e *SyllabusKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SyllabusKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SyllabusKind", str)
+	}
+	return nil
+}
+
+func (e SyllabusKind) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SyllabusKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SyllabusKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type SyllabusMode string
+
+const (
+	// JSON when it starts with a bracket. Otherwise lines or paragraphs, whichever it looks like.
+	SyllabusModeAuto      SyllabusMode = "AUTO"
+	SyllabusModeLines     SyllabusMode = "LINES"
+	SyllabusModeParagraph SyllabusMode = "PARAGRAPH"
+	SyllabusModeJSON      SyllabusMode = "JSON"
+)
+
+var AllSyllabusMode = []SyllabusMode{
+	SyllabusModeAuto,
+	SyllabusModeLines,
+	SyllabusModeParagraph,
+	SyllabusModeJSON,
+}
+
+func (e SyllabusMode) IsValid() bool {
+	switch e {
+	case SyllabusModeAuto, SyllabusModeLines, SyllabusModeParagraph, SyllabusModeJSON:
+		return true
+	}
+	return false
+}
+
+func (e SyllabusMode) String() string {
+	return string(e)
+}
+
+func (e *SyllabusMode) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SyllabusMode(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SyllabusMode", str)
+	}
+	return nil
+}
+
+func (e SyllabusMode) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SyllabusMode) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SyllabusMode) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

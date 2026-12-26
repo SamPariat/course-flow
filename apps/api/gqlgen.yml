@@ -27,7 +27,7 @@ skip_mod_tidy: true
 
 models:
   ID:
-    model: github.com/99designs/gqlgen/graphql.ID
+    model: github.com/SamPariat/course-flow/apps/api/internal/adapters/inbound/graphqlapi/scalar.ID
   Int:
     model: github.com/99designs/gqlgen/graphql.Int
   UUID:

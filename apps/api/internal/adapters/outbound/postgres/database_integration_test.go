@@ -32,13 +32,13 @@ var shared = postgrestest.NewServer()
 func TestMain(m *testing.M) {
 	m.Run()
 
-	if err := shared.Close(); err != nil {
+	if err := errors.Join(shared.Close(), hosted.Close()); err != nil {
 		panic(err)
 	}
 }
 
 // migrations is how many files db/migrations holds.
-const migrations = 2
+const migrations = 4
 
 func startDatabase(t *testing.T, options ...testcontainers.ContainerCustomizer) logging.Secret {
 	t.Helper()
@@ -73,7 +73,7 @@ func TestMigrationsRunOnceWhenTwoCopiesStartTogether(t *testing.T) {
 			defer database.Close()
 
 			assert.NoError(t, errors.Join(
-				postgres.NewMigrator(database, logger).Up(t.Context()),
+				postgres.NewMigrator(database, documents(t), logger).Up(t.Context()),
 				database.Check(t.Context()),
 			))
 		})
@@ -98,7 +98,7 @@ func TestMigrationsAreNotRunAgainAfterARestart(t *testing.T) {
 	for range 2 {
 		database, err := postgres.Open(t.Context(), url, postgres.Limits{MaxConnections: 4}, logger)
 		require.NoError(t, err)
-		require.NoError(t, postgres.NewMigrator(database, logger).Up(t.Context()))
+		require.NoError(t, postgres.NewMigrator(database, documents(t), logger).Up(t.Context()))
 		database.Close()
 	}
 

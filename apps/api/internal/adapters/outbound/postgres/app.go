@@ -379,32 +379,14 @@ func (s *appStore) RemoveFlagException(ctx context.Context, name feature.Name, p
 	return done("mark the flag as changed", s.q.TouchFlag(ctx, params))
 }
 
-func (s *appStore) ListCourses(ctx context.Context) ([]access.Course, error) {
-	rows, err := s.q.ListCourses(ctx)
-	if err != nil {
-		return nil, storeError("list courses", err)
-	}
-
-	courses := make([]access.Course, 0, len(rows))
-	for _, row := range rows {
-		courses = append(courses, access.Course{
-			ID:         row.ID,
-			Name:       row.Name,
-			Colour:     row.Colour,
-			Visibility: access.Visibility(row.Visibility),
-		})
-	}
-
-	return courses, nil
-}
-
 func (s *appStore) AddAudit(ctx context.Context, entry ports.AuditEntry) error {
 	params, err := auditParams(s.viewer, entry)
 	if err != nil {
 		return err
 	}
 
-	return done("add to the audit log", s.q.AddAudit(ctx, params))
+	// Refused when the right to the change went since it was written, which the person answers for as for the change.
+	return written("add to the audit log", s.q.AddAudit(ctx, params))
 }
 
 // HoldInvitees takes, for a list of invites, all that saving them one by one would otherwise take in turns.

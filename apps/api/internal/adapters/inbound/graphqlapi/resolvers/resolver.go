@@ -8,19 +8,66 @@ import (
 	"github.com/SamPariat/course-flow/apps/api/internal/app/courses"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/features"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/invites"
+	"github.com/SamPariat/course-flow/apps/api/internal/app/materials"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/people"
 	"github.com/SamPariat/course-flow/apps/api/internal/app/refusal"
+	"github.com/SamPariat/course-flow/apps/api/internal/app/syllabuses"
 	"github.com/SamPariat/course-flow/apps/api/internal/domain/access"
 	"github.com/SamPariat/course-flow/apps/api/internal/platform/requester"
 )
 
 // Resolver holds the use cases the resolvers call.
 type Resolver struct {
-	Now     func() time.Time
-	Courses *courses.ListCourses
-	People  PeopleCases
-	Invites InviteCases
-	Flags   FlagCases
+	Now        func() time.Time
+	Courses    CourseCases
+	Syllabuses SyllabusCases
+	Materials  MaterialCases
+	People     PeopleCases
+	Invites    InviteCases
+	Flags      FlagCases
+}
+
+// CourseCases are the use cases of courses and subjects.
+type CourseCases struct {
+	List        *courses.ListCourses
+	ListManaged *courses.ListManagedCourses
+	Read        *courses.ReadCourse
+	Subjects    *courses.ListSubjects
+	Students    *courses.ListCourseStudents
+	Editors     *courses.ListCourseEditors
+	Create      *courses.CreateCourse
+	Update      *courses.UpdateCourse
+	UpdateName  *courses.UpdateSubject
+	Give        *courses.GiveCourse
+	Take        *courses.TakeCourse
+	SetSwitches *courses.SetCourseEditor
+}
+
+// SyllabusCases are the use cases of syllabuses.
+type SyllabusCases struct {
+	Read     *syllabuses.ReadSyllabus
+	Received *syllabuses.ListReceivedSyllabi
+	Preview  *syllabuses.PreviewSyllabus
+	Import   *syllabuses.ImportSyllabus
+	Remove   *syllabuses.RemoveSyllabus
+	Change   *syllabuses.ChangeSyllabus
+	Merge    *syllabuses.MergeRepeatedTopics
+	Undo     *syllabuses.UndoMerge
+}
+
+// MaterialCases are the use cases of notes and links.
+type MaterialCases struct {
+	ListCourse *materials.ListCourseMaterial
+	Item       *materials.ReadMaterial
+	Library    *materials.ListLibrary
+	ReadOne    *materials.ReadLibraryMaterial
+	Add        *materials.AddMaterial
+	Update     *materials.UpdateMaterial
+	Publish    *materials.SetMaterialPublished
+	Move       *materials.MoveMaterial
+	Delete     *materials.DeleteMaterial
+	Restore    *materials.RestoreMaterial
+	Status     *materials.SetMaterialStatus
 }
 
 // PeopleCases are the use cases of accounts.
